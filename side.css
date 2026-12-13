@@ -191,3 +191,17 @@
 :root[data-theme="auto"] .dayline-now { box-shadow: none; }
 :root[data-theme="auto"] .dayline-pin { border-radius: 50%; transform: none; }
 :root[data-theme="auto"] .dayline-scale { font-family: var(--font); font-size: 10.5px; letter-spacing: 0; }
+
+/* 开始前弹出的提示窗口（side.js 建的 #alert-title 那个弹窗）：每件事一张小条，颜色跟着通知类别 / 工作类型 */
+.alert-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.alert-item {
+  display: grid; gap: 3px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--c, var(--accent));
+  border-radius: calc(var(--radius) * .6);
+  background: var(--c-soft, var(--accent-soft));
+}
+.alert-kind { font: 600 10.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c-ink, var(--accent-ink)); }
+.alert-name { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.alert-when { font-size: 13px; color: var(--c-ink, var(--muted)); font-variant-numeric: tabular-nums; }
+.alert-text { font-size: 13px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }

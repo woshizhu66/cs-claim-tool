@@ -5,6 +5,8 @@
  * 其他页面排在页面底部（校历不跟过去：校历这时还在日历旁边）。
  * 通知保存在浏览器 localStorage（不进备份文件）；开了云同步时跟着同步码走，见最下面的 A.sideNotices。
  * 小窗的开关、「这台设备已经弹过提示」只属于这台设备。
+ * 开始前弹出提示：填了时间的通知、日历里有开始时间的工作，开始前一段时间（设置里选，默认 1 小时）弹出提示窗口，
+ * 见「开始前弹出提示」一节。提前多久跟着同步码走。
  * 依赖 app.js 提供的 window.ClaimApp；界面文字在 side-lang.js，样式在 side.css。
  */
 (() => {
@@ -23,7 +25,8 @@
   const REM_KEY = 'cs-claim-tool:reminders';   // 只读：「系统通知」开没开
   const KINDS = ['meeting', 'task', 'note'];
   const SOON_MIN = 60;    // 一小时内开始的通知亮起来
-  const ALERT_MIN = 10;   // 开始前 10 分钟弹一次提示
+  const LEADS = [0, 10, 30, 60, 120];   // 开始前多久弹出提示窗口（分钟；0 = 不弹）
+  const LEAD_DEFAULT = 60;
   const GRACE_MIN = 60;   // 开始后一小时内还算「正在进行」，之后才算过去
   const NEXT_MAX = 4;     // 「接下来」里最多列几条工作（通知全都列出来）
 
@@ -39,7 +42,7 @@
   /* ================= 数据 ================= */
   function normalize(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    const out = { on: r.on !== false, notices: [] };
+    const out = { on: r.on !== false, lead: LEADS.includes(r.lead) ? r.lead : LEAD_DEFAULT, notices: [], workAlerted: {} };
     const seen = new Set();
     for (const n of Array.isArray(r.notices) ? r.notices : []) {
       if (!n || typeof n.title !== 'string' || !n.title.trim()) continue;
@@ -57,6 +60,10 @@
         weekly: !!date && n.weekly === true,
         alerted: typeof n.alerted === 'string' ? n.alerted : '',   // 已经弹过提示的那一次（日期 + 时间）
       });
+    }
+    // 日历里的工作弹过提示的那一次（工作的 id → 日期 + 开始时间），只属于这台设备
+    if (r.workAlerted && typeof r.workAlerted === 'object') {
+      for (const [id, key] of Object.entries(r.workAlerted)) if (typeof key === 'string') out.workAlerted[id] = key;
     }
     return out;
   }
@@ -254,7 +261,9 @@
     place();
     rails.hidden = !side.on;
     if (toggle) toggle.checked = side.on;
-    if (!side.on) return;
+    syncLeadRow();
+    if (alertDlg.open) fillAlert(now);
+    if (!side.on) { checkAlerts(now); return; }     // 小窗关着也照样提示
     elStatus.setAttribute('aria-label', t('side.toggle'));
     elNotices.setAttribute('aria-label', t('side.next'));
     elStatus.innerHTML = clockWin(now) + ucdWin();
@@ -275,39 +284,196 @@
 
   // 每秒只更新秒数，分钟变了才整个重画（倒计时、时间轴、接下来）
   function tick() {
-    if (!side.on) return;
     const now = A.now();
     if (now.getHours() * 60 + now.getMinutes() !== lastMinute) return render(now);
-    const sec = document.hidden ? null : $('#clock-sec');
+    const sec = document.hidden || !side.on ? null : $('#clock-sec');
     if (sec) sec.textContent = pad(now.getSeconds());
   }
 
-  /* ================= 到点提示 ================= */
-  // 填了时间的通知，开始前 10 分钟在页面里提示一次；页面不在眼前、又开了「系统通知」的话，同时发一条系统通知
-  function checkAlerts(now) {
-    let changed = false;
+  /* ================= 开始前弹出提示 ================= */
+  // 填了时间的通知、日历里有开始时间的工作，开始前 side.lead 分钟（设置里选，默认 1 小时）弹出一个提示窗口，
+  // 点「知道了」才关；同一段时间里有几件事就列在一起。页面不在眼前、又开了「系统通知」的话，同时发一条系统通知。
+  // 每件事的每一次只提示一次：通知记在 alerted，工作记在 workAlerted（都只属于这台设备，人在哪台设备前哪台就提示）。
+  // 页面关着时弹不出来，那时靠 remind-out.js 交给 Windows 或日历 App 的提醒（用同一个提前时间）。
+  let knownWork = null;    // 上一次检查时今天、明天的工作（id → 日期 + 开始时间）；null 表示页面刚打开
+
+  // 提示时段里的工作。刚加上、或者刚把时间改到这个时段里的工作不弹窗（人就在跟前），只记下来；页面刚打开时照常提示
+  function workAlerts(now) {
+    const td = today();
+    const seen = new Map();
+    const list = [];
+    for (const e of A.between(ymd(td), ymd(addDays(td, 1)))) {     // 提前最多 2 小时，可能跨过午夜
+      if (!e.start) continue;
+      const key = `${e.date} ${e.start}`;
+      const fresh = !!knownWork && knownWork.get(e.id) !== key;
+      seen.set(e.id, key);
+      const day = parseYmd(e.date);
+      const when = at(day, e.start);
+      const min = Math.round((when - now) / 60000);
+      if (min < 0 || min > side.lead || side.workAlerted[e.id] === key) continue;
+      list.push({ e, key, when, quiet: fresh });
+    }
+    knownWork = seen;
+    return list;
+  }
+
+  function noticeAlerts(now) {
+    const list = [];
     for (const n of side.notices) {
       if (!n.time) continue;
       const o = occurrence(n, now);
-      if (o.past || o.min < 0 || o.min > ALERT_MIN || n.alerted === o.key) continue;
-      n.alerted = o.key;
-      changed = true;
-      A.toast([kindLabel(n), n.title, relLabel(o)].filter(Boolean).join(' · '));
-      systemNotify(n, o);
+      if (o.past || o.min < 0 || o.min > side.lead || n.alerted === o.key) continue;
+      list.push({ n, key: o.key, when: o.when });
     }
-    if (changed) save();
+    return list;
   }
 
-  function systemNotify(n, o) {
+  function checkAlerts(now) {
+    if (!side.lead) { knownWork = null; return; }
+    let work = workAlerts(now);
+    let notes = noticeAlerts(now);
+    if (!work.length && !notes.length) return;
+    // 同时开着几个标签页时，别的标签页可能刚提示过（它马上就存下来了）：把存下来的记号并进来，提示过的不再弹
+    const stored = load();
+    side.workAlerted = { ...side.workAlerted, ...stored.workAlerted };
+    for (const n of side.notices) {
+      const s2 = stored.notices.find(x => x.id === n.id);
+      if (s2 && s2.alerted) n.alerted = s2.alerted;
+    }
+    work = work.filter(a => side.workAlerted[a.e.id] !== a.key);
+    notes = notes.filter(a => a.n.alerted !== a.key);
+    if (!work.length && !notes.length) return;
+    for (const a of work) side.workAlerted[a.e.id] = a.key;
+    for (const a of notes) a.n.alerted = a.key;
+    // 只留最近的记号，免得越存越多
+    const keep = ymd(addDays(today(), -1));
+    for (const [id, key] of Object.entries(side.workAlerted)) if (key.slice(0, 10) < keep) delete side.workAlerted[id];
+    save();
+    const items = [
+      ...work.filter(a => !a.quiet).map(a => ({ work: a.e, when: a.when })),
+      ...notes.map(a => ({ notice: a.n, when: a.when })),
+    ];
+    if (!items.length) return;
+    showAlert(items, now);
+    for (const it of items) systemNotify(it, now);
+  }
+
+  // 提示窗口：页面打开以后才建，样式和其他弹窗一样；「知道了」由 app.js 的 data-close 关掉
+  const alertDlg = document.createElement('dialog');
+  alertDlg.className = 'dialog dialog-sm alert-dialog';
+  alertDlg.setAttribute('aria-labelledby', 'alert-title');
+  alertDlg.innerHTML = '<div class="dialog-body"><h2 id="alert-title"></h2><ul class="alert-list"></ul></div>' +
+    '<footer class="dialog-foot"><span class="spacer"></span><button type="button" class="btn btn-primary" data-close="ok"></button></footer>';
+  document.body.appendChild(alertDlg);
+  let alertItems = [];
+  let alertNotes = [];      // 这次发出去、还停在屏幕上的系统通知
+  let titleMarked = false;  // 页面不在眼前时，标签页标题前加了 🔔
+  // 点了「知道了」：系统通知一起收起，标签页标题换回来
+  alertDlg.addEventListener('close', () => {
+    alertItems = [];
+    for (const note of alertNotes) { try { note.close(); } catch { /* 已经关了 */ } }
+    alertNotes = [];
+    if (titleMarked) { titleMarked = false; document.title = t('app.name'); }
+  });
+
+  // 一件事在提示里怎么写：类别、名称、哪天几点（还有多久）、补充的话
+  function alertParts(it, now) {
+    const min = Math.round((it.when - now) / 60000);
+    const o = { min, days: dayDiff(today(), it.when), day: it.when };
+    // 两小时以内按分钟说（「90 分钟后」），整点的按小时（「1 小时后」）
+    const soon = Math.abs(min) < 120 && min % 60 ? rel(min, 'minute') : relLabel(o);
+    if (it.work) {
+      const e = it.work;
+      const label = A.TYPES[e.type].label;
+      return { cls: `t-${e.type}`, kind: label, title: e.note || label,
+        when: [dayLabel(it.when), A.timeLabel(e) || e.start, soon].filter(Boolean).join(' · '), text: e.location || '' };
+    }
+    const n = it.notice;
+    return { cls: `k-${n.kind}`, kind: kindLabel(n), title: n.title,
+      when: [dayLabel(it.when), n.time, soon].filter(Boolean).join(' · '), text: n.text };
+  }
+
+  function fillAlert(now = A.now()) {
+    $('#alert-title', alertDlg).textContent = t('side.alertTitle');
+    $('[data-close]', alertDlg).textContent = t('rem.dismiss');
+    $('.alert-list', alertDlg).innerHTML = alertItems.map(it => {
+      const p = alertParts(it, now);
+      // <bdi>：从右往左的语言里，自己写的名称、时间各自保持自己的方向
+      return `<li class="alert-item ${p.cls}"><span class="alert-kind">${esc(p.kind)}</span>` +
+        `<strong class="alert-name"><bdi>${esc(p.title)}</bdi></strong>` +
+        `<span class="alert-when"><bdi>${esc(p.when)}</bdi></span>` +
+        (p.text ? `<span class="alert-text">${esc(p.text)}</span>` : '') + '</li>';
+    }).join('');
+  }
+
+  function showAlert(items, now) {
+    alertItems = [...alertItems, ...items].sort((a, b) => a.when - b.when);
+    fillAlert(now);
+    if (!alertDlg.open) {
+      try { alertDlg.showModal(); } catch { alertDlg.show(); }
+    }
+    // 页面在后台标签页、或者窗口最小化了：标签页标题前加个 🔔，切回来一眼能看到
+    if (document.hidden || !document.hasFocus()) {
+      titleMarked = true;
+      document.title = `🔔 ${t('side.alertTitle')} · ${t('app.name')}`;
+    }
+  }
+
+  // 页面在后台标签页或最小化时，提示窗口看不到：发一条系统通知（右下角 / 右上角那种），
+  // requireInteraction 让它停在屏幕上，点一下或点「知道了」才收起；点它就切回这个页面，提示窗口在那里等着。
+  // 要先在「提醒」里打开「系统通知」。手机浏览器会把后台的页面停掉，那时页面自己弹不出来
+  function systemNotify(it, now) {
     if (!document.hidden && document.hasFocus()) return;
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted' || remSettings().notify !== true) return;
-      const note = new Notification(`${kindLabel(n)} · ${n.title}`, {
-        body: [whenLabel(n, o), n.text].filter(Boolean).join('\n'),
-        tag: `cs-claim-tool:notice:${n.id}`,
+      const p = alertParts(it, now);
+      const note = new Notification(`${p.kind} · ${p.title}`, {
+        body: [p.when, p.text].filter(Boolean).join('\n'),
+        tag: `cs-claim-tool:alert:${it.work ? it.work.id : it.notice.id}`,
+        requireInteraction: true,
       });
       note.onclick = () => { window.focus(); note.close(); };
+      alertNotes.push(note);
     } catch { /* 有的浏览器（例如手机）只能在 Service Worker 里发通知 */ }
+  }
+
+  /* ---------- 设置里的「开始前提醒」 ---------- */
+  // 放在「侧边小窗」开关下面一行，由这里建（不改 index.html）；文字跟着界面语言
+  const leadRow = toggle && toggle.closest('.pref-row') ? document.createElement('div') : null;
+  let leadSel = null;
+  let leadLang = '';
+  if (leadRow) {
+    leadRow.className = 'pref-row rem-row';
+    leadRow.innerHTML = '<div class="rem-info"><span class="pref-label" id="alert-lead-label"></span>' +
+      '<span class="rem-desc" id="alert-lead-desc"></span></div>' +
+      '<div class="rem-controls"><label class="select-wrap plain"><select id="alert-lead" aria-labelledby="alert-lead-label"></select>' +
+      '<svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></label></div>';
+    toggle.closest('.pref-row').insertAdjacentElement('afterend', leadRow);
+    leadSel = $('#alert-lead', leadRow);
+    leadSel.addEventListener('change', () => {
+      const v = Number(leadSel.value);
+      if (!LEADS.includes(v) || v === side.lead) return;
+      side.lead = v;
+      save();
+      render();
+    });
+  }
+  // 「10 分钟」「1 小时」：用浏览器自带的单位格式，跟着界面语言
+  function leadLabel(min) {
+    if (!min) return t('side.alertOff');
+    const [n, unit] = min % 60 ? [min, 'minute'] : [min / 60, 'hour'];
+    try { return new Intl.NumberFormat(A.locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n); }
+    catch { return `${n} ${unit === 'hour' ? 'h' : 'min'}`; }
+  }
+  function syncLeadRow() {
+    if (!leadSel) return;
+    if (leadLang !== A.locale) {
+      leadLang = A.locale;
+      $('#alert-lead-label', leadRow).textContent = t('side.alertLead');
+      $('#alert-lead-desc', leadRow).textContent = t('side.alertLeadDesc');
+      leadSel.innerHTML = LEADS.map(v => `<option value="${v}">${esc(leadLabel(v))}</option>`).join('');
+    }
+    if (document.activeElement !== leadSel) leadSel.value = String(side.lead);
   }
 
   /* ================= 添加 / 编辑通知 ================= */
@@ -360,7 +526,7 @@
     }] }).notices[0];
     // 马上就要开始的不用再弹提示：刚写下来，人就在跟前
     const o = occurrence(next, A.now());
-    if (o && o.when && !o.past && o.min <= ALERT_MIN) next.alerted = o.key;
+    if (o && o.when && !o.past && side.lead && o.min <= side.lead) next.alerted = o.key;
 
     if (prev) side.notices[side.notices.indexOf(prev)] = next;
     else side.notices.push(next);
@@ -428,18 +594,28 @@
   wideMQ.addEventListener('change', () => render());     // 跨过断点：在两侧和日历下面之间换位置
   setInterval(tick, 1000);
 
-  // 云同步（sync.js）用：取出通知、整理外来的通知、换上合并好的。
-  // alerted（这台设备已经弹过提示的那一次）不同步：人在哪台设备前，哪台设备照样提示
+  // 云同步（sync.js）用：取出通知、整理外来的通知、换上合并好的；「开始前多久提示」也一样（getAlert / cleanAlert / applyAlert）。
+  // alerted、workAlerted（这台设备已经弹过提示的那一次）不同步：人在哪台设备前，哪台设备照样提示
   const shared = list => list.map(({ alerted, ...n }) => n);
+  const cleanLead = v => (LEADS.includes(v) ? v : LEAD_DEFAULT);
   A.sideNotices = {
     get: () => shared(side.notices),
     clean: list => shared(normalize({ notices: list }).notices),
     apply(list) {
       const was = new Map(side.notices.map(n => [n.id, n.alerted]));
-      side = normalize({ on: side.on, notices: (Array.isArray(list) ? list : []).map(n => ({ ...n, alerted: was.get(n.id) || '' })) });
+      side = normalize({ ...side, notices: (Array.isArray(list) ? list : []).map(n => ({ ...n, alerted: was.get(n.id) || '' })) });
       save();
       render();
       if (dlg.open) dialogText();
+    },
+    getAlert: () => ({ lead: side.lead }),
+    cleanAlert: raw => ({ lead: cleanLead(raw && raw.lead) }),
+    applyAlert(a) {
+      const lead = cleanLead(a && a.lead);
+      if (lead === side.lead) return;
+      side.lead = lead;
+      save();
+      render();
     },
   };
 

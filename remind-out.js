@@ -5,7 +5,7 @@
  *     由 Windows 的计划任务按时弹出系统通知（详见 windows-reminders.ps1）。
  *     只在 Windows 上、并且是自己电脑上的这份工具（不是发布到网上的网站）时才出现。
  * 交出去的是：每周提醒、月末提醒（开关、星期几、最后几天、自己写的标题和内容都按 app.js 的设置，只读），
- * 以及侧边小窗里带时间的通知（side.js 的数据，只读；和页面里一样提前 10 分钟）。
+ * 以及侧边小窗里带时间的通知（side.js 的数据，只读；提前多久和页面里的「开始前提醒」一样，默认 1 小时）。
  * 这里自己只存一项：每周 / 月末提醒在几点弹出。
  * 依赖 app.js 提供的 window.ClaimApp；界面文字在 remind-out-lang.js，样式在 remind-out.css。
  */
@@ -22,7 +22,6 @@
   const OUT_KEY = 'cs-claim-tool:remind-out';    // 提醒在几点弹出（只属于这台电脑）
   const REM_KEY = 'cs-claim-tool:reminders';     // 只读：app.js 的提醒设置
   const SIDE_KEY = 'cs-claim-tool:side';         // 只读：侧边小窗的通知
-  const LEAD_MIN = 10;          // 带时间的通知提前几分钟提醒（和侧边小窗一样）
   const MONTHS_AHEAD = 24;      // 日历文件里写进去多少个月的月末提醒
   const DEFAULT_TIME = '09:00'; // 和页面里的系统通知一样，早上 9 点
   const IS_WINDOWS = /Windows/i.test(navigator.userAgent);
@@ -37,6 +36,9 @@
     try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
   };
   const out = { time: (v => (isTime(v) ? v : DEFAULT_TIME))(readJson(OUT_KEY).time) };
+  // 带时间的通知提前几分钟提醒：和侧边小窗设置里的「开始前提醒」一样（side.js 存的 lead，默认 60）；
+  // 那里选了「不提醒」时，这里就在开始的时候提醒
+  const leadMin = () => { const v = readJson(SIDE_KEY).lead; return [0, 10, 30, 60, 120].includes(v) ? v : 60; };
   const saveOut = () => { try { localStorage.setItem(OUT_KEY, JSON.stringify(out)); } catch { /* 忽略 */ } };
 
   // app.js 打开页面时就把整理好的设置存下来了；这里的默认值和它保持一致
@@ -113,7 +115,7 @@
       try { low = days.charAt(0).toLocaleLowerCase(A.locale) + days.slice(1); } catch { /* 保持原样 */ }
       items.push(t('rout.monthly', { days: low, time: fmtTime(out.time) }));
     }
-    if (notices.length) items.push(t('rout.notices', { n: notices.length, m: LEAD_MIN }));
+    if (notices.length) items.push(t('rout.notices', { n: notices.length, m: leadMin() }));
     return items;
   }
 
@@ -182,7 +184,7 @@
       let day = parseYmd(n.date);
       if (n.weekly) while (at(day, n.time) <= now) day = addDays(day, 7);   // 从下一次开始重复
       event({ uid: `notice-${n.id}`, start: at(day, n.time), minutes: 30, rrule: n.weekly ? 'FREQ=WEEKLY' : '',
-        title: n.title, text: n.text, before: LEAD_MIN, free: false });
+        title: n.title, text: n.text, before: leadMin(), free: false });
     }
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n') + '\r\n';
@@ -211,7 +213,7 @@
       name: t('app.name'),
       page: location.href.split('#')[0].split('?')[0],   // 点通知打开的页面
       time: out.time,
-      lead: LEAD_MIN,
+      lead: leadMin(),
       weekly: r.weekly ? { day: r.weekday, ...weeklyContent(r) } : null,
       monthly: r.monthly ? { days: r.monthDays, items: monthlyItems } : null,
       notices: timedNotices(),

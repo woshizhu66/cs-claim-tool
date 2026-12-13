@@ -8,7 +8,7 @@
  *   - 想以后在这台设备上再看同步码，得把它加密保存：用本机的指纹 / 面容 / PIN（通行密钥的 PRF 扩展），
  *     或者自己设一个「查看口令」。验证不过就解不开，不只是页面上拦一下。
  * 同步的内容：记录、单价、货币符号、计划（和备份文件一样），再加上外观（语言、主题）、提醒的设置和
- * 「知道了」、侧边小窗里自己写的通知，这样连着同一个同步码的设备用起来都一样。
+ * 「知道了」、侧边小窗里自己写的通知、开始前多久弹出提示，这样连着同一个同步码的设备用起来都一样。
  * 只属于这台设备的：系统通知的开关、侧边小窗的开关、UCD 校历开关、提醒弹出的时间（remind-out.js）。
  *
  * 配置在 sync-config.js；界面文字在 sync-lang.js，样式在 sync.css。
@@ -145,11 +145,11 @@
   /* ================= 同步的一整份 ================= */
   // 除了 app.js 的数据（记录、单价、计划），还有：
   //   look   外观（语言、主题）                    rem    提醒的设置、自己写的文字、「知道了」的日期
-  //   notes  侧边小窗里自己写的通知（按 id 对齐）
+  //   notes  侧边小窗里自己写的通知（按 id 对齐）         alert  开始前多久弹出提示（side.js）
   // 按 id 对齐、按字段合的列表，和它们在云端的代号字段（见 readRemote）
   const LISTS = { plans: 'plansGen', notes: 'notesGen' };
   // 整块合的设置：本机没有上次同步完的可比时（第一次连上，或者刚加上这一项），跟云端一样
-  const PARTS = ['look', 'rem'];
+  const PARTS = ['look', 'rem', 'alert'];
   const ACKS = ['weeklyAck', 'monthlyAck'];
 
   const THEMES = ['auto', 'light', 'dark'];
@@ -159,6 +159,7 @@
     const look = cleanLook(A.getLook());
     if (look) d.look = look;
     if (A.sideNotices) d.notes = A.sideNotices.get();
+    if (A.sideNotices && A.sideNotices.getAlert) d.alert = A.sideNotices.getAlert();
     return d;
   }
 
@@ -204,7 +205,9 @@
     if (look) remote.look = look;
     const rem = isObj(r.rem) ? A.cleanRem(r.rem) : null;
     if (rem) remote.rem = rem;
-    return { remote, gens, missing: { look: !look, rem: !rem } };
+    const alert = isObj(r.alert) && A.sideNotices && A.sideNotices.cleanAlert ? A.sideNotices.cleanAlert(r.alert) : null;
+    if (alert) remote.alert = alert;
+    return { remote, gens, missing: { look: !look, rem: !rem, alert: !alert } };
   }
   const newGen = () => toB64u(randomBytes(9));
   const freshGens = () => ({ plans: newGen(), notes: newGen() });
@@ -453,6 +456,7 @@
       if (next.look) A.applyLook(next.look);
       if (next.rem && !eq(next.rem, A.getRem())) A.applyRem(next.rem);
       if (next.notes && A.sideNotices && !eq(byId(next.notes), byId(A.sideNotices.get()))) A.sideNotices.apply(next.notes);
+      if (next.alert && A.sideNotices && A.sideNotices.applyAlert) A.sideNotices.applyAlert(next.alert);
     } finally { applying = false; }
   }
 
@@ -765,7 +769,7 @@
       } else {
         const local = A.getState();
         const n = local.entries.length;
-        const { look, rem, notes, ...remoteData } = remote;   // 只是外观、提醒、通知不一样不用问：连上后会合在一起
+        const { look, rem, notes, alert, ...remoteData } = remote;   // 只是外观、提醒、通知不一样不用问：连上后会合在一起
         const go = !n || stateKey(local) === stateKey(remoteData)
           || await A.ask({ title: t('sync.mergeTitle'), text: t('sync.mergeText', { n }), ok: t('sync.mergeOk') });
         if (go) {
