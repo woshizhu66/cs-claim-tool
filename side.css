@@ -1,7 +1,7 @@
 /* 侧边小窗 — 样式（配合 side.js）。
- * 屏幕够宽（≥ 1740px）时，小窗固定在内容两侧的留白里：一边是时钟、接下来的工作、UCD 校历，
- * 另一边是自己写的通知（会议 / 待办 / 便签）。屏幕不够宽时，它们排在页面底部
- *（时钟和校历除外；校历卡片的内容样式在 style.css 的「UCD 校历」一节）。
+ * 屏幕够宽（≥ 1740px）时，小窗固定在内容两侧的留白里：一边是时钟和 UCD 校历，
+ * 另一边是「接下来」（工作和自己写的通知：会议 / 待办 / 便签）。屏幕不够宽时，「接下来」排在页面底部
+ *（时钟和校历不跟过去；校历卡片的内容样式在 style.css 的「UCD 校历」一节）。
  * 颜色、圆角都用 style.css 里的变量，深色 / 浅色 / 跟随系统三种主题自动跟着变；
  * 和背景一样全是静态的，没有动画。
  */
@@ -24,6 +24,9 @@
 .rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .rail .side-clock { display: none; }   /* 时钟只在两侧显示，排到页面底部时用不上 */
 .rail .side-ucd { display: none; }     /* UCD 校历也是：排到页面底部时，看日历旁边的那一张 */
+.rail-status { display: none; }        /* 所以时钟那一栏这时整个是空的 */
+/* 「接下来」排在页面底部时，卡片铺成几列 */
+.rail-notices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
 
 /* 屏幕够宽：固定在内容两侧，不跟着页面滚动 */
 @media (min-width: 1740px) {
@@ -39,6 +42,7 @@
     overflow-y: auto;
     scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
   }
+  .rail-status, .rail-notices { display: flex; align-items: stretch; }
   /* 内容区最宽 1240px（含两边各 24px 的内边距），小窗和内容之间留 24px */
   .rail-status  { inset-inline-end: calc(50% + 616px); }
   .rail-notices { inset-inline-start: calc(50% + 616px); }
@@ -105,7 +109,7 @@
   font: 9.5px/1 var(--mono); letter-spacing: .04em; color: var(--faint);
 }
 
-/* ================= 接下来的工作 ================= */
+/* ================= 一行工作（计划页「这一天排的工作」，plans.js） ================= */
 .next-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px;
   width: 100%; padding-block: 7px; padding-inline: 10px;
@@ -120,7 +124,7 @@
 .next-when { grid-column: 1 / -1; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [dir="rtl"] .next-qty { unicode-bidi: plaintext; }
 
-/* ================= 我的通知 ================= */
+/* ================= 接下来：工作 + 我的通知 ================= */
 .side-quick { display: flex; flex-wrap: wrap; gap: 6px; }
 .side-quick .pill { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .side-quick .pill:hover { color: var(--c-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent); }
@@ -136,6 +140,9 @@
 .notice-head { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-block: 6px 0; padding-inline: 16px 6px; }
 .notice-kind { font: 600 10.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c-ink); white-space: nowrap; }
 .notice-rel { margin-inline-start: auto; font-size: 12px; color: var(--muted); text-align: end; }
+/* 工作卡片：右上角是时长（通知卡片在那里是删除按钮） */
+.notice-qty { padding-inline-end: 8px; font: 650 12px var(--mono); color: var(--c-ink); white-space: nowrap; }
+[dir="rtl"] .notice-qty { unicode-bidi: plaintext; }
 .notice-x {
   width: 24px; height: 24px; flex: none;
   display: grid; place-items: center;

@@ -1,7 +1,7 @@
 /* 侧边小窗
- * 屏幕够宽时，页面两侧的留白里显示几个小窗口：一边是时钟（带今天的时间轴）、接下来的工作、UCD 校历，
- * 另一边是自己写的通知（会议 / 待办 / 便签，内容随便改，可以每周重复）。屏幕不够宽时排在页面底部
- * （时钟和校历不跟过去：校历这时还在日历旁边）。
+ * 屏幕够宽时，页面两侧的留白里显示几个小窗口：一边是时钟（带今天的时间轴）和 UCD 校历，
+ * 另一边是「接下来」：日历里接下来的工作和自己写的通知（会议 / 待办 / 便签，内容随便改，可以每周重复）
+ * 按时间排在一起。屏幕不够宽时「接下来」排在页面底部（时钟和校历不跟过去：校历这时还在日历旁边）。
  * 通知保存在浏览器 localStorage（不进备份文件）；开了云同步时跟着同步码走，见最下面的 A.sideNotices。
  * 小窗的开关、「这台设备已经弹过提示」只属于这台设备。
  * 依赖 app.js 提供的 window.ClaimApp；界面文字在 side-lang.js，样式在 side.css。
@@ -24,7 +24,7 @@
   const SOON_MIN = 60;    // 一小时内开始的通知亮起来
   const ALERT_MIN = 10;   // 开始前 10 分钟弹一次提示
   const GRACE_MIN = 60;   // 开始后一小时内还算「正在进行」，之后才算过去
-  const NEXT_MAX = 4;     // 「接下来的工作」最多列几条
+  const NEXT_MAX = 4;     // 「接下来」里最多列几条工作（通知全都列出来）
 
   const elStatus = $('#rail-status');
   const elNotices = $('#rail-notices');
@@ -130,18 +130,26 @@
   const whenLabel = (n, o) => [dayLabel(o.day), n.time].filter(Boolean).join(' ');
   const kindLabel = n => t(`side.${n.kind}`);
 
-  // 排序：有日期且没过去的按时间从近到远，然后是一直挂着的，最后是已经过去的（最近的在前）
-  function sortedNotices(now) {
-    const rank = { soon: 0, today: 0, later: 0, pin: 1, past: 2 };
-    const stamp = o => (o.when ? o.when.getTime() : o.day.getTime() + 86399000);   // 没填时间的排在当天最后
-    return side.notices
-      .map((n, i) => { const o = occurrence(n, now); return { n, o, s: statusOf(o), i }; })
-      .sort((a, b) => rank[a.s] - rank[b.s] ||
-        (a.o && b.o ? (a.s === 'past' ? stamp(b.o) - stamp(a.o) : stamp(a.o) - stamp(b.o)) : 0) ||
-        a.i - b.i);
+  // 一条工作在哪天、几点开始，和通知的 occurrence() 一个样子（列出来的工作都还没结束，所以不算过去）
+  function workTime(e, now) {
+    const day = parseYmd(e.date);
+    const when = e.start ? at(day, e.start) : null;
+    return { day, when, days: dayDiff(today(), day), min: when ? Math.round((when - now) / 60000) : null, past: false };
   }
 
-  /* ================= 一侧：时钟、接下来的工作、UCD 校历 ================= */
+  // 「接下来」的排法：工作和有日期、还没过去的通知一起按时间从近到远，然后是一直挂着的便签，
+  // 最后是已经过去的通知（最近的在前）。同一时刻的，工作排在通知前面
+  function agenda(now) {
+    const rank = { soon: 0, today: 0, later: 0, pin: 1, past: 2 };
+    const stamp = o => (o.when ? o.when.getTime() : o.day.getTime() + 86399000);   // 没填时间的排在当天最后
+    const work = upcoming(now).map((e, i) => { const o = workTime(e, now); return { e, o, s: statusOf(o), i: i - NEXT_MAX }; });
+    const notices = side.notices.map((n, i) => { const o = occurrence(n, now); return { n, o, s: statusOf(o), i }; });
+    return [...work, ...notices].sort((a, b) => rank[a.s] - rank[b.s] ||
+      (a.o && b.o ? (a.s === 'past' ? stamp(b.o) - stamp(a.o) : stamp(a.o) - stamp(b.o)) : 0) ||
+      a.i - b.i);
+  }
+
+  /* ================= 一侧：时钟、UCD 校历 ================= */
   // 今天的时间轴：色块是填了起止时间的工作，小菱形是今天的通知，竖线是现在
   function dayline(now) {
     const td = ymd(today());
@@ -174,27 +182,11 @@
       .slice(0, NEXT_MAX);
   }
 
-  function nextWin(now) {
-    const rows = upcoming(now).map(e => {
-      // <bdi>：从右往左的语言里，「14:00 – 16:00」和备注各自保持自己的方向
-      const time = A.timeLabel(e);
-      return `<button type="button" class="next-row t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
-        `<span class="next-type">${A.TYPES[e.type].label}</span>` +
-        `<span class="next-qty">${A.fmtQty(e.type, A.qtyOf(e))}</span>` +
-        `<span class="next-when">${esc(dayLabel(parseYmd(e.date)))}${time ? ` <bdi>${time}</bdi>` : ''}` +
-        `${e.note ? ` · <bdi>${esc(e.note)}</bdi>` : ''}</span></button>`;
-    }).join('');
-    return `<section class="card side-win"><span class="eyebrow" aria-hidden="true">next · up</span>` +
-      `<h3 class="side-h">${esc(t('side.next'))}</h3>` +
-      (rows || `<p class="side-empty">${esc(t('side.nextEmpty'))}</p>`) +
-      `<button type="button" class="add-inline" data-action="add">+ ${esc(t('cal.add'))}</button></section>`;
-  }
-
   // UCD 校历：日历正在看的那个月（那一周）的教学周、考试、假期。内容由 app.js 画（ClaimApp.ucdSide），
   // 设置里关掉了 UCD 校历时是空的。只在小窗排在两侧时显示；排到页面底部时，日历旁边还有同样的一张（见 side.css）。
   const ucdWin = () => (typeof A.ucdSide === 'function' ? A.ucdSide() : '');
 
-  /* ================= 另一侧：我的通知 ================= */
+  /* ================= 另一侧：接下来（工作 + 我的通知） ================= */
   const ICON_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 
   function noticeCard({ n, o, s }) {
@@ -211,15 +203,29 @@
       (n.text ? `<span class="notice-text">${esc(n.text)}</span>` : '') + `</button></article>`;
   }
 
-  function noticesHtml(now) {
-    const quick = KINDS.map(k =>
-      `<button type="button" class="pill k-${k}" data-side="add" data-kind="${k}">+ ${esc(t(`side.${k}`))}</button>`).join('');
-    return `<section class="card side-win"><span class="eyebrow" aria-hidden="true">comms</span>` +
-      `<div class="side-row"><h3 class="side-h">${esc(t('side.notices'))}</h3>` +
-      (side.notices.length ? `<span class="side-sub">${side.notices.length}</span>` : '') + `</div>` +
-      (side.notices.length ? '' : `<p class="side-empty">${esc(t('side.empty'))}</p>`) +
-      `<div class="side-quick" role="group" aria-label="${esc(t('side.add'))}">${quick}</div></section>` +
-      sortedNotices(now).map(noticeCard).join('');
+  // 日历里的一条工作，和通知卡片长得一样（颜色跟着工作类型）。点开是日历的编辑弹窗，删除也在那里
+  function workCard({ e, o, s }) {
+    // <bdi>：从右往左的语言里，「14:00 – 16:00」和备注各自保持自己的方向
+    const time = A.timeLabel(e);
+    const label = A.TYPES[e.type].label;
+    return `<article class="card notice is-work t-${e.type} is-${s}">` +
+      `<header class="notice-head"><span class="notice-kind">${label}</span>` +
+      `<span class="notice-rel">${esc(relLabel(o))}</span>` +
+      `<span class="notice-qty">${A.fmtQty(e.type, A.qtyOf(e))}</span></header>` +
+      `<button type="button" class="notice-body" data-action="edit" data-id="${esc(e.id)}">` +
+      `<strong class="notice-title">${e.note ? `<bdi>${esc(e.note)}</bdi>` : label}</strong>` +
+      `<span class="notice-when">${esc(dayLabel(o.day))}${time ? ` <bdi>${time}</bdi>` : ''}</span></button></article>`;
+  }
+
+  function agendaHtml(now) {
+    const items = agenda(now);
+    const quick = `<button type="button" class="pill t-demonstration" data-action="add">+ ${esc(t('th.work'))}</button>` +
+      KINDS.map(k => `<button type="button" class="pill k-${k}" data-side="add" data-kind="${k}">+ ${esc(t(`side.${k}`))}</button>`).join('');
+    return `<section class="card side-win"><span class="eyebrow" aria-hidden="true">next · up</span>` +
+      `<h3 class="side-h">${esc(t('side.next'))}</h3>` +
+      (items.length ? '' : `<p class="side-empty">${esc(t('side.empty'))}</p>`) +
+      `<div class="side-quick" role="group" aria-label="${esc(t('cal.addInline'))}">${quick}</div></section>` +
+      items.map(it => (it.e ? workCard(it) : noticeCard(it))).join('');
   }
 
   /* ================= 画出来 ================= */
@@ -231,13 +237,13 @@
     if (toggle) toggle.checked = side.on;
     if (!side.on) return;
     elStatus.setAttribute('aria-label', t('side.toggle'));
-    elNotices.setAttribute('aria-label', t('side.notices'));
+    elNotices.setAttribute('aria-label', t('side.next'));
 
     // 重画会换掉里面的按钮；键盘焦点正在小窗里的话，画完放回原来那个按钮上
     const el = document.activeElement;
     const focus = el && rails.contains(el) && el.dataset ? { ...el.dataset } : null;
-    elStatus.innerHTML = clockWin(now) + nextWin(now) + ucdWin();
-    elNotices.innerHTML = noticesHtml(now);
+    elStatus.innerHTML = clockWin(now) + ucdWin();
+    elNotices.innerHTML = agendaHtml(now);
     if (focus) {
       const sel = Object.entries(focus).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${CSS.escape(v)}"]`).join('');
       const back = sel && rails.querySelector(sel);
@@ -252,7 +258,7 @@
     if (bar) document.documentElement.style.setProperty('--rail-top', `${Math.round(bar.offsetHeight) + 26}px`);
   }
 
-  // 每秒只更新秒数，分钟变了才整个重画（倒计时、时间轴、接下来的工作）
+  // 每秒只更新秒数，分钟变了才整个重画（倒计时、时间轴、接下来）
   function tick() {
     if (!side.on) return;
     const now = new Date();
