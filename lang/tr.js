@@ -15,6 +15,8 @@ I18N.add({"code": "tr", "name": "Türkçe", "locale": "tr-TR", "region": "europe
   "cal.next": "Sonraki",
   "cal.today": "Bugün",
   "cal.pickMonth": "Yıl ve ay seçin",
+  "pick.search": "Aramak için yazın",
+  "pick.none": "Eşleşme yok",
   "cal.add": "Kayıt ekle",
   "view.aria": "Görünüm",
   "view.month": "Ay",

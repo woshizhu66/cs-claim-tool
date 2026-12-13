@@ -15,6 +15,8 @@ I18N.add({"code": "ar", "name": "العربية", "locale": "ar-u-ca-gregory-nu-
   "cal.next": "التالي",
   "cal.today": "اليوم",
   "cal.pickMonth": "اختيار السنة والشهر",
+  "pick.search": "اكتب للبحث",
+  "pick.none": "لا توجد نتائج",
   "cal.add": "إضافة عمل",
   "view.aria": "العرض",
   "view.month": "شهر",

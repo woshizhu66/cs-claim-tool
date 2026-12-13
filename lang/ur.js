@@ -15,6 +15,8 @@ I18N.add({"code": "ur", "name": "اردو", "locale": "ur-PK-u-nu-latn", "region
   "cal.next": "اگلا",
   "cal.today": "آج",
   "cal.pickMonth": "سال اور مہینہ منتخب کریں",
+  "pick.search": "تلاش کے لیے ٹائپ کریں",
+  "pick.none": "کوئی مماثلت نہیں",
   "cal.add": "کام شامل کریں",
   "view.aria": "منظر",
   "view.month": "مہینہ",

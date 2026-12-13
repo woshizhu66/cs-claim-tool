@@ -15,6 +15,8 @@ I18N.add({"code": "vi", "name": "Tiếng Việt", "locale": "vi-VN", "region": "
   "cal.next": "Tiếp",
   "cal.today": "Hôm nay",
   "cal.pickMonth": "Chọn năm và tháng",
+  "pick.search": "Nhập để tìm kiếm",
+  "pick.none": "Không có kết quả phù hợp",
   "cal.add": "Thêm công việc",
   "view.aria": "Chế độ xem",
   "view.month": "Tháng",

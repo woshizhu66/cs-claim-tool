@@ -15,6 +15,8 @@ I18N.add({"code": "ms", "name": "Bahasa Melayu", "locale": "ms-MY", "region": "a
   "cal.next": "Seterusnya",
   "cal.today": "Hari ini",
   "cal.pickMonth": "Pilih tahun dan bulan",
+  "pick.search": "Taip untuk mencari",
+  "pick.none": "Tiada padanan",
   "cal.add": "Tambah kerja",
   "view.aria": "Paparan",
   "view.month": "Bulan",

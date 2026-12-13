@@ -15,6 +15,8 @@ I18N.add({"code": "hr", "name": "Hrvatski", "locale": "hr-HR", "region": "europe
   "cal.next": "Sljedeće",
   "cal.today": "Danas",
   "cal.pickMonth": "Odaberite godinu i mjesec",
+  "pick.search": "Upišite za pretraživanje",
+  "pick.none": "Nema rezultata",
   "cal.add": "Dodaj unos",
   "view.aria": "Prikaz",
   "view.month": "Mjesec",

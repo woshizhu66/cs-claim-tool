@@ -15,6 +15,8 @@ I18N.add({"code": "uk", "name": "Українська", "locale": "uk-UA", "regi
   "cal.next": "Далі",
   "cal.today": "Сьогодні",
   "cal.pickMonth": "Вибрати рік і місяць",
+  "pick.search": "Почніть вводити для пошуку",
+  "pick.none": "Нічого не знайдено",
   "cal.add": "Додати запис",
   "view.aria": "Вигляд",
   "view.month": "Місяць",

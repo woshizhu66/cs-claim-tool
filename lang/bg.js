@@ -15,6 +15,8 @@ I18N.add({"code": "bg", "name": "Български", "locale": "bg-BG", "region
   "cal.next": "Напред",
   "cal.today": "Днес",
   "cal.pickMonth": "Изберете година и месец",
+  "pick.search": "Пишете, за да търсите",
+  "pick.none": "Няма съвпадения",
   "cal.add": "Добави запис",
   "view.aria": "Изглед",
   "view.month": "Месец",

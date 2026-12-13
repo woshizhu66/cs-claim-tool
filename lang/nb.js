@@ -15,6 +15,8 @@ I18N.add({"code": "nb", "name": "Norsk bokmål", "locale": "nb-NO", "region": "e
   "cal.next": "Neste",
   "cal.today": "I dag",
   "cal.pickMonth": "Velg år og måned",
+  "pick.search": "Skriv for å søke",
+  "pick.none": "Ingen treff",
   "cal.add": "Legg til arbeid",
   "view.aria": "Visning",
   "view.month": "Måned",

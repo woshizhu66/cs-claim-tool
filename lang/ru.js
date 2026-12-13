@@ -15,6 +15,8 @@ I18N.add({"code": "ru", "name": "Русский", "locale": "ru-RU", "region": "
   "cal.next": "Вперёд",
   "cal.today": "Сегодня",
   "cal.pickMonth": "Выбрать год и месяц",
+  "pick.search": "Начните вводить для поиска",
+  "pick.none": "Ничего не найдено",
   "cal.add": "Добавить запись",
   "view.aria": "Вид",
   "view.month": "Месяц",

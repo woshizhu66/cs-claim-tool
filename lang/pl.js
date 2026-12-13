@@ -15,6 +15,8 @@ I18N.add({"code": "pl", "name": "Polski", "locale": "pl-PL", "region": "europe"}
   "cal.next": "Dalej",
   "cal.today": "Dziś",
   "cal.pickMonth": "Wybierz rok i miesiąc",
+  "pick.search": "Wpisz, aby wyszukać",
+  "pick.none": "Brak wyników",
   "cal.add": "Dodaj pracę",
   "view.aria": "Widok",
   "view.month": "Miesiąc",

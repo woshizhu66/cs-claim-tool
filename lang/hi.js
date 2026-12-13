@@ -15,6 +15,8 @@ I18N.add({"code": "hi", "name": "हिन्दी", "locale": "hi-IN-u-nu-latn
   "cal.next": "अगला",
   "cal.today": "आज",
   "cal.pickMonth": "वर्ष और महीना चुनें",
+  "pick.search": "खोजने के लिए लिखें",
+  "pick.none": "कोई मेल नहीं मिला",
   "cal.add": "काम जोड़ें",
   "view.aria": "दृश्य",
   "view.month": "महीना",

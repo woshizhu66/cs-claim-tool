@@ -478,6 +478,35 @@ svg { display: block; }
 .select-wrap option, .select-wrap optgroup { background: var(--dialog-bg); color: var(--text); }
 .select-wrap optgroup { color: var(--accent-ink); font-style: normal; }
 
+/* 可以输入搜索的下拉框（app.js 的 searchable）：<select> 藏起来，换成一个样子一样的按钮 */
+.select-wrap .pick-btn {
+  height: 100%; min-width: 0; max-width: 100%;
+  padding-block: 0; padding-inline: 32px 28px;
+  border: 0; border-radius: var(--radius); outline: 0;
+  background: transparent; color: inherit;
+  font: inherit; font-size: 13px; font-weight: 600; text-align: start;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.select-wrap .pick-btn:disabled { opacity: .55; cursor: default; }
+/* 弹出的面板：上面搜索框，下面选项（固定定位，位置由 app.js 按按钮算） */
+.pick-pop {
+  position: fixed; z-index: 70;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px;
+  box-shadow: var(--shadow), 0 18px 40px -12px rgba(0, 0, 0, .45);
+}
+.pick-search { flex: none; height: 36px; font-size: 14px; }
+.pick-list {
+  flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; list-style: none;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.pick-opt { padding: 7px 10px; border-radius: var(--radius); font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
+.pick-opt.is-active { background: var(--surface-2); }
+.pick-opt[aria-selected="true"] { color: var(--accent-ink); font-weight: 700; }
+.pick-group { padding: 9px 10px 3px; font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+.pick-empty { padding: 10px; font-size: 13px; color: var(--muted); }
+
 /* ================= 通用组件 ================= */
 .container { max-width: 1240px; margin: 0 auto; padding: 26px 24px 120px; }
 .page { animation: page-in .3s ease-out both; }
@@ -962,10 +991,10 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .rem-next { font-size: 12px; font-weight: 600; color: var(--accent-ink); }
 .rem-next:empty { display: none; }
 .rem-controls { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; }
-.select-wrap.plain select { padding-inline-start: 12px; }
+.select-wrap.plain select, .select-wrap.plain .pick-btn { padding-inline-start: 12px; }
 /* 和输入框一样高、占满一格的下拉框（设置里的国家 / 换算、弹窗里的重复） */
 .select-wrap.wide { display: flex; width: 100%; height: 40px; }
-.select-wrap.wide select { flex: 1; width: 100%; font-size: 14px; font-weight: 500; color: var(--text); }
+.select-wrap.wide select, .select-wrap.wide .pick-btn { flex: 1; width: 100%; font-size: 14px; font-weight: 500; color: var(--text); }
 .field-label em.req { color: var(--accent-ink); font-weight: 600; }
 .select-wrap:has(select:disabled) { opacity: .45; }
 .select-wrap select:disabled { cursor: not-allowed; }

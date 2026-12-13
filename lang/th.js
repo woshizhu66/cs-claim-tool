@@ -15,6 +15,8 @@ I18N.add({"code": "th", "name": "ไทย", "locale": "th-TH-u-ca-gregory", "re
   "cal.next": "ถัดไป",
   "cal.today": "วันนี้",
   "cal.pickMonth": "เลือกปีและเดือน",
+  "pick.search": "พิมพ์เพื่อค้นหา",
+  "pick.none": "ไม่พบรายการที่ตรงกัน",
   "cal.add": "เพิ่มงาน",
   "view.aria": "มุมมอง",
   "view.month": "เดือน",

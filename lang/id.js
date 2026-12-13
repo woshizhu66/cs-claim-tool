@@ -15,6 +15,8 @@ I18N.add({"code": "id", "name": "Bahasa Indonesia", "locale": "id-ID", "region":
   "cal.next": "Berikutnya",
   "cal.today": "Hari ini",
   "cal.pickMonth": "Pilih tahun dan bulan",
+  "pick.search": "Ketik untuk mencari",
+  "pick.none": "Tidak ada yang cocok",
   "cal.add": "Tambah pekerjaan",
   "view.aria": "Mode tampilan",
   "view.month": "Bulan",

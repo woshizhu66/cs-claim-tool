@@ -15,6 +15,8 @@ I18N.add({"code": "hu", "name": "Magyar", "locale": "hu-HU", "region": "europe"}
   "cal.next": "Következő",
   "cal.today": "Ma",
   "cal.pickMonth": "Év és hónap kiválasztása",
+  "pick.search": "Írjon a kereséshez",
+  "pick.none": "Nincs találat",
   "cal.add": "Munka hozzáadása",
   "view.aria": "Nézet",
   "view.month": "Hónap",

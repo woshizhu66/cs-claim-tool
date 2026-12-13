@@ -15,6 +15,8 @@ I18N.add({"code": "ro", "name": "Română", "locale": "ro-RO", "region": "europe
   "cal.next": "Înainte",
   "cal.today": "Azi",
   "cal.pickMonth": "Alege anul și luna",
+  "pick.search": "Tastați pentru a căuta",
+  "pick.none": "Niciun rezultat",
   "cal.add": "Adăugați activitate",
   "view.aria": "Vizualizare",
   "view.month": "Lună",

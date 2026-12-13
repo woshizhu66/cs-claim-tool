@@ -15,6 +15,8 @@ I18N.add({"code": "sk", "name": "Slovenčina", "locale": "sk-SK", "region": "eur
   "cal.next": "Ďalej",
   "cal.today": "Dnes",
   "cal.pickMonth": "Vybrať rok a mesiac",
+  "pick.search": "Píšte pre vyhľadávanie",
+  "pick.none": "Žiadne zhody",
   "cal.add": "Pridať prácu",
   "view.aria": "Zobrazenie",
   "view.month": "Mesiac",

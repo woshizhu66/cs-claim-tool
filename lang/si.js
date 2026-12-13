@@ -15,6 +15,8 @@ I18N.add({"code": "si", "name": "සිංහල", "locale": "si-LK", "region": 
   "cal.next": "ඊළඟ",
   "cal.today": "අද",
   "cal.pickMonth": "වර්ෂය සහ මාසය තෝරන්න",
+  "pick.search": "සෙවීමට ටයිප් කරන්න",
+  "pick.none": "ගැළපීම් නැත",
   "cal.add": "වැඩ එක් කරන්න",
   "view.aria": "දසුන",
   "view.month": "මාසය",

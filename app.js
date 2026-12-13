@@ -203,8 +203,11 @@
   function fillLangPickers() {
     const nameOf = langNamer();
     const html = ['asia', 'europe'].map(region => {
+      // data-search：搜索时还能用语言代码和英文名（中文界面输入 de、German 都能找到 Deutsch）
+      const english = window.I18N.englishNames || {};
       const opts = LANGS.filter(l => (l.region || 'europe') === region)
-        .map(l => `<option value="${esc(l.code)}">${esc(langLabel(l, nameOf))}</option>`).join('');
+        .map(l => `<option value="${esc(l.code)}" data-search="${esc([l.code, english[l.code]].filter(Boolean).join(' '))}">` +
+          `${esc(langLabel(l, nameOf))}</option>`).join('');
       return opts ? `<optgroup label="${esc(t('lang.' + region))}">${opts}</optgroup>` : '';
     }).join('');
     $$('.lang-picker').forEach(sel => { sel.innerHTML = html; });
@@ -969,11 +972,21 @@
   }
 
   /* ---------- 时区 ---------- */
+  // 时区所在的国家（ISO 3166 代码），用来在下拉里写出国家名、按国家名搜索（输入「中国」「France」都能找到）。
+  // 由系统的 tzdata 生成：zone.tab 是每个时区的主要国家，旧名 / 别名（Asia/Calcutta 等）用它指向的时区的国家。
+  // 写法：大洲:城市=国家,城市=国家;下一个大洲…
+  const TZ_CC = {};
+  'Africa:Abidjan=CI,Accra=GH,Addis_Ababa=ET,Algiers=DZ,Asmara=ER,Asmera=ER,Bamako=ML,Bangui=CF,Banjul=GM,Bissau=GW,Blantyre=MW,Brazzaville=CG,Bujumbura=BI,Cairo=EG,Casablanca=MA,Ceuta=ES,Conakry=GN,Dakar=SN,Dar_es_Salaam=TZ,Djibouti=DJ,Douala=CM,El_Aaiun=EH,Freetown=SL,Gaborone=BW,Harare=ZW,Johannesburg=ZA,Juba=SS,Kampala=UG,Khartoum=SD,Kigali=RW,Kinshasa=CD,Lagos=NG,Libreville=GA,Lome=TG,Luanda=AO,Lubumbashi=CD,Lusaka=ZM,Malabo=GQ,Maputo=MZ,Maseru=LS,Mbabane=SZ,Mogadishu=SO,Monrovia=LR,Nairobi=KE,Ndjamena=TD,Niamey=NE,Nouakchott=MR,Ouagadougou=BF,Porto-Novo=BJ,Sao_Tome=ST,Timbuktu=ML,Tripoli=LY,Tunis=TN,Windhoek=NA;America:Adak=US,Anchorage=US,Anguilla=AI,Antigua=AG,Araguaina=BR,Argentina/Buenos_Aires=AR,Argentina/Catamarca=AR,Argentina/ComodRivadavia=AR,Argentina/Cordoba=AR,Argentina/Jujuy=AR,Argentina/La_Rioja=AR,Argentina/Mendoza=AR,Argentina/Rio_Gallegos=AR,Argentina/Salta=AR,Argentina/San_Juan=AR,Argentina/San_Luis=AR,Argentina/Tucuman=AR,Argentina/Ushuaia=AR,Aruba=AW,Asuncion=PY,Atikokan=CA,Atka=US,Bahia=BR,Bahia_Banderas=MX,Barbados=BB,Belem=BR,Belize=BZ,Blanc-Sablon=CA,Boa_Vista=BR,Bogota=CO,Boise=US,Buenos_Aires=AR,Cambridge_Bay=CA,Campo_Grande=BR,Cancun=MX,Caracas=VE,Catamarca=AR,Cayenne=GF,Cayman=KY,Chicago=US,Chihuahua=MX,Ciudad_Juarez=MX,Coral_Harbour=CA,Cordoba=AR,Costa_Rica=CR,Coyhaique=CL,Creston=CA,Cuiaba=BR,Curacao=CW,Danmarkshavn=GL,Dawson=CA,Dawson_Creek=CA,Denver=US,Detroit=US,Dominica=DM,Edmonton=CA,Eirunepe=BR,El_Salvador=SV,Ensenada=MX,Fort_Nelson=CA,Fort_Wayne=US,Fortaleza=BR,Glace_Bay=CA,Godthab=GL,Goose_Bay=CA,Grand_Turk=TC,Grenada=GD,Guadeloupe=GP,Guatemala=GT,Guayaquil=EC,Guyana=GY,Halifax=CA,Havana=CU,Hermosillo=MX,Indiana/Indianapolis=US,Indiana/Knox=US,Indiana/Marengo=US,Indiana/Petersburg=US,Indiana/Tell_City=US,Indiana/Vevay=US,Indiana/Vincennes=US,Indiana/Winamac=US,Indianapolis=US,Inuvik=CA,Iqaluit=CA,Jamaica=JM,Jujuy=AR,Juneau=US,Kentucky/Louisville=US,Kentucky/Monticello=US,Knox_IN=US,Kralendijk=BQ,La_Paz=BO,Lima=PE,Los_Angeles=US,Louisville=US,Lower_Princes=SX,Maceio=BR,Managua=NI,Manaus=BR,Marigot=MF,Martinique=MQ,Matamoros=MX,Mazatlan=MX,Mendoza=AR,Menominee=US,Merida=MX,Metlakatla=US,Mexico_City=MX,Miquelon=PM,Moncton=CA,Monterrey=MX,Montevideo=UY,Montreal=CA,Montserrat=MS,Nassau=BS,New_York=US,Nipigon=CA,Nome=US,Noronha=BR,North_Dakota/Beulah=US,North_Dakota/Center=US,North_Dakota/New_Salem=US,Nuuk=GL,Ojinaga=MX,Panama=PA,Pangnirtung=CA,Paramaribo=SR,Phoenix=US,Port-au-Prince=HT,Port_of_Spain=TT,Porto_Acre=BR,Porto_Velho=BR,Puerto_Rico=PR,Punta_Arenas=CL,Rainy_River=CA,Rankin_Inlet=CA,Recife=BR,Regina=CA,Resolute=CA,Rio_Branco=BR,Rosario=AR,Santa_Isabel=MX,Santarem=BR,Santiago=CL,Santo_Domingo=DO,Sao_Paulo=BR,Scoresbysund=GL,Shiprock=US,Sitka=US,St_Barthelemy=BL,St_Johns=CA,St_Kitts=KN,St_Lucia=LC,St_Thomas=VI,St_Vincent=VC,Swift_Current=CA,Tegucigalpa=HN,Thule=GL,Thunder_Bay=CA,Tijuana=MX,Toronto=CA,Tortola=VG,Vancouver=CA,Virgin=VI,Whitehorse=CA,Winnipeg=CA,Yakutat=US,Yellowknife=CA;Antarctica:Casey=AQ,Davis=AQ,DumontDUrville=AQ,Macquarie=AU,Mawson=AQ,McMurdo=AQ,Palmer=AQ,Rothera=AQ,South_Pole=AQ,Syowa=AQ,Troll=AQ,Vostok=AQ;Arctic:Longyearbyen=SJ;Asia:Aden=YE,Almaty=KZ,Amman=JO,Anadyr=RU,Aqtau=KZ,Aqtobe=KZ,Ashgabat=TM,Ashkhabad=TM,Atyrau=KZ,Baghdad=IQ,Bahrain=BH,Baku=AZ,Bangkok=TH,Barnaul=RU,Beirut=LB,Bishkek=KG,Brunei=BN,Calcutta=IN,Chita=RU,Choibalsan=MN,Chongqing=CN,Chungking=CN,Colombo=LK,Dacca=BD,Damascus=SY,Dhaka=BD,Dili=TL,Dubai=AE,Dushanbe=TJ,Famagusta=CY,Gaza=PS,Harbin=CN,Hebron=PS,Ho_Chi_Minh=VN,Hong_Kong=HK,Hovd=MN,Irkutsk=RU,Istanbul=TR,Jakarta=ID,Jayapura=ID,Jerusalem=IL,Kabul=AF,Kamchatka=RU,Karachi=PK,Kashgar=CN,Kathmandu=NP,Katmandu=NP,Khandyga=RU,Kolkata=IN,Krasnoyarsk=RU,Kuala_Lumpur=MY,Kuching=MY,Kuwait=KW,Macao=MO,Macau=MO,Magadan=RU,Makassar=ID,Manila=PH,Muscat=OM,Nicosia=CY,Novokuznetsk=RU,Novosibirsk=RU,Omsk=RU,Oral=KZ,Phnom_Penh=KH,Pontianak=ID,Pyongyang=KP,Qatar=QA,Qostanay=KZ,Qyzylorda=KZ,Rangoon=MM,Riyadh=SA,Saigon=VN,Sakhalin=RU,Samarkand=UZ,Seoul=KR,Shanghai=CN,Singapore=SG,Srednekolymsk=RU,Taipei=TW,Tashkent=UZ,Tbilisi=GE,Tehran=IR,Tel_Aviv=IL,Thimbu=BT,Thimphu=BT,Tokyo=JP,Tomsk=RU,Ujung_Pandang=ID,Ulaanbaatar=MN,Ulan_Bator=MN,Urumqi=CN,Ust-Nera=RU,Vientiane=LA,Vladivostok=RU,Yakutsk=RU,Yangon=MM,Yekaterinburg=RU,Yerevan=AM;Atlantic:Azores=PT,Bermuda=BM,Canary=ES,Cape_Verde=CV,Faeroe=FO,Faroe=FO,Jan_Mayen=NO,Madeira=PT,Reykjavik=IS,South_Georgia=GS,St_Helena=SH,Stanley=FK;Australia:ACT=AU,Adelaide=AU,Brisbane=AU,Broken_Hill=AU,Canberra=AU,Currie=AU,Darwin=AU,Eucla=AU,Hobart=AU,LHI=AU,Lindeman=AU,Lord_Howe=AU,Melbourne=AU,NSW=AU,North=AU,Perth=AU,Queensland=AU,South=AU,Sydney=AU,Tasmania=AU,Victoria=AU,West=AU,Yancowinna=AU;Brazil:Acre=BR,DeNoronha=BR,East=BR,West=BR;Canada:Atlantic=CA,Central=CA,Eastern=CA,Mountain=CA,Newfoundland=CA,Pacific=CA,Saskatchewan=CA,Yukon=CA;Chile:Continental=CL,EasterIsland=CL;Europe:Amsterdam=NL,Andorra=AD,Astrakhan=RU,Athens=GR,Belfast=GB,Belgrade=RS,Berlin=DE,Bratislava=SK,Brussels=BE,Bucharest=RO,Budapest=HU,Busingen=DE,Chisinau=MD,Copenhagen=DK,Dublin=IE,Gibraltar=GI,Guernsey=GG,Helsinki=FI,Isle_of_Man=IM,Istanbul=TR,Jersey=JE,Kaliningrad=RU,Kiev=UA,Kirov=RU,Kyiv=UA,Lisbon=PT,Ljubljana=SI,London=GB,Luxembourg=LU,Madrid=ES,Malta=MT,Mariehamn=AX,Minsk=BY,Monaco=MC,Moscow=RU,Nicosia=CY,Oslo=NO,Paris=FR,Podgorica=ME,Prague=CZ,Riga=LV,Rome=IT,Samara=RU,San_Marino=SM,Sarajevo=BA,Saratov=RU,Simferopol=UA,Skopje=MK,Sofia=BG,Stockholm=SE,Tallinn=EE,Tirane=AL,Tiraspol=MD,Ulyanovsk=RU,Uzhgorod=UA,Vaduz=LI,Vatican=VA,Vienna=AT,Vilnius=LT,Volgograd=RU,Warsaw=PL,Zagreb=HR,Zaporozhye=UA,Zurich=CH;Indian:Antananarivo=MG,Chagos=IO,Christmas=CX,Cocos=CC,Comoro=KM,Kerguelen=TF,Mahe=SC,Maldives=MV,Mauritius=MU,Mayotte=YT,Reunion=RE;Mexico:BajaNorte=MX,BajaSur=MX,General=MX;Pacific:Apia=WS,Auckland=NZ,Bougainville=PG,Chatham=NZ,Chuuk=FM,Easter=CL,Efate=VU,Enderbury=KI,Fakaofo=TK,Fiji=FJ,Funafuti=TV,Galapagos=EC,Gambier=PF,Guadalcanal=SB,Guam=GU,Honolulu=US,Johnston=US,Kanton=KI,Kiritimati=KI,Kosrae=FM,Kwajalein=MH,Majuro=MH,Marquesas=PF,Midway=UM,Nauru=NR,Niue=NU,Norfolk=NF,Noumea=NC,Pago_Pago=AS,Palau=PW,Pitcairn=PN,Pohnpei=FM,Ponape=FM,Port_Moresby=PG,Rarotonga=CK,Saipan=MP,Samoa=AS,Tahiti=PF,Tarawa=KI,Tongatapu=TO,Truk=FM,Wake=UM,Wallis=WF,Yap=FM;US:Alaska=US,Aleutian=US,Arizona=US,Central=US,East-Indiana=US,Eastern=US,Hawaii=US,Indiana-Starke=US,Michigan=US,Mountain=US,Pacific=US,Samoa=AS'
+    .split(';').forEach(g => { const [region, list] = g.split(':'); list.split(',').forEach(p => { const [city, cc] = p.split('='); TZ_CC[`${region}/${city}`] = cc; }); });
   // 下拉里是浏览器认识的全部时区，按大洲分组，每一项写「城市 (GMT+1)」；第一项是「跟随这台设备」。
   // 列表只在第一次打开设置时生成（四百多项），语言变了只换第一项的文字
   let zoneListHtml = '';
+  let zoneListLocale = '';      // 国家名跟着界面语言，换了语言要重新生成
   function zoneList() {
-    if (zoneListHtml) return zoneListHtml;
+    if (zoneListHtml && zoneListLocale === locale) return zoneListHtml;
+    zoneListLocale = locale;
+    const regionName = (loc => { try { const d = new Intl.DisplayNames([loc], { type: 'region' }); return c => d.of(c) || ''; } catch { return () => ''; } });
+    const countryHere = regionName(locale), countryEn = regionName('en');
     let zones = [];
     try { zones = Intl.supportedValuesOf('timeZone'); } catch { zones = []; }
     if (!zones.length) {
@@ -983,23 +996,30 @@
     }
     zones = [...new Set([...zones, 'UTC', DEVICE_ZONE, prefs.tz].filter(z => z && validZone(z)))];
     const at = new Date();
-    const offset = z => {
+    const zoneName = (loc, z, style) => {
       try {
-        const part = new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(at).find(p => p.type === 'timeZoneName');
+        const part = new Intl.DateTimeFormat(loc, { timeZone: z, timeZoneName: style }).formatToParts(at).find(p => p.type === 'timeZoneName');
         return part ? part.value : '';
       } catch { return ''; }
     };
+    const offset = z => zoneName('en-US', z, 'shortOffset');
+    // 浏览器自带的时区名（「中欧时间」「北美太平洋时间」「Central European Time」），只用来搜索
+    const generic = z => [zoneName(locale, z, 'longGeneric'), zoneName('en', z, 'longGeneric')].filter(s => s && !/^GMT/.test(s));
     const groups = new Map();
     for (const z of zones) {
       const cut = z.indexOf('/');
       const region = cut > 0 ? z.slice(0, cut) : 'UTC';
       const name = (cut > 0 ? z.slice(cut + 1) : z).replace(/_/g, ' ').replace(/\//g, ' / ');
+      const cc = TZ_CC[z] || '';
+      const country = cc ? countryHere(cc) : '';
       if (!groups.has(region)) groups.set(region, []);
-      groups.get(region).push({ z, name, off: offset(z) });
+      // 搜索时还能用：时区全名、国家代码、国家的英文名、时区的通称（见「可以输入搜索的下拉框」）
+      groups.get(region).push({ z, name, country, off: offset(z), search: [z, cc, cc && countryEn(cc), ...generic(z)].filter(Boolean).join(' ') });
     }
     zoneListHtml = [...groups.keys()].sort().map(region => `<optgroup label="${esc(region)}">` +
       groups.get(region).sort((a, b) => a.name.localeCompare(b.name, 'en'))
-        .map(o => `<option value="${esc(o.z)}">${esc(o.name)}${o.off ? ` (${esc(o.off)})` : ''}</option>`).join('') +
+        .map(o => `<option value="${esc(o.z)}" data-search="${esc(o.search)}">${esc(o.name)}` +
+          `${o.country ? ` · ${esc(o.country)}` : ''}${o.off ? ` (${esc(o.off)})` : ''}</option>`).join('') +
       `</optgroup>`).join('');
     return zoneListHtml;
   }
@@ -1847,6 +1867,208 @@
     UCD.auto().then(done => { if (done) refresh(); });
   }
 
+  /* ================= 可以输入搜索的下拉框 ================= */
+  // 长列表（语言、时区、国家 / 地区、换算货币）：原来的 <select> 藏起来，换成一个样子一样的按钮；点开（或在按钮上
+  // 直接打字）弹出一个搜索框，下面是选项，输入开头的字母、中文、英文名或代码就能筛选。每个选项除了显示的文字，
+  // 还可以带 data-search（英文名、代码、所在国家……）一起参与匹配。
+  // <select> 仍是唯一的数据来源：选中后改它的 value、发 change 事件，其他代码照旧读它、往里填选项
+  const SEL_PROTO = HTMLSelectElement.prototype;
+  const SEL_VALUE = Object.getOwnPropertyDescriptor(SEL_PROTO, 'value');
+  const SEL_INDEX = Object.getOwnPropertyDescriptor(SEL_PROTO, 'selectedIndex');
+  // 比较时：不分大小写、忽略重音符号（é → e）和语言名里的方向隔离符
+  const foldText = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ⁦-⁩]/g, '').toLowerCase();
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let pickSeq = 0;
+  let openPick = null;      // 正开着的那一个（同时只开一个）
+
+  function searchable(sel) {
+    if (!sel || sel.dataset.searchable) return;
+    sel.dataset.searchable = '1';
+    const id = `pick-${++pickSeq}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pick-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    sel.before(btn);          // 放在 <select> 前面：外面包着 <label> 时，点标签文字会点到这个按钮
+    sel.hidden = true;
+    sel.tabIndex = -1;
+
+    const labelOf = () => sel.getAttribute('aria-label')
+      || (sel.getAttribute('aria-labelledby') && ($(`#${sel.getAttribute('aria-labelledby')}`) || {}).textContent)
+      || ((sel.closest('label') || btn.closest('.field') || document.createElement('i')).querySelector('.field-label') || {}).textContent || '';
+    function sync() {
+      const opt = sel.options[SEL_INDEX.get.call(sel)];
+      const text = opt ? opt.textContent : '';
+      btn.textContent = text;
+      btn.disabled = sel.disabled;
+      const label = (labelOf() || '').trim();
+      btn.setAttribute('aria-label', label ? `${label}: ${text}` : text);
+    }
+    // 别的代码给 <select> 设 value / selectedIndex、换选项、禁用时，按钮跟着变
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return SEL_VALUE.get.call(sel); }, set(v) { SEL_VALUE.set.call(sel, v); sync(); } });
+    Object.defineProperty(sel, 'selectedIndex', { configurable: true, get() { return SEL_INDEX.get.call(sel); }, set(v) { SEL_INDEX.set.call(sel, v); sync(); } });
+    new MutationObserver(sync).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-label'] });
+    sel.addEventListener('change', sync);
+
+    // 弹出的面板：搜索框 + 选项列表。放在 body 下、固定定位，不会被卡片的 overflow 裁掉
+    const pop = document.createElement('div');
+    pop.className = 'pick-pop card';
+    pop.hidden = true;
+    pop.innerHTML = `<input class="input pick-search" type="search" autocomplete="off" spellcheck="false" role="combobox"` +
+      ` aria-autocomplete="list" aria-expanded="true" aria-controls="${id}-list">` +
+      `<ul class="pick-list" id="${id}-list" role="listbox"></ul>`;
+    document.body.appendChild(pop);
+    const input = pop.querySelector('input');
+    const list = pop.querySelector('ul');
+    let items = [], shown = [], active = -1;
+
+    function collect() {
+      items = [];
+      for (const node of sel.children) {
+        const group = node.tagName === 'OPTGROUP' ? node.label : '';
+        const opts = node.tagName === 'OPTGROUP' ? [...node.children] : node.tagName === 'OPTION' ? [node] : [];
+        for (const o of opts) {
+          if (o.disabled || o.hidden) continue;
+          items.push({ value: o.value, text: o.textContent, group, shown: foldText(o.textContent), extra: foldText(o.dataset.search || '') });
+        }
+      }
+    }
+    // 匹配：每个词都要出现。显示出来的文字里找到的排在前面，只在 data-search 里找到的排在后面；
+    // 各自又按「整段开头 > 某个词的开头 > 中间任意位置」排；同样好的保持原来的顺序
+    function rank(hay, term, base) {
+      if (hay.startsWith(term)) return base;
+      if (new RegExp(`(^|[^\\p{L}\\p{N}])${reEsc(term)}`, 'u').test(hay)) return base + 1;
+      return hay.includes(term) ? base + 2 : -1;
+    }
+    function filter(q) {
+      const terms = foldText(q).split(/\s+/).filter(Boolean);
+      if (!terms.length) return items.map((it, i) => ({ it, i, score: 0 }));
+      const out = [];
+      items.forEach((it, i) => {
+        let score = 0;
+        for (const term of terms) {
+          let r = rank(it.shown, term, 0);
+          if (r < 0) r = rank(it.extra, term, 3);
+          if (r < 0) return;
+          score += r;
+        }
+        out.push({ it, i, score });
+      });
+      return out.sort((a, b) => a.score - b.score || a.i - b.i);
+    }
+    function renderList() {
+      const q = input.value;
+      shown = filter(q).map(r => r.it);
+      const current = SEL_VALUE.get.call(sel);
+      let lastGroup = null;
+      const html = [];
+      shown.forEach((it, i) => {
+        if (!q.trim() && it.group && it.group !== lastGroup) {     // 没在搜的时候，照原来的分组显示组名
+          html.push(`<li class="pick-group" role="presentation">${esc(it.group)}</li>`);
+        }
+        lastGroup = it.group;
+        html.push(`<li class="pick-opt${i === active ? ' is-active' : ''}" role="option" id="${id}-o${i}" data-i="${i}"` +
+          ` aria-selected="${it.value === current}">${esc(it.text)}</li>`);
+      });
+      list.innerHTML = html.join('') || `<li class="pick-empty" role="presentation">${esc(t('pick.none'))}</li>`;
+      if (active >= 0) input.setAttribute('aria-activedescendant', `${id}-o${active}`);
+      else input.removeAttribute('aria-activedescendant');
+    }
+    function setActive(i, scroll = true) {
+      if (!shown.length) { active = -1; return; }
+      active = Math.max(0, Math.min(shown.length - 1, i));
+      list.querySelectorAll('.pick-opt.is-active').forEach(el => el.classList.remove('is-active'));
+      const el = $(`#${id}-o${active}`, list);
+      if (el) { el.classList.add('is-active'); if (scroll) el.scrollIntoView({ block: 'nearest' }); }
+      input.setAttribute('aria-activedescendant', `${id}-o${active}`);
+    }
+    function place() {
+      const r = btn.getBoundingClientRect();
+      const width = Math.min(Math.max(r.width, 280), window.innerWidth - 16);
+      const rtl = getComputedStyle(btn).direction === 'rtl';
+      let left = rtl ? r.right - width : r.left;
+      left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+      const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+      const up = below < 260 && above > below;
+      const maxH = Math.max(160, Math.min(400, up ? above : below));
+      Object.assign(pop.style, { left: `${left}px`, width: `${width}px`, maxHeight: `${maxH}px`,
+        top: up ? '' : `${r.bottom + 6}px`, bottom: up ? `${window.innerHeight - r.top + 6}px` : '' });
+    }
+    function open(initial = '', viaKeyboard = false) {
+      if (sel.disabled) return;
+      if (openPick && openPick !== api) openPick.close(false);
+      openPick = api;
+      collect();
+      input.value = initial;
+      input.placeholder = t('pick.search');
+      input.setAttribute('aria-label', (labelOf() || t('pick.search')).trim());
+      active = -1;
+      renderList();
+      const cur = shown.findIndex(it => it.value === SEL_VALUE.get.call(sel));
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      place();
+      setActive(initial ? 0 : cur >= 0 ? cur : 0);
+      // 手机上点开时不自动弹出键盘（先看列表，要搜再点搜索框）；用键盘打开、或在电脑上，直接可以打字
+      if (viaKeyboard || window.matchMedia('(pointer: fine)').matches) input.focus();
+    }
+    function close(refocus) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (openPick === api) openPick = null;
+      if (refocus) btn.focus();
+    }
+    function choose(i) {
+      const it = shown[i];
+      if (!it) return;
+      close(true);
+      if (it.value !== SEL_VALUE.get.call(sel)) {
+        sel.value = it.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    const api = { close, place };
+
+    btn.addEventListener('click', () => (pop.hidden ? open('', false) : close(true)));
+    btn.addEventListener('keydown', ev => {
+      if (['ArrowDown', 'ArrowUp'].includes(ev.key) || (ev.altKey && ev.key === 'ArrowDown')) { ev.preventDefault(); open('', true); return; }
+      // 在按钮上直接打字：打开并把这个字填进搜索框
+      if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key.trim()) { ev.preventDefault(); open(ev.key, true); }
+    });
+    input.addEventListener('input', () => { active = -1; renderList(); setActive(0, true); list.scrollTop = 0; });
+    input.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); setActive(active + 1); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(active - 1); }
+      else if (ev.key === 'PageDown') { ev.preventDefault(); setActive(active + 8); }
+      else if (ev.key === 'PageUp') { ev.preventDefault(); setActive(active - 8); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); choose(active); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(true); }
+      else if (ev.key === 'Tab') close(false);
+    });
+    list.addEventListener('mousedown', ev => ev.preventDefault());      // 点选项时焦点留在搜索框，不会先触发失焦
+    list.addEventListener('click', ev => {
+      const li = ev.target.closest('.pick-opt');
+      if (li) choose(Number(li.dataset.i));
+    });
+    list.addEventListener('mousemove', ev => {
+      const li = ev.target.closest('.pick-opt');
+      if (li && Number(li.dataset.i) !== active) setActive(Number(li.dataset.i), false);
+    });
+    sync();
+  }
+
+  // 点在外面：收起来。页面滚动、窗口大小变了（手机弹出键盘时两样都会发生）：面板跟着按钮挪位置
+  document.addEventListener('pointerdown', ev => {
+    const el = ev.target instanceof Element ? ev.target : null;
+    if (openPick && !(el && (el.closest('.pick-pop') || el.closest('.pick-btn[aria-expanded="true"]')))) openPick.close(false);
+  }, true);
+  window.addEventListener('scroll', ev => {
+    if (openPick && !(ev.target instanceof Element && ev.target.closest('.pick-pop'))) openPick.place();
+  }, true);
+  window.addEventListener('resize', () => { if (openPick) openPick.place(); });
+
   /* ================= 给侧边小窗（side.js）用的接口 ================= */
   // 记录、单价、语言有变化时会发出 claim:update 事件（见 save 和 refresh）；日历换了月份 / 周时发 claim:view
   window.ClaimApp = {
@@ -1879,6 +2101,8 @@
   /* ================= 启动 ================= */
   setupLocale();
   applyTheme();
+  // 长的下拉框换成可以输入搜索的（选项稍后由 applyStatic、设置页、fx.js 填进去，按钮会跟着更新）
+  $$('.lang-picker, #tz-picker, #fx-country, #fx-target').forEach(searchable);
   applyStatic();
   ui.range = preset('this-month');
   syncCurrency();

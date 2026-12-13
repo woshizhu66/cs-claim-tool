@@ -15,6 +15,8 @@ I18N.add({"code": "ta", "name": "தமிழ்", "locale": "ta-IN", "region": 
   "cal.next": "அடுத்தது",
   "cal.today": "இன்று",
   "cal.pickMonth": "ஆண்டையும் மாதத்தையும் தேர்ந்தெடுக்கவும்",
+  "pick.search": "தேட தட்டச்சு செய்யவும்",
+  "pick.none": "பொருத்தங்கள் இல்லை",
   "cal.add": "பணியைச் சேர்",
   "view.aria": "காட்சி",
   "view.month": "மாதம்",

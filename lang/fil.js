@@ -15,6 +15,8 @@ I18N.add({"code": "fil", "name": "Filipino", "locale": "fil-PH", "region": "asia
   "cal.next": "Susunod",
   "cal.today": "Ngayon",
   "cal.pickMonth": "Pumili ng taon at buwan",
+  "pick.search": "Mag-type para maghanap",
+  "pick.none": "Walang tugma",
   "cal.add": "Magdagdag ng trabaho",
   "view.aria": "Pagtingin",
   "view.month": "Buwan",

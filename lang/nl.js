@@ -15,6 +15,8 @@ I18N.add({"code": "nl", "name": "Nederlands", "locale": "nl-NL", "region": "euro
   "cal.next": "Volgende",
   "cal.today": "Vandaag",
   "cal.pickMonth": "Kies jaar en maand",
+  "pick.search": "Typ om te zoeken",
+  "pick.none": "Geen resultaten",
   "cal.add": "Werk toevoegen",
   "view.aria": "Weergave",
   "view.month": "Maand",

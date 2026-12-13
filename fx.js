@@ -200,21 +200,33 @@
     try { const d = new Intl.DisplayNames([A.locale, 'en'], { type }); return c => d.of(c) || c; }
     catch { return c => c; }
   };
+  // 英文名：只用来搜索（不管界面是什么语言，输入英文也能找到）
+  const englishNamer = type => {
+    try { const d = new Intl.DisplayNames(['en'], { type }); return c => d.of(c) || c; }
+    catch { return c => c; }
+  };
 
   let sig = '';
   function fillSelects(cs, ts) {
     const coll = new Intl.Collator(A.locale);
     const region = namer('region'), curName = namer('currency');
+    const regionEn = englishNamer('region'), curNameEn = englishNamer('currency');
     const country = payCountry();
+    // data-search：搜索时还能用国家代码、英文名、货币的名称（见 app.js「可以输入搜索的下拉框」）
     const opts = Object.keys(CUR).map(c => ({ c, name: region(c) })).sort((a, b) => coll.compare(a.name, b.name))
-      .map(({ c, name }) => `<option value="${c}">${esc(name)} · ${CUR[c]}</option>`).join('');
+      .map(({ c, name }) => `<option value="${c}" data-search="${esc([c, regionEn(c), curName(CUR[c]), curNameEn(CUR[c])].join(' '))}">` +
+        `${esc(name)} · ${CUR[c]}</option>`).join('');
     // 以前手动填过符号、还没选国家：先显示那个符号
     cs.innerHTML = (country ? '' : `<option value="">${esc(A.settings.currency || '—')}</option>`) + opts;
     cs.value = country;
 
     const auto = autoCode();
+    // 换算货币也能按用它的国家搜（输入「美国」「Japan」找到美元、日元）
+    const usedIn = {};
+    for (const c of Object.keys(CUR)) (usedIn[CUR[c]] = usedIn[CUR[c]] || []).push(region(c), regionEn(c));
     const curs = CODES.map(k => ({ k, name: curName(k) })).sort((a, b) => coll.compare(a.name, b.name))
-      .map(({ k, name }) => `<option value="${k}">${esc(name === k ? k : `${name} · ${k}`)}</option>`).join('');
+      .map(({ k, name }) => `<option value="${k}" data-search="${esc([curNameEn(k), ...(usedIn[k] || [])].join(' '))}">` +
+        `${esc(name === k ? k : `${name} · ${k}`)}</option>`).join('');
     ts.innerHTML =
       `<option value="auto">${esc(t('fx.auto', { cur: auto ? `${curName(auto)} · ${auto}` : '—' }))}</option>` +
       `<option value="off">${esc(t('fx.off'))}</option>` +

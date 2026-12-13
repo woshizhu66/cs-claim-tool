@@ -15,6 +15,8 @@ I18N.add({"code": "cs", "name": "Čeština", "locale": "cs-CZ", "region": "europ
   "cal.next": "Další",
   "cal.today": "Dnes",
   "cal.pickMonth": "Vybrat rok a měsíc",
+  "pick.search": "Pište pro hledání",
+  "pick.none": "Žádné shody",
   "cal.add": "Přidat práci",
   "view.aria": "Zobrazení",
   "view.month": "Měsíc",

@@ -35,7 +35,7 @@ window.I18N = {
       'lang.asia': '亚洲', 'lang.europe': '欧洲', 'lang.label': '语言', 'theme.toggle': '切换深色 / 浅色',
       'banner.noRates': '还没有设置单价，工资暂时按 0 计算。', 'banner.go': '去设置单价',
 
-      'cal.prev': '上一页', 'cal.next': '下一页', 'cal.today': '今天', 'cal.pickMonth': '选择年份和月份', 'cal.add': '添加工作',
+      'cal.prev': '上一页', 'cal.next': '下一页', 'cal.today': '今天', 'cal.pickMonth': '选择年份和月份', 'pick.search': '输入以搜索', 'pick.none': '没有匹配的选项', 'cal.add': '添加工作',
       'view.aria': '视图', 'view.month': '月', 'view.week': '周',
       'cal.addOn': '{date}，添加工作', 'cal.more': '+{n} 项', 'cal.moreTitle': '查看这一周的全部记录',
       'cal.noTime': '未填时间', 'cal.addInline': '添加', 'cal.records': '{n} 条记录',
@@ -122,7 +122,7 @@ window.I18N = {
       'lang.asia': '亞洲', 'lang.europe': '歐洲', 'lang.label': '語言', 'theme.toggle': '切換深色 / 淺色',
       'banner.noRates': '還沒有設定單價，薪資暫時按 0 計算。', 'banner.go': '去設定單價',
 
-      'cal.prev': '上一頁', 'cal.next': '下一頁', 'cal.today': '今天', 'cal.pickMonth': '選擇年份和月份', 'cal.add': '新增工作',
+      'cal.prev': '上一頁', 'cal.next': '下一頁', 'cal.today': '今天', 'cal.pickMonth': '選擇年份和月份', 'pick.search': '輸入以搜尋', 'pick.none': '沒有符合的選項', 'cal.add': '新增工作',
       'view.aria': '檢視', 'view.month': '月', 'view.week': '週',
       'cal.addOn': '{date}，新增工作', 'cal.more': '+{n} 項', 'cal.moreTitle': '查看這一週的全部紀錄',
       'cal.noTime': '未填時間', 'cal.addInline': '新增', 'cal.records': '{n} 筆紀錄',
@@ -209,7 +209,7 @@ window.I18N = {
       'lang.asia': 'Asia', 'lang.europe': 'Europe', 'lang.label': 'Language', 'theme.toggle': 'Toggle dark / light',
       'banner.noRates': 'No rates set yet, so pay is calculated as 0 for now.', 'banner.go': 'Set rates',
 
-      'cal.prev': 'Previous', 'cal.next': 'Next', 'cal.today': 'Today', 'cal.pickMonth': 'Choose year and month', 'cal.add': 'Add work',
+      'cal.prev': 'Previous', 'cal.next': 'Next', 'cal.today': 'Today', 'cal.pickMonth': 'Choose year and month', 'pick.search': 'Type to search', 'pick.none': 'No matches', 'cal.add': 'Add work',
       'view.aria': 'View', 'view.month': 'Month', 'view.week': 'Week',
       'cal.addOn': 'Add work on {date}', 'cal.more': '+{n} more', 'cal.moreTitle': 'Show all entries this week',
       'cal.noTime': 'No time set', 'cal.addInline': 'Add',
@@ -304,7 +304,7 @@ window.I18N = {
       'lang.asia': 'アジア', 'lang.europe': 'ヨーロッパ', 'lang.label': '言語', 'theme.toggle': 'ダーク / ライト切り替え',
       'banner.noRates': '単価が未設定のため、給与は 0 として計算されています。', 'banner.go': '単価を設定',
 
-      'cal.prev': '前へ', 'cal.next': '次へ', 'cal.today': '今日', 'cal.pickMonth': '年と月を選択', 'cal.add': '勤務を追加',
+      'cal.prev': '前へ', 'cal.next': '次へ', 'cal.today': '今日', 'cal.pickMonth': '年と月を選択', 'pick.search': '入力して検索', 'pick.none': '一致する項目がありません', 'cal.add': '勤務を追加',
       'view.aria': '表示', 'view.month': '月', 'view.week': '週',
       'cal.addOn': '{date} に勤務を追加', 'cal.more': '+{n} 件', 'cal.moreTitle': 'この週の記録をすべて表示',
       'cal.noTime': '時間未入力', 'cal.addInline': '追加', 'cal.records': '{n} 件',
@@ -392,7 +392,7 @@ window.I18N = {
       'lang.asia': '아시아', 'lang.europe': '유럽', 'lang.label': '언어', 'theme.toggle': '다크 / 라이트 전환',
       'banner.noRates': '아직 단가를 설정하지 않아 급여가 0으로 계산됩니다.', 'banner.go': '단가 설정하기',
 
-      'cal.prev': '이전', 'cal.next': '다음', 'cal.today': '오늘', 'cal.pickMonth': '연도와 월 선택', 'cal.add': '근무 추가',
+      'cal.prev': '이전', 'cal.next': '다음', 'cal.today': '오늘', 'cal.pickMonth': '연도와 월 선택', 'pick.search': '입력하여 검색', 'pick.none': '일치하는 항목이 없습니다', 'cal.add': '근무 추가',
       'view.aria': '보기', 'view.month': '월', 'view.week': '주',
       'cal.addOn': '{date}에 근무 추가', 'cal.more': '+{n}건', 'cal.moreTitle': '이번 주 기록 모두 보기',
       'cal.noTime': '시간 미입력', 'cal.addInline': '추가', 'cal.records': '{n}건',
@@ -480,7 +480,7 @@ window.I18N = {
       'lang.asia': 'Asie', 'lang.europe': 'Europe', 'lang.label': 'Langue', 'theme.toggle': 'Basculer sombre / clair',
       'banner.noRates': 'Aucun tarif défini : la rémunération est calculée à 0 pour l’instant.', 'banner.go': 'Définir les tarifs',
 
-      'cal.prev': 'Précédent', 'cal.next': 'Suivant', 'cal.today': 'Aujourd’hui', 'cal.pickMonth': 'Choisir l’année et le mois', 'cal.add': 'Nouvelle entrée',
+      'cal.prev': 'Précédent', 'cal.next': 'Suivant', 'cal.today': 'Aujourd’hui', 'cal.pickMonth': 'Choisir l’année et le mois', 'pick.search': 'Tapez pour rechercher', 'pick.none': 'Aucun résultat', 'cal.add': 'Nouvelle entrée',
       'view.aria': 'Affichage', 'view.month': 'Mois', 'view.week': 'Semaine',
       'cal.addOn': 'Ajouter une entrée le {date}', 'cal.more': '+{n} de plus', 'cal.moreTitle': 'Voir toutes les entrées de la semaine',
       'cal.noTime': 'Sans horaire', 'cal.addInline': 'Ajouter',
@@ -575,7 +575,7 @@ window.I18N = {
       'lang.asia': 'Asien', 'lang.europe': 'Europa', 'lang.label': 'Sprache', 'theme.toggle': 'Dunkel / Hell umschalten',
       'banner.noRates': 'Noch keine Sätze festgelegt, der Lohn wird vorerst mit 0 berechnet.', 'banner.go': 'Sätze festlegen',
 
-      'cal.prev': 'Zurück', 'cal.next': 'Weiter', 'cal.today': 'Heute', 'cal.pickMonth': 'Jahr und Monat wählen', 'cal.add': 'Eintrag hinzufügen',
+      'cal.prev': 'Zurück', 'cal.next': 'Weiter', 'cal.today': 'Heute', 'cal.pickMonth': 'Jahr und Monat wählen', 'pick.search': 'Zum Suchen tippen', 'pick.none': 'Keine Treffer', 'cal.add': 'Eintrag hinzufügen',
       'view.aria': 'Ansicht', 'view.month': 'Monat', 'view.week': 'Woche',
       'cal.addOn': 'Eintrag am {date} hinzufügen', 'cal.more': '+{n} weitere', 'cal.moreTitle': 'Alle Einträge dieser Woche anzeigen',
       'cal.noTime': 'Keine Uhrzeit', 'cal.addInline': 'Hinzufügen',
@@ -670,7 +670,7 @@ window.I18N = {
       'lang.asia': 'Asia', 'lang.europe': 'Europa', 'lang.label': 'Idioma', 'theme.toggle': 'Cambiar oscuro / claro',
       'banner.noRates': 'Aún no hay tarifas, así que el pago se calcula como 0 por ahora.', 'banner.go': 'Configurar tarifas',
 
-      'cal.prev': 'Anterior', 'cal.next': 'Siguiente', 'cal.today': 'Hoy', 'cal.pickMonth': 'Elegir año y mes', 'cal.add': 'Añadir trabajo',
+      'cal.prev': 'Anterior', 'cal.next': 'Siguiente', 'cal.today': 'Hoy', 'cal.pickMonth': 'Elegir año y mes', 'pick.search': 'Escribe para buscar', 'pick.none': 'Sin resultados', 'cal.add': 'Añadir trabajo',
       'view.aria': 'Vista', 'view.month': 'Mes', 'view.week': 'Semana',
       'cal.addOn': 'Añadir trabajo el {date}', 'cal.more': '+{n} más', 'cal.moreTitle': 'Ver todos los registros de la semana',
       'cal.noTime': 'Sin horario', 'cal.addInline': 'Añadir',

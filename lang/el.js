@@ -15,6 +15,8 @@ I18N.add({"code": "el", "name": "Ελληνικά", "locale": "el-GR", "region":
   "cal.next": "Επόμενο",
   "cal.today": "Σήμερα",
   "cal.pickMonth": "Επιλογή έτους και μήνα",
+  "pick.search": "Πληκτρολογήστε για αναζήτηση",
+  "pick.none": "Κανένα αποτέλεσμα",
   "cal.add": "Νέα καταχώριση",
   "view.aria": "Προβολή",
   "view.month": "Μήνας",

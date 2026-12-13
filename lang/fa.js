@@ -15,6 +15,8 @@ I18N.add({"code": "fa", "name": "فارسی", "locale": "fa-IR-u-ca-gregory-nu-l
   "cal.next": "بعدی",
   "cal.today": "امروز",
   "cal.pickMonth": "انتخاب سال و ماه",
+  "pick.search": "برای جستجو تایپ کنید",
+  "pick.none": "موردی پیدا نشد",
   "cal.add": "افزودن کار",
   "view.aria": "نما",
   "view.month": "ماه",

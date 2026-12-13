@@ -15,6 +15,8 @@ I18N.add({"code": "sv", "name": "Svenska", "locale": "sv-SE", "region": "europe"
   "cal.next": "Nästa",
   "cal.today": "I dag",
   "cal.pickMonth": "Välj år och månad",
+  "pick.search": "Skriv för att söka",
+  "pick.none": "Inga träffar",
   "cal.add": "Lägg till arbete",
   "view.aria": "Vy",
   "view.month": "Månad",

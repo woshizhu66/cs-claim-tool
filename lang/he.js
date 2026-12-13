@@ -15,6 +15,8 @@ I18N.add({"code": "he", "name": "עברית", "locale": "he-IL", "region": "asia
   "cal.next": "הבא",
   "cal.today": "היום",
   "cal.pickMonth": "בחירת שנה וחודש",
+  "pick.search": "הקלידו כדי לחפש",
+  "pick.none": "אין תוצאות",
   "cal.add": "הוספת רשומה",
   "view.aria": "תצוגה",
   "view.month": "חודש",
