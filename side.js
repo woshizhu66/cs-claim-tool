@@ -219,7 +219,8 @@
       `<span class="notice-qty">${A.fmtQty(e.type, A.qtyOf(e))}</span></header>` +
       `<button type="button" class="notice-body" data-action="edit" data-id="${esc(e.id)}">` +
       `<strong class="notice-title">${e.note ? `<bdi>${esc(e.note)}</bdi>` : label}</strong>` +
-      `<span class="notice-when">${esc(dayLabel(o.day))}${time ? ` <bdi>${time}</bdi>` : ''}</span></button></article>`;
+      `<span class="notice-when">${esc(dayLabel(o.day))}${time ? ` <bdi>${time}</bdi>` : ''}</span>` +
+      (e.location ? `<span class="notice-text">${esc(e.location)}</span>` : '') + `</button></article>`;
   }
 
   function agendaHtml(now) {

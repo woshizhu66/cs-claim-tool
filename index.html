@@ -86,7 +86,16 @@
           <button type="button" class="icon-btn" data-action="next" data-i18n-aria="cal.next">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
           </button>
-          <h2 id="cal-title" class="toolbar-title"></h2>
+          <!-- 点标题弹出年月选择（app.js 的「年月选择」一节） -->
+          <div class="title-wrap">
+            <h2 class="toolbar-title">
+              <button type="button" id="cal-pick" class="title-btn" data-action="pick-month" aria-expanded="false" aria-controls="month-picker" data-i18n-title="cal.pickMonth">
+                <span id="cal-title" class="title-text"></span>
+                <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+              </button>
+            </h2>
+            <div id="month-picker" class="card month-picker" role="dialog" data-i18n-aria="cal.pickMonth" hidden></div>
+          </div>
         </div>
         <div class="toolbar-actions">
           <div class="segmented" role="group" data-i18n-aria="view.aria">
@@ -458,6 +467,13 @@
           <span class="field-label" data-i18n="entry.note"></span>
           <input class="input" type="text" name="note" maxlength="120" list="note-list" autocomplete="off" data-i18n-ph="entry.notePh">
           <datalist id="note-list"></datalist>
+        </label>
+
+        <!-- 地点：只有 Invigilation / Demonstration 有（app.js 的 syncForm 切换），选填 -->
+        <label class="field" data-for="location">
+          <span class="field-label"><span data-i18n="entry.location"></span> <em data-i18n="entry.optional"></em></span>
+          <input class="input" type="text" name="location" maxlength="120" list="location-list" autocomplete="off" data-i18n-ph="entry.locationPh">
+          <datalist id="location-list"></datalist>
         </label>
 
         <div class="field-row cols-3" data-for="hours">

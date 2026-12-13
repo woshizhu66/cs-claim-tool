@@ -605,12 +605,49 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 }
 .toolbar-nav, .toolbar-actions { display: flex; align-items: center; gap: 6px; }
 .toolbar-actions { gap: 10px; }
-.toolbar-title {
-  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-  margin-inline-start: 12px;
-  font-size: 24px; font-weight: 700; letter-spacing: .02em;
-}
+.title-wrap { position: relative; margin-inline-start: 12px; min-width: 0; }
+.toolbar-title { font-size: 24px; font-weight: 700; letter-spacing: .02em; }
 .toolbar-title small { font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
+/* 标题本身是按钮：点开年月选择 */
+.title-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: -4px -8px; padding: 4px 8px;
+  border: 0; border-radius: var(--radius);
+  background: none; color: inherit;
+  font: inherit; letter-spacing: inherit; text-align: start;
+  transition: background .15s;
+}
+.title-btn:hover, .title-btn[aria-expanded="true"] { background: var(--surface-2); }
+.title-text { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.title-btn .i-chev {
+  width: 14px; height: 14px; flex: none;
+  fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .15s;
+}
+.title-btn[aria-expanded="true"] .i-chev { transform: rotate(180deg); }
+
+/* 年月选择：上面一行换年份，下面 12 个月 */
+.month-picker {
+  position: absolute; z-index: 40;
+  top: calc(100% + 10px); inset-inline-start: -8px;
+  width: 292px; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: var(--shadow), 0 18px 40px -12px rgba(0, 0, 0, .45);
+}
+.mp-year { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mp-year strong { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+[dir="rtl"] .mp-step svg { transform: scaleX(-1); }
+.mp-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mp-month {
+  height: 36px; padding: 0 4px;
+  border: 0; border-radius: var(--radius);
+  background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 13.5px;
+  transition: box-shadow .15s, background .15s;
+}
+.mp-month:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.mp-month.is-today { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent-ink); }
+.mp-month[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 
 /* 左栏是日历，下面是 #cal-dock（屏幕不够宽时侧边小窗挪进来，见 side.js / side.css）；右栏的卡片占满两行，
  * 右栏比日历长出来的部分由第二行（1fr）吸收，所以 #cal-dock 紧贴在日历下面 */
@@ -1150,7 +1187,11 @@ textarea.input { height: auto; min-height: 64px; padding: 9px 12px; resize: vert
 @media (max-width: 640px) {
   .container { padding: 16px 16px 90px; }
   .select-wrap select { padding-inline-end: 24px; }
-  .toolbar-title { font-size: 19px; margin-inline-start: 4px; }
+  .toolbar-title { font-size: 19px; }
+  .title-wrap { margin-inline-start: 4px; position: static; }
+  /* 标题在这一行偏右，弹出框改为从这一行的开头展开，免得超出屏幕 */
+  .toolbar-nav { position: relative; }
+  .month-picker { inset-inline-start: 0; width: min(292px, calc(100vw - 32px)); }
   .toolbar-actions { width: 100%; justify-content: space-between; }
   .brand-sub { display: none; }
 

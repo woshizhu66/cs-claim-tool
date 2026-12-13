@@ -105,6 +105,8 @@
       month: new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' }),
       // 中日韩用「12月 / 12월」，其他语言用月份全称
       monthName: new Intl.DateTimeFormat(locale, { month: /^(zh|ja|ko)/.test(locale) ? 'numeric' : 'long' }),
+      year: new Intl.DateTimeFormat(locale, { year: 'numeric' }),             // 年月选择上面那一行
+      monthShort: new Intl.DateTimeFormat(locale, { month: 'short' }),        // 年月选择里的 12 个月
       md: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }),
       wd: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
       num: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
@@ -277,6 +279,8 @@
           count: num(e.count),
           weight: num(e.weight, 1),
           note: typeof e.note === 'string' ? e.note.slice(0, 200) : '',
+          // 地点（选填）：只有 Invigilation / Demonstration 有；旧数据没有这一项
+          location: typeof e.location === 'string' && e.type !== 'correction' ? e.location.trim().slice(0, 120) : '',
           rate: e.rate === null || e.rate === undefined || e.rate === '' ? null : num(e.rate),
         });
       }
@@ -371,7 +375,8 @@
 
   function summarize(entries) {
     const byType = {};
-    for (const k of TYPE_KEYS) byType[k] = { qty: 0, pay: 0, n: 0, scripts: 0, custom: false };
+    // rates：这些记录实际用到的单价（锁定的、自己填的、现在的默认单价），统计卡片据此显示单价
+    for (const k of TYPE_KEYS) byType[k] = { qty: 0, pay: 0, n: 0, scripts: 0, rates: new Set() };
     let total = 0;
     for (const e of entries) {
       const b = byType[e.type];
@@ -379,7 +384,7 @@
       b.pay += payOf(e);
       b.n += 1;
       if (e.type === 'correction') b.scripts += e.count;
-      if (e.rate !== null) b.custom = true;
+      b.rates.add(rateOf(e));
       total += payOf(e);
     }
     return { byType, total: round2(total), n: entries.length };
@@ -474,7 +479,7 @@
 
   function chip(e) {
     const T = TYPES[e.type];
-    const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), e.note].filter(Boolean).join(' · ');
+    const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), e.note, e.location].filter(Boolean).join(' · ');
     return `<button type="button" class="chip t-${e.type}" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
       `<span class="chip-name">${T.short}</span><span class="chip-qty">${fmtQty(e.type, qtyOf(e))}</span></button>`;
   }
@@ -483,10 +488,11 @@
     const T = TYPES[e.type];
     const time = timeLabel(e);
     const detail = e.type === 'correction' ? `<small>${esc(scriptsLabel(e))}</small>` : '';
+    const note = [e.note, e.location].filter(Boolean).join(' · ');
     return `<button type="button" class="entry t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
       `<span class="entry-time${time ? '' : ' is-empty'}">${time || esc(t('cal.noTime'))}</span>` +
       `<span class="entry-main"><span class="entry-type">${T.label}</span>` +
-      (e.note ? `<span class="entry-note">${esc(e.note)}</span>` : '') + `</span>` +
+      (note ? `<span class="entry-note">${esc(note)}</span>` : '') + `</span>` +
       `<span class="entry-qty">${fmtQty(e.type, qtyOf(e))}${detail}</span>` +
       `<span class="entry-pay">${esc(fmtMoney(payOf(e)))}</span></button>`;
   }
@@ -647,6 +653,77 @@
     renderCalendar();
   }
 
+  /* ---------- 年月选择 ---------- */
+  // 点日历标题弹出：上面一行换年份，下面 12 个月，点一个月直接跳过去。周视图跳到那个月 1 号所在的一周
+  // （选的是本月时跳到今天所在的一周）。点外面、按 Esc 或选好以后收起来
+  const picker = $('#month-picker');
+  const pickBtn = $('#cal-pick');
+  let pickYear = 0;
+
+  function renderPicker() {
+    const td = today();
+    const months = Array.from({ length: 12 }, (_, m) => {
+      const shown = pickYear === ui.cursor.getFullYear() && m === ui.cursor.getMonth();
+      const now = pickYear === td.getFullYear() && m === td.getMonth();
+      return `<button type="button" class="mp-month${now ? ' is-today' : ''}" data-mp-month="${m}" aria-pressed="${shown}">` +
+        `${esc(cap(F.monthShort.format(new Date(pickYear, m, 1))))}</button>`;
+    }).join('');
+    picker.innerHTML = `<div class="mp-year">` +
+      `<button type="button" class="icon-btn mp-step" data-mp-year="-1" aria-label="${esc(t('cal.prev'))}">` +
+      `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>` +
+      `<strong aria-live="polite">${esc(F.year.format(new Date(pickYear, 0, 1)))}</strong>` +
+      `<button type="button" class="icon-btn mp-step" data-mp-year="1" aria-label="${esc(t('cal.next'))}">` +
+      `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>` +
+      `</div><div class="mp-months">${months}</div>`;
+  }
+
+  function openPicker() {
+    pickYear = ui.cursor.getFullYear();
+    renderPicker();
+    picker.hidden = false;
+    pickBtn.setAttribute('aria-expanded', 'true');
+    (picker.querySelector('[aria-pressed="true"]') || picker.querySelector('.mp-month')).focus();
+  }
+
+  function closePicker(refocus) {
+    if (picker.hidden) return;
+    picker.hidden = true;
+    pickBtn.setAttribute('aria-expanded', 'false');
+    if (refocus) pickBtn.focus();
+  }
+
+  function pickMonth(m) {
+    const first = new Date(pickYear, m, 1);
+    if (ui.view === 'month') {
+      ui.cursor = first;
+      ui.exact = false;
+    } else {
+      ui.cursor = sameMonth(today(), first) ? today() : first;
+      ui.exact = true;
+    }
+    closePicker(true);
+    renderCalendar();
+  }
+
+  picker.addEventListener('click', ev => {
+    const step = ev.target.closest('[data-mp-year]');
+    if (step) {
+      pickYear += Number(step.dataset.mpYear);
+      renderPicker();
+      picker.querySelector(`[data-mp-year="${step.dataset.mpYear}"]`).focus();   // 重画后焦点留在同一个箭头上
+      return;
+    }
+    const month = ev.target.closest('[data-mp-month]');
+    if (month) pickMonth(Number(month.dataset.mpMonth));
+  });
+  // composedPath 是点下去那一刻的路径：换年份时弹出框里的按钮已经被换掉，也不会被当成点在外面
+  document.addEventListener('click', ev => {
+    if (!picker.hidden && !ev.composedPath().some(el => el === picker || el === pickBtn)) closePicker(false);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && !picker.hidden) { ev.preventDefault(); closePicker(true); }
+  });
+
   // 点「添加工作」按钮时默认填哪一天
   function defaultAddDate() {
     const td = today();
@@ -692,8 +769,9 @@
     return out;
   }
 
-  // 申报统计的明细里只写课程：备注里第一个像课程代码的词（几个字母加 3–5 位数字，例如 COMP101、COMP10020、
-  // STAT 20230），统一写成大写、去掉中间的空格；备注里找不到课程代码时照写整条备注。鼠标停在上面能看到整条备注
+  // 申报统计的明细和导出的 CSV 里只写课程：备注里第一个像课程代码的词（几个字母加 3–5 位数字，例如 COMP101、
+  // COMP10020、STAT 20230），统一写成大写、去掉中间的空格；备注里找不到课程代码时照写整条备注。
+  // 明细里鼠标停在上面能看到整条备注
   const COURSE_RE = /(?:^|[^A-Za-z0-9])([A-Za-z]{2,6})[\s-]?(\d{3,5}[A-Za-z]?)(?![A-Za-z0-9])/;
   const courseOf = note => {
     const m = COURSE_RE.exec(note);
@@ -755,7 +833,9 @@
       const count = k === 'correction'
         ? t('stats.scripts', { n: fmtNum(b.scripts), count: b.scripts })
         : t('stats.times', { n: b.n });
-      const rate = b.custom ? t('stats.customRate') : `${fmtRate(state.settings.rates[k])} / ${T.unit}`;
+      // 只用到一种单价时写出来（没有记录时写现在的单价），用到好几种时写「含自定义单价」
+      const rate = b.rates.size > 1 ? t('stats.customRate')
+        : `${fmtRate(b.rates.size ? [...b.rates][0] : state.settings.rates[k])} / ${T.unit}`;
       return `<div class="card tile t-${k}">` +
         `<div class="tile-label"><span class="dot"></span>${T.label}<small>${esc(t(`type.${k}`))}</small></div>` +
         `<div class="tile-value">${fmtNum(b.qty)}<span class="tile-unit">${T.unit}</span></div>` +
@@ -839,7 +919,7 @@
       e.date, weekday(parseYmd(e.date)), e.start, e.end, TYPES[e.type].label,
       round2(qtyOf(e)), TYPES[e.type].unit,
       e.type === 'correction' ? e.count : '', e.type === 'correction' ? e.weight : '',
-      rateOf(e), payOf(e), e.note,
+      rateOf(e), payOf(e), courseOf(e.note),
     ]);
     const csv = [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
     download(`claim_${from}_${to}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
@@ -1189,6 +1269,9 @@
   let editingId = null;
   let weightAuto = false;     // 权重是不是自动沿用上次的（用户手动改过就不再自动覆盖）
   let repeatPicked = false;   // 这次弹窗里有没有自己选过「重复」
+  // 打开弹窗时单价一栏填的是哪个类型的什么值。这条记录的单价（自己填的，或者改单价时锁定的）只对原来的类型有效：
+  // 换成别的类型时清空、改用那个类型的单价，换回来时再填回去
+  let loadedRate = { type: '', value: '' };
   const REPEAT_REQUIRED = new Set(['demonstration']);   // 新增这些类型时必须选是否重复、多久一次
 
   // 重复的日期（不含第一次）：w1–w4 = 每 1–4 周；m1 = 每月同一天，没有这一天的月份用月底
@@ -1260,13 +1343,14 @@
     showWeightNote();
   }
 
-  function fillNoteList() {
+  // 输入框下拉里的候选：以前填过的课程、地点，最近的在前
+  function fillList(field, listId) {
     const seen = new Map();
     for (const e of sortEntries(state.entries).reverse()) {
-      const n = e.note.trim();
+      const n = e[field].trim();
       if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
     }
-    $('#note-list').innerHTML = [...seen.values()].slice(0, 40).map(n => `<option value="${esc(n)}"></option>`).join('');
+    $(`#${listId}`).innerHTML = [...seen.values()].slice(0, 40).map(n => `<option value="${esc(n)}"></option>`).join('');
   }
 
   function openEntry({ id = null, date = null } = {}) {
@@ -1285,11 +1369,14 @@
     f.count.value = e && e.type === 'correction' ? e.count : '';
     f.weight.value = e && e.type === 'correction' ? e.weight : '';
     f.note.value = e ? e.note : '';
+    f.location.value = e ? e.location : '';
     f.rate.value = e && e.rate !== null ? e.rate : '';
+    loadedRate = { type: f.type.value, value: f.rate.value };
     $('#repeat-field').hidden = !!e;
     $('#entry-delete').hidden = !e;
     $('#entry-error').hidden = true;
-    fillNoteList();
+    fillList('note', 'note-list');
+    fillList('location', 'location-list');
     refreshDialogText();
     dlg.showModal();
     // 默认焦点会落在右上角的关闭按钮上，按回车就把弹窗关了；改为落在工作类型上
@@ -1311,6 +1398,7 @@
     const isItem = type === 'correction';
     $('[data-for="hours"]', form).hidden = isItem;
     $('[data-for="items"]', form).hidden = !isItem;
+    $('[data-for="location"]', form).hidden = isItem;
     $$('.time-optional', form).forEach(el => { el.hidden = !isItem; });
 
     // 重复：新增 Demonstration 时必须选（「请选择」占位），其他类型默认不重复
@@ -1351,6 +1439,10 @@
     }
     if (target === f.weight) { weightAuto = false; showWeightNote(); }
     if (target === f.repeatEvery) repeatPicked = true;
+    if (target.name === 'type' && loadedRate.value !== '') {
+      if (f.type.value !== loadedRate.type && f.rate.value === loadedRate.value) f.rate.value = '';
+      else if (f.type.value === loadedRate.type && f.rate.value === '') f.rate.value = loadedRate.value;
+    }
     if (target === f.note || target.name === 'type') maybeReuseWeight();
     $('#entry-error').hidden = true;
     syncForm();
@@ -1373,6 +1465,7 @@
       date: f.date.value, type, start, end,
       hours: 0, count: 0, weight: 1,
       note: f.note.value.trim(),
+      location: type === 'correction' ? '' : f.location.value.trim(),
       rate: f.rate.value === '' ? null : num(f.rate.value),
     };
     if (type === 'correction') {
@@ -1494,6 +1587,7 @@
     if (d.close !== undefined) return el.closest('dialog').close(d.close);
 
     switch (d.action) {
+      case 'pick-month': return picker.hidden ? openPicker() : closePicker(true);
       case 'prev': return shift(-1);
       case 'next': return shift(1);
       case 'today': ui.cursor = today(); ui.exact = true; return renderCalendar();
@@ -1536,10 +1630,24 @@
     renderStats();
   });
 
+  // 改单价：已经记下的工作锁定在改之前的单价，工资不跟着变（rate 写进记录，见 rateOf）。
+  // 每次点进单价输入框后，第一下改动时锁一次，用的是点进来那一刻的单价，所以打字途中经过的中间值
+  // （比如从 0 改成 15 时先出现的 1）不会被写进记录。那时单价还是 0（从没设过）的话不锁，那些记录照常用新单价
+  const rateFresh = new Set();
+  $('#page-settings').addEventListener('focusin', ev => {
+    if (ev.target.dataset && ev.target.dataset.rate) rateFresh.add(ev.target.dataset.rate);
+  });
+  function lockRates(type) {
+    const before = state.settings.rates[type];
+    if (!(before > 0)) return;
+    for (const e of state.entries) if (e.type === type && e.rate === null) e.rate = before;
+  }
+
   $('#page-settings').addEventListener('input', ev => {
     const el = ev.target;
-    if (el.dataset.rate) state.settings.rates[el.dataset.rate] = num(el.value);
-    else return;
+    if (!el.dataset.rate) return;
+    if (rateFresh.delete(el.dataset.rate)) lockRates(el.dataset.rate);
+    state.settings.rates[el.dataset.rate] = num(el.value);
     save();
   });
 
