@@ -3,6 +3,7 @@
  * 要排在 i18n.js 和 lang/ 里的语言文件之后、app.js 之前引入；缺的词条和其他文字一样退回英文。
  *
  * alertLead / alertLeadDesc / alertOff  设置里「开始前提醒」的名称、说明和「不提醒」   alertTitle  开始前弹出的提示窗口的标题
+ * push*               推送提醒（push.js）：开关的名称和说明、各种提示、开 / 关后的提示，pushGeneric 是找不到具体事情时通知的标题
  * toggle / toggleDesc  设置里的开关和说明
  * add / edit           弹窗标题                    kind     类型（meeting 会议 / task 待办 / note 便签）
  * title / titlePh      标题和它的示例              text / textPh  内容和它的示例
@@ -28,6 +29,12 @@
     next: '接下来', errTitle: '请填写标题',
     alertLead: '开始前提醒', alertOff: '不提醒', alertTitle: '马上要开始了',
     alertLeadDesc: '带时间的通知和日历里的工作，开始前这么久弹出提示窗口（页面开着时）。',
+    pushLabel: '推送提醒（这台设备）', pushOn: '已开启推送提醒', pushOff: '已关闭推送提醒', pushGeneric: '有一件事快开始了',
+    pushDesc: '页面关着、手机锁屏时，也按「开始前提醒」的时间收到通知。需要开启云同步。',
+    pushInstall: '在 iPhone、iPad 上，请先用 Safari 把这个网站添加到主屏幕（分享 → 添加到主屏幕），再从主屏幕打开，在这里开启。',
+    pushUnsupported: '这个浏览器收不了推送通知。', pushNeedSync: '请先开启云同步，推送提醒要用到它。',
+    pushDenied: '通知被拦截了。请在浏览器或系统设置里允许这个网站发通知，再试一次。',
+    pushFail: '推送提醒没能开启，请稍后再试。',
   });
   add('zh-TW', {
     toggle: '側邊小窗', toggleDesc: '時鐘和「接下來」（工作和我的通知）：螢幕夠寬時顯示在頁面兩側，不夠寬時排在頁面底部',
@@ -38,6 +45,12 @@
     next: '接下來', errTitle: '請填寫標題',
     alertLead: '開始前提醒', alertOff: '不提醒', alertTitle: '快要開始了',
     alertLeadDesc: '有設定時間的通知和日曆裡的工作，開始前這麼久跳出提示視窗（頁面開著時）。',
+    pushLabel: '推播提醒（這台裝置）', pushOn: '已開啟推播提醒', pushOff: '已關閉推播提醒', pushGeneric: '有一件事快開始了',
+    pushDesc: '頁面關著、手機鎖定時，也會按「開始前提醒」的時間收到通知。需要開啟雲端同步。',
+    pushInstall: '在 iPhone、iPad 上，請先用 Safari 把這個網站加入主畫面（分享 → 加入主畫面），再從主畫面開啟，在這裡開啟。',
+    pushUnsupported: '這個瀏覽器無法接收推播通知。', pushNeedSync: '請先開啟雲端同步，推播提醒會用到它。',
+    pushDenied: '通知被封鎖了。請在瀏覽器或系統設定裡允許這個網站傳送通知，再試一次。',
+    pushFail: '推播提醒沒能開啟，請稍後再試。',
   });
   add('ja', {
     toggle: 'サイドパネル', toggleDesc: '時計と「これからの予定」（勤務と自分のお知らせ）。画面が広いときはページの両側に、狭いときはページの下に表示します',
@@ -48,6 +61,12 @@
     next: 'これからの予定', errTitle: 'タイトルを入力してください',
     alertLead: '開始前のお知らせ', alertOff: '知らせない', alertTitle: 'まもなく始まります',
     alertLeadDesc: '時刻を設定したお知らせとカレンダーの勤務を、開始のこの時間前にポップアップで知らせます（ページを開いているとき）。',
+    pushLabel: 'プッシュ通知（このデバイス）', pushOn: 'プッシュ通知をオンにしました', pushOff: 'プッシュ通知をオフにしました', pushGeneric: 'まもなく始まる予定があります',
+    pushDesc: 'ページを閉じていても、スマホがロック中でも、「開始前のお知らせ」の時刻に通知を受け取れます。クラウド同期が必要です。',
+    pushInstall: 'iPhone・iPad では、まず Safari でこのサイトをホーム画面に追加し（共有 → ホーム画面に追加）、ホーム画面から開いてからオンにしてください。',
+    pushUnsupported: 'このブラウザはプッシュ通知を受け取れません。', pushNeedSync: '先にクラウド同期をオンにしてください。プッシュ通知に必要です。',
+    pushDenied: '通知がブロックされています。ブラウザまたはシステムの設定でこのサイトの通知を許可してから、もう一度お試しください。',
+    pushFail: 'プッシュ通知をオンにできませんでした。しばらくしてからお試しください。',
   });
   add('ko', {
     toggle: '사이드 패널', toggleDesc: '시계와 다가오는 일정(근무와 내 메모)을 화면이 넓으면 페이지 양옆에, 좁으면 페이지 아래에 표시합니다',
@@ -58,6 +77,12 @@
     next: '다가오는 일정', errTitle: '제목을 입력하세요',
     alertLead: '시작 전 알림', alertOff: '알리지 않음', alertTitle: '곧 시작합니다',
     alertLeadDesc: '시간이 정해진 메모와 캘린더의 근무를 시작하기 이만큼 전에 팝업으로 알려 줍니다(페이지가 열려 있을 때).',
+    pushLabel: '푸시 알림 (이 기기)', pushOn: '푸시 알림을 켰습니다', pushOff: '푸시 알림을 껐습니다', pushGeneric: '곧 시작하는 일정이 있습니다',
+    pushDesc: '페이지를 닫았거나 휴대폰이 잠겨 있어도 「시작 전 알림」 시간에 알림을 받습니다. 클라우드 동기화가 필요합니다.',
+    pushInstall: 'iPhone·iPad에서는 먼저 Safari에서 이 사이트를 홈 화면에 추가한 뒤(공유 → 홈 화면에 추가), 홈 화면에서 열어 여기서 켜세요.',
+    pushUnsupported: '이 브라우저는 푸시 알림을 받을 수 없습니다.', pushNeedSync: '먼저 클라우드 동기화를 켜세요. 푸시 알림에 필요합니다.',
+    pushDenied: '알림이 차단되어 있습니다. 브라우저나 시스템 설정에서 이 사이트의 알림을 허용한 뒤 다시 시도하세요.',
+    pushFail: '푸시 알림을 켜지 못했습니다. 잠시 후 다시 시도하세요.',
   });
   add('vi', {
     toggle: 'Bảng bên', toggleDesc: 'Đồng hồ và mục Sắp tới (công việc và ghi chú của bạn): hiện hai bên trang trên màn hình rộng, hiện bên dưới trên màn hình hẹp',
@@ -68,6 +93,12 @@
     next: 'Sắp tới', errTitle: 'Vui lòng nhập tiêu đề',
     alertLead: 'Nhắc trước khi bắt đầu', alertOff: 'Không nhắc', alertTitle: 'Sắp bắt đầu',
     alertLeadDesc: 'Ghi chú có giờ và công việc trong lịch sẽ hiện cửa sổ nhắc trước giờ bắt đầu chừng này thời gian (khi trang đang mở).',
+    pushLabel: 'Thông báo đẩy (thiết bị này)', pushOn: 'Đã bật thông báo đẩy', pushOff: 'Đã tắt thông báo đẩy', pushGeneric: 'Có việc sắp bắt đầu',
+    pushDesc: 'Nhận thông báo theo giờ “Nhắc trước khi bắt đầu” ngay cả khi trang đã đóng hoặc điện thoại đang khóa. Cần bật đồng bộ đám mây.',
+    pushInstall: 'Trên iPhone, iPad, hãy dùng Safari thêm trang này vào Màn hình chính (Chia sẻ → Thêm vào MH chính), mở từ đó rồi bật ở đây.',
+    pushUnsupported: 'Trình duyệt này không nhận được thông báo đẩy.', pushNeedSync: 'Hãy bật đồng bộ đám mây trước; thông báo đẩy cần đến nó.',
+    pushDenied: 'Thông báo đang bị chặn. Hãy cho phép trang này gửi thông báo trong cài đặt trình duyệt hoặc hệ thống rồi thử lại.',
+    pushFail: 'Chưa bật được thông báo đẩy. Vui lòng thử lại sau.',
   });
   add('th', {
     toggle: 'แผงด้านข้าง', toggleDesc: 'นาฬิกา และรายการที่กำลังจะมาถึง (งานและโน้ตของคุณ): แสดงสองข้างของหน้าเมื่อจอกว้าง และแสดงด้านล่างเมื่อจอแคบ',
@@ -78,6 +109,12 @@
     next: 'กำลังจะมาถึง', errTitle: 'กรุณากรอกหัวข้อ',
     alertLead: 'เตือนก่อนเริ่ม', alertOff: 'ไม่เตือน', alertTitle: 'ใกล้จะเริ่มแล้ว',
     alertLeadDesc: 'โน้ตที่ระบุเวลาและงานในปฏิทินจะเด้งหน้าต่างเตือนก่อนเริ่มตามเวลานี้ (เมื่อเปิดหน้าเว็บไว้)',
+    pushLabel: 'การแจ้งเตือนแบบพุช (อุปกรณ์นี้)', pushOn: 'เปิดการแจ้งเตือนแบบพุชแล้ว', pushOff: 'ปิดการแจ้งเตือนแบบพุชแล้ว', pushGeneric: 'มีบางอย่างใกล้จะเริ่ม',
+    pushDesc: 'รับการแจ้งเตือนตามเวลา “เตือนก่อนเริ่ม” แม้ปิดหน้าเว็บหรือล็อกโทรศัพท์อยู่ ต้องเปิดการซิงค์คลาวด์',
+    pushInstall: 'บน iPhone และ iPad ให้เพิ่มเว็บไซต์นี้ไปยังหน้าจอโฮมใน Safari ก่อน (แชร์ → เพิ่มไปยังหน้าจอโฮม) แล้วเปิดจากหน้าจอโฮมและเปิดใช้ที่นี่',
+    pushUnsupported: 'เบราว์เซอร์นี้รับการแจ้งเตือนแบบพุชไม่ได้', pushNeedSync: 'โปรดเปิดการซิงค์คลาวด์ก่อน การแจ้งเตือนแบบพุชต้องใช้',
+    pushDenied: 'การแจ้งเตือนถูกบล็อก โปรดอนุญาตให้เว็บไซต์นี้แจ้งเตือนในการตั้งค่าเบราว์เซอร์หรือระบบ แล้วลองอีกครั้ง',
+    pushFail: 'เปิดการแจ้งเตือนแบบพุชไม่สำเร็จ โปรดลองใหม่ภายหลัง',
   });
   add('id', {
     toggle: 'Panel samping', toggleDesc: 'Jam dan Berikutnya (pekerjaan serta catatan Anda): di samping halaman pada layar lebar, di bawahnya pada layar sempit',
@@ -88,6 +125,12 @@
     next: 'Berikutnya', errTitle: 'Harap isi judul',
     alertLead: 'Pengingat sebelum mulai', alertOff: 'Tidak diingatkan', alertTitle: 'Segera dimulai',
     alertLeadDesc: 'Catatan berjam dan pekerjaan di kalender memunculkan jendela pengingat sekian lama sebelum dimulai (saat halaman terbuka).',
+    pushLabel: 'Notifikasi push (perangkat ini)', pushOn: 'Notifikasi push aktif', pushOff: 'Notifikasi push nonaktif', pushGeneric: 'Ada yang segera dimulai',
+    pushDesc: 'Terima pengingat sesuai waktu “Pengingat sebelum mulai” meski halaman tertutup atau ponsel terkunci. Perlu sinkronisasi cloud.',
+    pushInstall: 'Di iPhone dan iPad, tambahkan dulu situs ini ke Layar Utama lewat Safari (Bagikan → Tambah ke Layar Utama), lalu buka dari sana dan aktifkan di sini.',
+    pushUnsupported: 'Browser ini tidak bisa menerima notifikasi push.', pushNeedSync: 'Aktifkan sinkronisasi cloud terlebih dahulu; notifikasi push memerlukannya.',
+    pushDenied: 'Notifikasi diblokir. Izinkan situs ini mengirim notifikasi di pengaturan browser atau sistem, lalu coba lagi.',
+    pushFail: 'Notifikasi push gagal diaktifkan. Coba lagi nanti.',
   });
   add('ms', {
     toggle: 'Panel sisi', toggleDesc: 'Jam dan Akan datang (kerja serta nota anda): di sisi halaman pada skrin lebar, di bawahnya pada skrin sempit',
@@ -98,6 +141,12 @@
     next: 'Akan datang', errTitle: 'Sila isi tajuk',
     alertLead: 'Peringatan sebelum mula', alertOff: 'Tiada peringatan', alertTitle: 'Akan bermula tidak lama lagi',
     alertLeadDesc: 'Nota yang bermasa dan kerja dalam kalendar akan memaparkan tetingkap peringatan selama ini sebelum bermula (semasa halaman dibuka).',
+    pushLabel: 'Pemberitahuan tolak (peranti ini)', pushOn: 'Pemberitahuan tolak dihidupkan', pushOff: 'Pemberitahuan tolak dimatikan', pushGeneric: 'Ada sesuatu akan bermula',
+    pushDesc: 'Terima peringatan mengikut masa “Peringatan sebelum mula” walaupun halaman ditutup atau telefon dikunci. Perlukan penyegerakan awan.',
+    pushInstall: 'Pada iPhone dan iPad, tambah laman ini ke Skrin Utama melalui Safari dahulu (Kongsi → Tambah ke Skrin Utama), kemudian buka dari situ dan hidupkan di sini.',
+    pushUnsupported: 'Pelayar ini tidak boleh menerima pemberitahuan tolak.', pushNeedSync: 'Hidupkan penyegerakan awan dahulu; pemberitahuan tolak memerlukannya.',
+    pushDenied: 'Pemberitahuan disekat. Benarkan laman ini menghantar pemberitahuan dalam tetapan pelayar atau sistem, kemudian cuba lagi.',
+    pushFail: 'Pemberitahuan tolak tidak dapat dihidupkan. Sila cuba lagi kemudian.',
   });
   add('fil', {
     toggle: 'Mga panel sa gilid', toggleDesc: 'Orasan at Mga paparating (trabaho at ang iyong mga tala): sa gilid ng pahina kapag malapad ang screen, sa ibaba kapag makitid',
@@ -108,6 +157,12 @@
     next: 'Mga paparating', errTitle: 'Pakilagay ang pamagat',
     alertLead: 'Paalala bago magsimula', alertOff: 'Walang paalala', alertTitle: 'Malapit nang magsimula',
     alertLeadDesc: 'Ang mga tala na may oras at ang trabaho sa kalendaryo ay magpapakita ng paalalang window ganito katagal bago magsimula (habang bukas ang page).',
+    pushLabel: 'Push na paalala (device na ito)', pushOn: 'Naka-on ang push na paalala', pushOff: 'Naka-off ang push na paalala', pushGeneric: 'May malapit nang magsimula',
+    pushDesc: 'Makatanggap ng paalala sa oras ng “Paalala bago magsimula” kahit sarado ang page o naka-lock ang telepono. Kailangan ng cloud sync.',
+    pushInstall: 'Sa iPhone at iPad, idagdag muna ang site na ito sa Home Screen gamit ang Safari (Share → Add to Home Screen), buksan mula roon, at i-on dito.',
+    pushUnsupported: 'Hindi makatanggap ng push notification ang browser na ito.', pushNeedSync: 'I-on muna ang cloud sync; kailangan ito ng push na paalala.',
+    pushDenied: 'Naka-block ang mga notification. Payagan ang site na ito sa settings ng browser o system, at subukan ulit.',
+    pushFail: 'Hindi na-on ang push na paalala. Subukan ulit mamaya.',
   });
   add('hi', {
     toggle: 'साइड पैनल', toggleDesc: 'घड़ी और आगे क्या है (काम और आपके नोट): चौड़ी स्क्रीन पर पेज के दोनों ओर, छोटी स्क्रीन पर पेज के नीचे',
@@ -118,6 +173,12 @@
     next: 'आगे क्या है', errTitle: 'कृपया शीर्षक लिखें',
     alertLead: 'शुरू होने से पहले याद दिलाएँ', alertOff: 'याद न दिलाएँ', alertTitle: 'जल्द शुरू होने वाला है',
     alertLeadDesc: 'समय वाले नोट और कैलेंडर के काम शुरू होने से इतनी देर पहले याद दिलाने वाली खिड़की खुलेगी (जब पेज खुला हो)।',
+    pushLabel: 'पुश रिमाइंडर (यह डिवाइस)', pushOn: 'पुश रिमाइंडर चालू', pushOff: 'पुश रिमाइंडर बंद', pushGeneric: 'कुछ जल्द शुरू होने वाला है',
+    pushDesc: 'पेज बंद होने या फ़ोन लॉक होने पर भी “शुरू होने से पहले याद दिलाएँ” के समय पर सूचना मिलेगी। क्लाउड सिंक ज़रूरी है।',
+    pushInstall: 'iPhone और iPad पर पहले Safari में इस साइट को होम स्क्रीन पर जोड़ें (शेयर → होम स्क्रीन पर जोड़ें), फिर वहीं से खोलकर यहाँ चालू करें।',
+    pushUnsupported: 'यह ब्राउज़र पुश सूचनाएँ नहीं पा सकता।', pushNeedSync: 'पहले क्लाउड सिंक चालू करें; पुश रिमाइंडर को इसकी ज़रूरत है।',
+    pushDenied: 'सूचनाएँ ब्लॉक हैं। ब्राउज़र या सिस्टम सेटिंग में इस साइट को सूचनाएँ भेजने की अनुमति दें, फिर दोबारा कोशिश करें।',
+    pushFail: 'पुश रिमाइंडर चालू नहीं हो सके। कृपया बाद में फिर कोशिश करें।',
   });
   add('bn', {
     toggle: 'সাইড প্যানেল', toggleDesc: 'ঘড়ি ও আসন্ন (কাজ ও আপনার নোট): চওড়া স্ক্রিনে পৃষ্ঠার দুই পাশে, সরু স্ক্রিনে পৃষ্ঠার নিচে',
@@ -128,6 +189,12 @@
     next: 'আসন্ন', errTitle: 'অনুগ্রহ করে শিরোনাম লিখুন',
     alertLead: 'শুরুর আগে মনে করান', alertOff: 'মনে করাবেন না', alertTitle: 'শিগগিরই শুরু হবে',
     alertLeadDesc: 'সময় দেওয়া নোট ও ক্যালেন্ডারের কাজ শুরুর এতক্ষণ আগে মনে করিয়ে দেওয়ার উইন্ডো খুলবে (পেজ খোলা থাকলে)।',
+    pushLabel: 'পুশ রিমাইন্ডার (এই ডিভাইস)', pushOn: 'পুশ রিমাইন্ডার চালু', pushOff: 'পুশ রিমাইন্ডার বন্ধ', pushGeneric: 'কিছু একটা শিগগিরই শুরু হবে',
+    pushDesc: 'পেজ বন্ধ থাকলে বা ফোন লক থাকলেও “শুরুর আগে মনে করান”-এর সময়ে নোটিফিকেশন পাবেন। ক্লাউড সিঙ্ক লাগবে।',
+    pushInstall: 'iPhone ও iPad-এ আগে Safari দিয়ে এই সাইটটি হোম স্ক্রিনে যোগ করুন (শেয়ার → হোম স্ক্রিনে যোগ করুন), তারপর সেখান থেকে খুলে এখানে চালু করুন।',
+    pushUnsupported: 'এই ব্রাউজার পুশ নোটিফিকেশন পেতে পারে না।', pushNeedSync: 'আগে ক্লাউড সিঙ্ক চালু করুন; পুশ রিমাইন্ডারের জন্য এটি লাগে।',
+    pushDenied: 'নোটিফিকেশন ব্লক করা আছে। ব্রাউজার বা সিস্টেম সেটিংসে এই সাইটকে অনুমতি দিন, তারপর আবার চেষ্টা করুন।',
+    pushFail: 'পুশ রিমাইন্ডার চালু করা গেল না। পরে আবার চেষ্টা করুন।',
   });
   add('ta', {
     toggle: 'பக்கப் பலகங்கள்', toggleDesc: 'கடிகாரம், வரவிருப்பவை (வேலை, உங்கள் குறிப்புகள்): அகலமான திரையில் பக்கத்தின் இருபுறமும், குறுகிய திரையில் பக்கத்தின் கீழேயும் காட்டப்படும்',
@@ -138,6 +205,12 @@
     next: 'வரவிருப்பவை', errTitle: 'தலைப்பை உள்ளிடவும்',
     alertLead: 'தொடங்கும் முன் நினைவூட்டு', alertOff: 'நினைவூட்ட வேண்டாம்', alertTitle: 'விரைவில் தொடங்கும்',
     alertLeadDesc: 'நேரம் குறித்த குறிப்புகளும் நாள்காட்டியில் உள்ள பணிகளும் தொடங்குவதற்கு இவ்வளவு நேரம் முன் நினைவூட்டல் சாளரமாகத் தோன்றும் (பக்கம் திறந்திருக்கும்போது).',
+    pushLabel: 'புஷ் நினைவூட்டல் (இந்தச் சாதனம்)', pushOn: 'புஷ் நினைவூட்டல் இயக்கப்பட்டது', pushOff: 'புஷ் நினைவூட்டல் நிறுத்தப்பட்டது', pushGeneric: 'விரைவில் ஒன்று தொடங்குகிறது',
+    pushDesc: 'பக்கம் மூடியிருந்தாலும், தொலைபேசி பூட்டியிருந்தாலும் “தொடங்கும் முன் நினைவூட்டு” நேரத்தில் அறிவிப்பு வரும். கிளவுட் ஒத்திசைவு தேவை.',
+    pushInstall: 'iPhone, iPad-இல் முதலில் Safari மூலம் இந்தத் தளத்தை முகப்புத் திரையில் சேர்க்கவும் (பகிர் → முகப்புத் திரையில் சேர்), பிறகு அங்கிருந்து திறந்து இங்கே இயக்கவும்.',
+    pushUnsupported: 'இந்த உலாவியால் புஷ் அறிவிப்புகளைப் பெற முடியாது.', pushNeedSync: 'முதலில் கிளவுட் ஒத்திசைவை இயக்கவும்; புஷ் நினைவூட்டலுக்கு அது தேவை.',
+    pushDenied: 'அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. உலாவி அல்லது கணினி அமைப்புகளில் இந்தத் தளத்திற்கு அனுமதி கொடுத்து மீண்டும் முயலவும்.',
+    pushFail: 'புஷ் நினைவூட்டலை இயக்க முடியவில்லை. பின்னர் மீண்டும் முயலவும்.',
   });
   add('si', {
     toggle: 'පැති පුවරු', toggleDesc: 'ඔරලෝසුව සහ ඉදිරි කටයුතු (වැඩ සහ ඔබේ සටහන්): පළල් තිරවල පිටුවේ දෙපැත්තේ, පටු තිරවල පිටුවට පහළින්',
@@ -148,6 +221,12 @@
     next: 'ඉදිරි කටයුතු', errTitle: 'කරුණාකර මාතෘකාවක් ඇතුළත් කරන්න',
     alertLead: 'ආරම්භයට පෙර සිහිකැඳවීම', alertOff: 'සිහිකැඳවන්න එපා', alertTitle: 'ඉක්මනින් ආරම්භ වේ',
     alertLeadDesc: 'වේලාවක් සහිත සටහන් සහ දින දර්ශනයේ වැඩ ආරම්භයට මෙපමණ කලකට පෙර සිහිකැඳවීම් කවුළුවක් ලෙස පෙන්වයි (පිටුව විවෘතව ඇති විට).',
+    pushLabel: 'තල්ලු සිහිකැඳවීම් (මෙම උපාංගය)', pushOn: 'තල්ලු සිහිකැඳවීම් සක්‍රියයි', pushOff: 'තල්ලු සිහිකැඳවීම් අක්‍රියයි', pushGeneric: 'යමක් ඉක්මනින් ආරම්භ වේ',
+    pushDesc: 'පිටුව වසා ඇති විට හෝ දුරකථනය අගුළු දමා ඇති විට පවා “ආරම්භයට පෙර සිහිකැඳවීම” වේලාවට දැනුම්දීම් ලැබේ. ක්ලවුඩ් සමමුහුර්තකරණය අවශ්‍යයි.',
+    pushInstall: 'iPhone සහ iPad හි, පළමුව Safari හරහා මෙම අඩවිය මුල් තිරයට එක් කරන්න (බෙදාගන්න → මුල් තිරයට එක් කරන්න), ඉන්පසු එතැනින් විවෘත කර මෙහි සක්‍රිය කරන්න.',
+    pushUnsupported: 'මෙම බ්‍රව්සරයට තල්ලු දැනුම්දීම් ලැබිය නොහැක.', pushNeedSync: 'පළමුව ක්ලවුඩ් සමමුහුර්තකරණය සක්‍රිය කරන්න; තල්ලු සිහිකැඳවීම්වලට එය අවශ්‍යයි.',
+    pushDenied: 'දැනුම්දීම් අවහිර කර ඇත. බ්‍රව්සර් හෝ පද්ධති සැකසුම්වල මෙම අඩවියට අවසර දී නැවත උත්සාහ කරන්න.',
+    pushFail: 'තල්ලු සිහිකැඳවීම් සක්‍රිය කළ නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.',
   });
   add('ar', {
     toggle: 'اللوحات الجانبية', toggleDesc: 'الساعة و«القادم» (العمل وملاحظاتك): على جانبي الصفحة في الشاشات العريضة، وأسفلها في الشاشات الضيقة',
@@ -158,6 +237,12 @@
     next: 'القادم', errTitle: 'يرجى إدخال عنوان',
     alertLead: 'تنبيه قبل البدء', alertOff: 'بلا تنبيه', alertTitle: 'يبدأ قريبًا',
     alertLeadDesc: 'تظهر نافذة تنبيه للملاحظات المحددة بوقت ولأعمال التقويم قبل بدئها بهذه المدة (عندما تكون الصفحة مفتوحة).',
+    pushLabel: 'تذكيرات الإشعارات الفورية (هذا الجهاز)', pushOn: 'تم تشغيل الإشعارات الفورية', pushOff: 'تم إيقاف الإشعارات الفورية', pushGeneric: 'هناك أمر سيبدأ قريبًا',
+    pushDesc: 'تصلك التنبيهات في وقت «تنبيه قبل البدء» حتى لو كانت الصفحة مغلقة أو الهاتف مقفلًا. يتطلب تشغيل المزامنة السحابية.',
+    pushInstall: 'على iPhone وiPad، أضف هذا الموقع أولًا إلى الشاشة الرئيسية من Safari (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من هناك وشغّل هذا الخيار.',
+    pushUnsupported: 'هذا المتصفح لا يستقبل الإشعارات الفورية.', pushNeedSync: 'شغّل المزامنة السحابية أولًا، فالتذكيرات تحتاج إليها.',
+    pushDenied: 'الإشعارات محظورة. اسمح لهذا الموقع بإرسال الإشعارات من إعدادات المتصفح أو النظام، ثم حاول مرة أخرى.',
+    pushFail: 'تعذّر تشغيل الإشعارات الفورية. حاول لاحقًا.',
   });
   add('he', {
     toggle: 'חלוניות צד', toggleDesc: 'שעון ו״בקרוב״ (עבודה וההערות שלך): בצדי הדף במסכים רחבים, ומתחתיו במסכים צרים',
@@ -168,6 +253,12 @@
     next: 'בקרוב', errTitle: 'יש להזין כותרת',
     alertLead: 'תזכורת לפני ההתחלה', alertOff: 'בלי תזכורת', alertTitle: 'מתחיל בקרוב',
     alertLeadDesc: 'הערות עם שעה ועבודות ביומן יקפיצו חלון תזכורת זמן כזה לפני שהן מתחילות (כשהדף פתוח).',
+    pushLabel: 'תזכורות בדחיפה (במכשיר הזה)', pushOn: 'תזכורות בדחיפה הופעלו', pushOff: 'תזכורות בדחיפה כובו', pushGeneric: 'משהו מתחיל בקרוב',
+    pushDesc: 'לקבל התראה בזמן של „תזכורת לפני ההתחלה” גם כשהדף סגור או הטלפון נעול. דורש סנכרון בענן.',
+    pushInstall: 'ב‑iPhone וב‑iPad, הוסיפו קודם את האתר למסך הבית דרך Safari (שיתוף ← הוספה למסך הבית), פתחו אותו משם והפעילו כאן.',
+    pushUnsupported: 'הדפדפן הזה לא יכול לקבל התראות דחיפה.', pushNeedSync: 'הפעילו קודם את הסנכרון בענן; תזכורות בדחיפה צריכות אותו.',
+    pushDenied: 'ההתראות חסומות. אפשרו לאתר לשלוח התראות בהגדרות הדפדפן או המערכת, ונסו שוב.',
+    pushFail: 'לא ניתן היה להפעיל תזכורות בדחיפה. נסו שוב מאוחר יותר.',
   });
   add('fa', {
     toggle: 'پنل‌های کناری', toggleDesc: 'ساعت و «پیش‌رو» (کارها و یادداشت‌های شما): در صفحه‌های عریض در دو طرف صفحه و در صفحه‌های باریک زیر آن',
@@ -178,6 +269,12 @@
     next: 'پیش‌رو', errTitle: 'لطفاً عنوان را وارد کنید',
     alertLead: 'یادآوری پیش از شروع', alertOff: 'یادآوری نشود', alertTitle: 'به‌زودی شروع می‌شود',
     alertLeadDesc: 'برای یادداشت‌های زمان‌دار و کارهای تقویم، این مدت پیش از شروع یک پنجرهٔ یادآوری باز می‌شود (وقتی صفحه باز است).',
+    pushLabel: 'یادآوری با اعلان فوری (این دستگاه)', pushOn: 'یادآوری فوری روشن شد', pushOff: 'یادآوری فوری خاموش شد', pushGeneric: 'چیزی به‌زودی شروع می‌شود',
+    pushDesc: 'حتی وقتی صفحه بسته است یا گوشی قفل است، در زمان «یادآوری پیش از شروع» اعلان می‌گیرید. همگام‌سازی ابری لازم است.',
+    pushInstall: 'در iPhone و iPad، اول این سایت را با Safari به صفحهٔ اصلی اضافه کنید (اشتراک‌گذاری ← افزودن به صفحهٔ اصلی)، بعد از همان‌جا بازش کنید و اینجا روشن کنید.',
+    pushUnsupported: 'این مرورگر اعلان فوری دریافت نمی‌کند.', pushNeedSync: 'اول همگام‌سازی ابری را روشن کنید؛ یادآوری فوری به آن نیاز دارد.',
+    pushDenied: 'اعلان‌ها مسدود شده‌اند. در تنظیمات مرورگر یا سیستم به این سایت اجازهٔ اعلان بدهید و دوباره امتحان کنید.',
+    pushFail: 'روشن کردن یادآوری فوری ممکن نشد. بعداً دوباره امتحان کنید.',
   });
   add('ur', {
     toggle: 'سائیڈ پینل', toggleDesc: 'گھڑی اور آگے کیا ہے (کام اور آپ کے نوٹس): چوڑی اسکرین پر صفحے کے دونوں طرف، تنگ اسکرین پر صفحے کے نیچے',
@@ -188,6 +285,12 @@
     next: 'آگے کیا ہے', errTitle: 'براہِ کرم عنوان درج کریں',
     alertLead: 'شروع ہونے سے پہلے یاد دہانی', alertOff: 'یاد دہانی نہیں', alertTitle: 'جلد شروع ہونے والا ہے',
     alertLeadDesc: 'وقت والے نوٹس اور کیلنڈر کے کام شروع ہونے سے اتنی دیر پہلے یاد دہانی کی کھڑکی کھلے گی (جب صفحہ کھلا ہو)۔',
+    pushLabel: 'پش یاد دہانی (یہ ڈیوائس)', pushOn: 'پش یاد دہانی آن', pushOff: 'پش یاد دہانی بند', pushGeneric: 'کچھ جلد شروع ہونے والا ہے',
+    pushDesc: 'صفحہ بند ہو یا فون لاک ہو، تب بھی «شروع ہونے سے پہلے یاد دہانی» کے وقت پر اطلاع ملے گی۔ کلاؤڈ سِنک ضروری ہے۔',
+    pushInstall: 'iPhone اور iPad پر پہلے Safari سے اس سائٹ کو ہوم اسکرین پر شامل کریں (شیئر ← ہوم اسکرین پر شامل کریں)، پھر وہیں سے کھول کر یہاں آن کریں۔',
+    pushUnsupported: 'یہ براؤزر پش اطلاعات وصول نہیں کر سکتا۔', pushNeedSync: 'پہلے کلاؤڈ سِنک آن کریں؛ پش یاد دہانی کو اس کی ضرورت ہے۔',
+    pushDenied: 'اطلاعات بلاک ہیں۔ براؤزر یا سسٹم کی ترتیبات میں اس سائٹ کو اجازت دیں، پھر دوبارہ کوشش کریں۔',
+    pushFail: 'پش یاد دہانی آن نہیں ہو سکی۔ بعد میں دوبارہ کوشش کریں۔',
   });
 
   /* ======================= 欧洲 ======================= */
@@ -200,6 +303,12 @@
     next: 'Coming up', errTitle: 'Please enter a title',
     alertLead: 'Remind me before', alertOff: 'Off', alertTitle: 'Starting soon',
     alertLeadDesc: 'Notices with a time and work in the calendar pop up a reminder window this long before they start (while the page is open).',
+    pushLabel: 'Push reminders on this device', pushOn: 'Push reminders on', pushOff: 'Push reminders off', pushGeneric: 'Something is starting soon',
+    pushDesc: 'Get the “Remind me before” alerts even when the page is closed or the phone is locked. Needs cloud sync.',
+    pushInstall: 'On iPhone and iPad, first add this site to your Home Screen in Safari (Share → Add to Home Screen), then open it from there and turn this on.',
+    pushUnsupported: 'This browser can’t receive push notifications.', pushNeedSync: 'Turn on cloud sync first; push reminders use it.',
+    pushDenied: 'Notifications are blocked. Allow them for this site in your browser or system settings, then try again.',
+    pushFail: 'Couldn’t turn on push reminders. Please try again later.',
   });
   add('fr', {
     toggle: 'Panneaux latéraux', toggleDesc: 'Horloge et À venir (votre travail et vos mémos) : de chaque côté de la page sur grand écran, en dessous sur petit écran',
@@ -210,6 +319,12 @@
     next: 'À venir', errTitle: 'Veuillez saisir un titre',
     alertLead: 'Rappel avant le début', alertOff: 'Aucun rappel', alertTitle: 'Bientôt',
     alertLeadDesc: 'Les mémos avec une heure et le travail du calendrier ouvrent une fenêtre de rappel ce délai avant de commencer (tant que la page est ouverte).',
+    pushLabel: 'Rappels push (cet appareil)', pushOn: 'Rappels push activés', pushOff: 'Rappels push désactivés', pushGeneric: 'Quelque chose commence bientôt',
+    pushDesc: 'Recevez les alertes « Rappel avant le début » même page fermée ou téléphone verrouillé. Nécessite la synchronisation cloud.',
+    pushInstall: 'Sur iPhone et iPad, ajoutez d’abord ce site à l’écran d’accueil depuis Safari (Partager → Sur l’écran d’accueil), ouvrez-le de là, puis activez ceci.',
+    pushUnsupported: 'Ce navigateur ne peut pas recevoir de notifications push.', pushNeedSync: 'Activez d’abord la synchronisation cloud ; les rappels push en ont besoin.',
+    pushDenied: 'Les notifications sont bloquées. Autorisez-les pour ce site dans les réglages du navigateur ou du système, puis réessayez.',
+    pushFail: 'Impossible d’activer les rappels push. Réessayez plus tard.',
   });
   add('de', {
     toggle: 'Seitenleisten', toggleDesc: 'Uhr und „Demnächst“ (Arbeit und eigene Notizen): auf breiten Bildschirmen neben der Seite, auf schmalen darunter',
@@ -220,6 +335,12 @@
     next: 'Demnächst', errTitle: 'Bitte einen Titel eingeben',
     alertLead: 'Vorher erinnern', alertOff: 'Aus', alertTitle: 'Beginnt bald',
     alertLeadDesc: 'Notizen mit Uhrzeit und Arbeit im Kalender öffnen so lange vor Beginn ein Erinnerungsfenster (solange die Seite geöffnet ist).',
+    pushLabel: 'Push-Erinnerungen (dieses Gerät)', pushOn: 'Push-Erinnerungen an', pushOff: 'Push-Erinnerungen aus', pushGeneric: 'Gleich beginnt etwas',
+    pushDesc: 'Erinnerungen zur Zeit von „Vorher erinnern“ auch bei geschlossener Seite oder gesperrtem Handy erhalten. Benötigt die Cloud-Synchronisierung.',
+    pushInstall: 'Auf iPhone und iPad diese Website zuerst in Safari zum Home-Bildschirm hinzufügen (Teilen → Zum Home-Bildschirm), dann von dort öffnen und hier einschalten.',
+    pushUnsupported: 'Dieser Browser kann keine Push-Benachrichtigungen empfangen.', pushNeedSync: 'Bitte zuerst die Cloud-Synchronisierung einschalten; Push-Erinnerungen brauchen sie.',
+    pushDenied: 'Benachrichtigungen sind blockiert. Erlauben Sie sie für diese Website in den Browser- oder Systemeinstellungen und versuchen Sie es erneut.',
+    pushFail: 'Push-Erinnerungen konnten nicht eingeschaltet werden. Bitte später erneut versuchen.',
   });
   add('es', {
     toggle: 'Paneles laterales', toggleDesc: 'Reloj y «Próximamente» (trabajo y tus avisos): a los lados de la página en pantallas anchas y debajo en las estrechas',
@@ -230,6 +351,12 @@
     next: 'Próximamente', errTitle: 'Escribe un título',
     alertLead: 'Avisar antes', alertOff: 'No avisar', alertTitle: 'Empieza pronto',
     alertLeadDesc: 'Los avisos con hora y el trabajo del calendario abren una ventana de recordatorio con esta antelación (mientras la página esté abierta).',
+    pushLabel: 'Recordatorios push (este dispositivo)', pushOn: 'Recordatorios push activados', pushOff: 'Recordatorios push desactivados', pushGeneric: 'Algo empieza pronto',
+    pushDesc: 'Recibe los avisos de «Avisar antes» aunque la página esté cerrada o el móvil bloqueado. Requiere la sincronización en la nube.',
+    pushInstall: 'En iPhone y iPad, primero añade este sitio a la pantalla de inicio desde Safari (Compartir → Añadir a pantalla de inicio), ábrelo desde allí y actívalo aquí.',
+    pushUnsupported: 'Este navegador no puede recibir notificaciones push.', pushNeedSync: 'Activa primero la sincronización en la nube; los recordatorios push la necesitan.',
+    pushDenied: 'Las notificaciones están bloqueadas. Permítelas para este sitio en los ajustes del navegador o del sistema e inténtalo de nuevo.',
+    pushFail: 'No se pudieron activar los recordatorios push. Inténtalo más tarde.',
   });
   add('it', {
     toggle: 'Pannelli laterali', toggleDesc: 'Orologio e «In arrivo» (lavori e le tue note): ai lati della pagina sugli schermi larghi, sotto su quelli stretti',
@@ -240,6 +367,12 @@
     next: 'In arrivo', errTitle: 'Inserisci un titolo',
     alertLead: 'Avvisa prima', alertOff: 'Nessun avviso', alertTitle: 'Sta per iniziare',
     alertLeadDesc: 'Le note con orario e il lavoro nel calendario aprono una finestra di promemoria con questo anticipo (mentre la pagina è aperta).',
+    pushLabel: 'Promemoria push (questo dispositivo)', pushOn: 'Promemoria push attivati', pushOff: 'Promemoria push disattivati', pushGeneric: 'Qualcosa sta per iniziare',
+    pushDesc: 'Ricevi gli avvisi di «Avvisa prima» anche a pagina chiusa o telefono bloccato. Richiede la sincronizzazione cloud.',
+    pushInstall: 'Su iPhone e iPad, aggiungi prima questo sito alla schermata Home da Safari (Condividi → Aggiungi alla schermata Home), aprilo da lì e attiva qui.',
+    pushUnsupported: 'Questo browser non può ricevere notifiche push.', pushNeedSync: 'Attiva prima la sincronizzazione cloud: i promemoria push ne hanno bisogno.',
+    pushDenied: 'Le notifiche sono bloccate. Consentile per questo sito nelle impostazioni del browser o del sistema e riprova.',
+    pushFail: 'Impossibile attivare i promemoria push. Riprova più tardi.',
   });
   add('pt', {
     toggle: 'Painéis laterais', toggleDesc: 'Relógio e «A seguir» (trabalhos e as suas notas): ao lado da página em ecrãs largos, por baixo em ecrãs estreitos',
@@ -250,6 +383,12 @@
     next: 'A seguir', errTitle: 'Introduza um título',
     alertLead: 'Lembrar antes', alertOff: 'Sem lembrete', alertTitle: 'Começa em breve',
     alertLeadDesc: 'As notas com hora e o trabalho no calendário abrem uma janela de lembrete com esta antecedência (enquanto a página estiver aberta).',
+    pushLabel: 'Lembretes push (este dispositivo)', pushOn: 'Lembretes push ativados', pushOff: 'Lembretes push desativados', pushGeneric: 'Algo vai começar em breve',
+    pushDesc: 'Receba os avisos de «Lembrar antes» mesmo com a página fechada ou o telemóvel bloqueado. Requer a sincronização na nuvem.',
+    pushInstall: 'No iPhone e iPad, adicione primeiro este site ao ecrã principal no Safari (Partilhar → Adicionar ao ecrã principal), abra-o a partir daí e ative aqui.',
+    pushUnsupported: 'Este navegador não pode receber notificações push.', pushNeedSync: 'Ative primeiro a sincronização na nuvem; os lembretes push precisam dela.',
+    pushDenied: 'As notificações estão bloqueadas. Permita-as para este site nas definições do navegador ou do sistema e tente de novo.',
+    pushFail: 'Não foi possível ativar os lembretes push. Tente mais tarde.',
   });
   add('nl', {
     toggle: 'Zijpanelen', toggleDesc: 'Klok en Binnenkort (werk en je eigen notities): naast de pagina op brede schermen, eronder op smalle',
@@ -260,6 +399,12 @@
     next: 'Binnenkort', errTitle: 'Vul een titel in',
     alertLead: 'Vooraf herinneren', alertOff: 'Uit', alertTitle: 'Begint zo',
     alertLeadDesc: 'Notities met een tijd en werk in de agenda tonen zo lang vóór de start een herinneringsvenster (zolang de pagina open is).',
+    pushLabel: 'Pushherinneringen (dit apparaat)', pushOn: 'Pushherinneringen aan', pushOff: 'Pushherinneringen uit', pushGeneric: 'Er begint zo iets',
+    pushDesc: 'Ontvang de meldingen van „Vooraf herinneren” ook als de pagina dicht is of je telefoon vergrendeld is. Vereist cloudsynchronisatie.',
+    pushInstall: 'Voeg op iPhone en iPad deze site eerst in Safari toe aan het beginscherm (Deel → Zet op beginscherm), open hem van daaruit en zet dit hier aan.',
+    pushUnsupported: 'Deze browser kan geen pushmeldingen ontvangen.', pushNeedSync: 'Zet eerst cloudsynchronisatie aan; pushherinneringen hebben die nodig.',
+    pushDenied: 'Meldingen zijn geblokkeerd. Sta ze voor deze site toe in de browser- of systeeminstellingen en probeer het opnieuw.',
+    pushFail: 'Pushherinneringen konden niet worden aangezet. Probeer het later opnieuw.',
   });
   add('sv', {
     toggle: 'Sidopaneler', toggleDesc: 'Klocka och På gång (arbete och dina egna anteckningar): bredvid sidan på breda skärmar, under den på smala',
@@ -270,6 +415,12 @@
     next: 'På gång', errTitle: 'Ange en rubrik',
     alertLead: 'Påminn innan', alertOff: 'Av', alertTitle: 'Börjar snart',
     alertLeadDesc: 'Anteckningar med tid och arbete i kalendern visar ett påminnelsefönster så här långt innan de börjar (medan sidan är öppen).',
+    pushLabel: 'Pushpåminnelser (den här enheten)', pushOn: 'Pushpåminnelser på', pushOff: 'Pushpåminnelser av', pushGeneric: 'Något börjar snart',
+    pushDesc: 'Få aviseringarna för ”Påminn innan” även när sidan är stängd eller telefonen låst. Kräver molnsynkronisering.',
+    pushInstall: 'På iPhone och iPad lägger du först till webbplatsen på hemskärmen i Safari (Dela → Lägg till på hemskärmen), öppnar den därifrån och slår på detta här.',
+    pushUnsupported: 'Den här webbläsaren kan inte ta emot pushaviseringar.', pushNeedSync: 'Slå först på molnsynkronisering; pushpåminnelser behöver den.',
+    pushDenied: 'Aviseringar är blockerade. Tillåt dem för webbplatsen i webbläsarens eller systemets inställningar och försök igen.',
+    pushFail: 'Det gick inte att slå på pushpåminnelser. Försök igen senare.',
   });
   add('da', {
     toggle: 'Sidepaneler', toggleDesc: 'Ur og Kommende (arbejde og dine egne noter): ved siden af siden på brede skærme, under den på smalle',
@@ -280,6 +431,12 @@
     next: 'Kommende', errTitle: 'Angiv en titel',
     alertLead: 'Påmind før', alertOff: 'Fra', alertTitle: 'Starter snart',
     alertLeadDesc: 'Noter med klokkeslæt og arbejde i kalenderen viser et påmindelsesvindue så længe før start (mens siden er åben).',
+    pushLabel: 'Push-påmindelser (denne enhed)', pushOn: 'Push-påmindelser til', pushOff: 'Push-påmindelser fra', pushGeneric: 'Noget starter snart',
+    pushDesc: 'Få påmindelserne fra “Påmind før”, selv når siden er lukket eller telefonen låst. Kræver synkronisering via skyen.',
+    pushInstall: 'På iPhone og iPad skal du først føje webstedet til hjemmeskærmen i Safari (Del → Føj til hjemmeskærm), åbne det derfra og slå det til her.',
+    pushUnsupported: 'Denne browser kan ikke modtage push-notifikationer.', pushNeedSync: 'Slå først synkronisering til; push-påmindelser kræver det.',
+    pushDenied: 'Notifikationer er blokeret. Tillad dem for webstedet i browserens eller systemets indstillinger, og prøv igen.',
+    pushFail: 'Push-påmindelser kunne ikke slås til. Prøv igen senere.',
   });
   add('nb', {
     toggle: 'Sidepaneler', toggleDesc: 'Klokke og Kommende (arbeid og dine egne notater): ved siden av siden på brede skjermer, under den på smale',
@@ -290,6 +447,12 @@
     next: 'Kommende', errTitle: 'Skriv inn en tittel',
     alertLead: 'Påminn før', alertOff: 'Av', alertTitle: 'Starter snart',
     alertLeadDesc: 'Notater med klokkeslett og arbeid i kalenderen viser et påminnelsesvindu så lenge før start (mens siden er åpen).',
+    pushLabel: 'Push-påminnelser (denne enheten)', pushOn: 'Push-påminnelser på', pushOff: 'Push-påminnelser av', pushGeneric: 'Noe starter snart',
+    pushDesc: 'Få påminnelsene fra «Påminn før» også når siden er lukket eller telefonen låst. Krever skysynkronisering.',
+    pushInstall: 'På iPhone og iPad legger du først nettstedet til på Hjem-skjermen i Safari (Del → Legg til på Hjem-skjerm), åpner det derfra og slår dette på her.',
+    pushUnsupported: 'Denne nettleseren kan ikke motta push-varsler.', pushNeedSync: 'Slå på skysynkronisering først; push-påminnelser trenger det.',
+    pushDenied: 'Varsler er blokkert. Tillat dem for nettstedet i innstillingene for nettleseren eller systemet, og prøv igjen.',
+    pushFail: 'Kunne ikke slå på push-påminnelser. Prøv igjen senere.',
   });
   add('fi', {
     toggle: 'Sivupaneelit', toggleDesc: 'Kello ja Tulossa (työt ja omat muistiinpanot): leveällä näytöllä sivun vieressä, kapealla sen alla',
@@ -300,6 +463,12 @@
     next: 'Tulossa', errTitle: 'Anna otsikko',
     alertLead: 'Muistuta ennen', alertOff: 'Ei muistutusta', alertTitle: 'Alkaa pian',
     alertLeadDesc: 'Kellonajalliset muistiinpanot ja kalenterin työt avaavat muistutusikkunan näin paljon ennen alkua (kun sivu on auki).',
+    pushLabel: 'Push-muistutukset (tämä laite)', pushOn: 'Push-muistutukset päällä', pushOff: 'Push-muistutukset pois', pushGeneric: 'Jotain alkaa pian',
+    pushDesc: 'Saat ”Muistuta ennen” -ilmoitukset, vaikka sivu olisi suljettu tai puhelin lukittu. Vaatii pilvisynkronoinnin.',
+    pushInstall: 'Lisää iPhonessa ja iPadissa tämä sivusto ensin Safarissa Koti-valikkoon (Jaa → Lisää Koti-valikkoon), avaa se sieltä ja ota tämä käyttöön täällä.',
+    pushUnsupported: 'Tämä selain ei voi vastaanottaa push-ilmoituksia.', pushNeedSync: 'Ota ensin pilvisynkronointi käyttöön; push-muistutukset tarvitsevat sitä.',
+    pushDenied: 'Ilmoitukset on estetty. Salli ne tälle sivustolle selaimen tai järjestelmän asetuksista ja yritä uudelleen.',
+    pushFail: 'Push-muistutuksia ei saatu käyttöön. Yritä myöhemmin uudelleen.',
   });
   add('pl', {
     toggle: 'Panele boczne', toggleDesc: 'Zegar i Nadchodzące (praca i własne notatki): na szerokich ekranach obok strony, na wąskich pod nią',
@@ -310,6 +479,12 @@
     next: 'Nadchodzące', errTitle: 'Wpisz tytuł',
     alertLead: 'Przypomnij przed', alertOff: 'Wyłączone', alertTitle: 'Wkrótce się zacznie',
     alertLeadDesc: 'Notatki z godziną i praca w kalendarzu wyświetlą okno przypomnienia z takim wyprzedzeniem (gdy strona jest otwarta).',
+    pushLabel: 'Przypomnienia push (to urządzenie)', pushOn: 'Przypomnienia push włączone', pushOff: 'Przypomnienia push wyłączone', pushGeneric: 'Coś zaraz się zacznie',
+    pushDesc: 'Otrzymuj powiadomienia „Przypomnij przed” nawet przy zamkniętej stronie lub zablokowanym telefonie. Wymaga synchronizacji w chmurze.',
+    pushInstall: 'Na iPhonie i iPadzie najpierw dodaj tę stronę do ekranu początkowego w Safari (Udostępnij → Do ekranu początk.), otwórz ją stamtąd i włącz tutaj.',
+    pushUnsupported: 'Ta przeglądarka nie może odbierać powiadomień push.', pushNeedSync: 'Najpierw włącz synchronizację w chmurze; przypomnienia push jej potrzebują.',
+    pushDenied: 'Powiadomienia są zablokowane. Zezwól na nie dla tej strony w ustawieniach przeglądarki lub systemu i spróbuj ponownie.',
+    pushFail: 'Nie udało się włączyć przypomnień push. Spróbuj później.',
   });
   add('cs', {
     toggle: 'Postranní panely', toggleDesc: 'Hodiny a Nadcházející (práce a vlastní poznámky): na širokých obrazovkách vedle stránky, na úzkých pod ní',
@@ -320,6 +495,12 @@
     next: 'Nadcházející', errTitle: 'Zadejte název',
     alertLead: 'Připomenout předem', alertOff: 'Nepřipomínat', alertTitle: 'Brzy začíná',
     alertLeadDesc: 'Poznámky s časem a práce v kalendáři otevřou okno s připomenutím s tímto předstihem (když je stránka otevřená).',
+    pushLabel: 'Push připomenutí (toto zařízení)', pushOn: 'Push připomenutí zapnuta', pushOff: 'Push připomenutí vypnuta', pushGeneric: 'Brzy něco začíná',
+    pushDesc: 'Dostávejte upozornění „Připomenout předem“, i když je stránka zavřená nebo telefon zamčený. Vyžaduje synchronizaci v cloudu.',
+    pushInstall: 'Na iPhonu a iPadu nejprve v Safari přidejte tento web na plochu (Sdílet → Přidat na plochu), otevřete ho odtud a zapněte to zde.',
+    pushUnsupported: 'Tento prohlížeč nemůže přijímat push oznámení.', pushNeedSync: 'Nejprve zapněte synchronizaci v cloudu; push připomenutí ji potřebují.',
+    pushDenied: 'Oznámení jsou zablokovaná. Povolte je pro tento web v nastavení prohlížeče nebo systému a zkuste to znovu.',
+    pushFail: 'Push připomenutí se nepodařilo zapnout. Zkuste to později.',
   });
   add('sk', {
     toggle: 'Bočné panely', toggleDesc: 'Hodiny a Nadchádzajúce (práca a vlastné poznámky): na širokých obrazovkách vedľa stránky, na úzkych pod ňou',
@@ -330,6 +511,12 @@
     next: 'Nadchádzajúce', errTitle: 'Zadajte názov',
     alertLead: 'Pripomenúť vopred', alertOff: 'Nepripomínať', alertTitle: 'Čoskoro začína',
     alertLeadDesc: 'Poznámky s časom a práca v kalendári otvoria okno s pripomenutím s týmto predstihom (keď je stránka otvorená).',
+    pushLabel: 'Push pripomenutia (toto zariadenie)', pushOn: 'Push pripomenutia zapnuté', pushOff: 'Push pripomenutia vypnuté', pushGeneric: 'Čoskoro niečo začína',
+    pushDesc: 'Dostávajte upozornenia „Pripomenúť vopred“, aj keď je stránka zatvorená alebo telefón zamknutý. Vyžaduje synchronizáciu v cloude.',
+    pushInstall: 'Na iPhone a iPade najprv v Safari pridajte túto stránku na plochu (Zdieľať → Pridať na plochu), otvorte ju odtiaľ a zapnite to tu.',
+    pushUnsupported: 'Tento prehliadač nemôže prijímať push upozornenia.', pushNeedSync: 'Najprv zapnite synchronizáciu v cloude; push pripomenutia ju potrebujú.',
+    pushDenied: 'Upozornenia sú zablokované. Povoľte ich pre túto stránku v nastaveniach prehliadača alebo systému a skúste to znova.',
+    pushFail: 'Push pripomenutia sa nepodarilo zapnúť. Skúste to neskôr.',
   });
   add('hu', {
     toggle: 'Oldalsó panelek', toggleDesc: 'Óra és Közelgő (munkák és saját jegyzetek): széles képernyőn az oldal két szélén, keskenyen az oldal alján',
@@ -340,6 +527,12 @@
     next: 'Közelgő', errTitle: 'Adjon meg egy címet',
     alertLead: 'Emlékeztető előtte', alertOff: 'Ki', alertTitle: 'Hamarosan kezdődik',
     alertLeadDesc: 'Az időponthoz kötött jegyzetek és a naptárbeli munkák ennyivel a kezdés előtt emlékeztető ablakot nyitnak (amíg az oldal nyitva van).',
+    pushLabel: 'Push-emlékeztetők (ez az eszköz)', pushOn: 'Push-emlékeztetők bekapcsolva', pushOff: 'Push-emlékeztetők kikapcsolva', pushGeneric: 'Hamarosan kezdődik valami',
+    pushDesc: 'Az „Emlékeztető előtte” értesítéseit akkor is megkapja, ha az oldal be van zárva vagy a telefon le van zárva. Felhőszinkronizálás szükséges.',
+    pushInstall: 'iPhone-on és iPaden először adja hozzá az oldalt a Főképernyőhöz a Safariban (Megosztás → Főképernyőhöz adás), nyissa meg onnan, és itt kapcsolja be.',
+    pushUnsupported: 'Ez a böngésző nem tud push-értesítéseket fogadni.', pushNeedSync: 'Előbb kapcsolja be a felhőszinkronizálást; a push-emlékeztetőkhöz kell.',
+    pushDenied: 'Az értesítések le vannak tiltva. Engedélyezze őket ennek az oldalnak a böngésző vagy a rendszer beállításaiban, majd próbálja újra.',
+    pushFail: 'Nem sikerült bekapcsolni a push-emlékeztetőket. Próbálja később.',
   });
   add('ro', {
     toggle: 'Panouri laterale', toggleDesc: 'Ceas și Urmează (activități și notițele tale): lângă pagină pe ecranele late, sub ea pe cele înguste',
@@ -350,6 +543,12 @@
     next: 'Urmează', errTitle: 'Introdu un titlu',
     alertLead: 'Amintire înainte', alertOff: 'Fără amintire', alertTitle: 'Începe curând',
     alertLeadDesc: 'Notițele cu oră și munca din calendar deschid o fereastră de amintire cu atât timp înainte de început (cât pagina e deschisă).',
+    pushLabel: 'Mementouri push (acest dispozitiv)', pushOn: 'Mementouri push activate', pushOff: 'Mementouri push dezactivate', pushGeneric: 'Ceva începe în curând',
+    pushDesc: 'Primiți alertele „Amintire înainte” chiar dacă pagina e închisă sau telefonul blocat. Necesită sincronizarea în cloud.',
+    pushInstall: 'Pe iPhone și iPad, adăugați mai întâi acest site pe ecranul principal din Safari (Partajare → Adaugă pe ecranul principal), deschideți-l de acolo și activați aici.',
+    pushUnsupported: 'Acest browser nu poate primi notificări push.', pushNeedSync: 'Activați mai întâi sincronizarea în cloud; mementourile push au nevoie de ea.',
+    pushDenied: 'Notificările sunt blocate. Permiteți-le pentru acest site în setările browserului sau ale sistemului și încercați din nou.',
+    pushFail: 'Mementourile push nu au putut fi activate. Încercați mai târziu.',
   });
   add('ru', {
     toggle: 'Боковые панели', toggleDesc: 'Часы и «Ближайшее» (работа и ваши заметки): на широких экранах по бокам страницы, на узких — под ней',
@@ -360,6 +559,12 @@
     next: 'Ближайшее', errTitle: 'Введите заголовок',
     alertLead: 'Напомнить заранее', alertOff: 'Не напоминать', alertTitle: 'Скоро начнётся',
     alertLeadDesc: 'Заметки со временем и работа в календаре покажут окно напоминания за столько до начала (пока страница открыта).',
+    pushLabel: 'Push-напоминания (это устройство)', pushOn: 'Push-напоминания включены', pushOff: 'Push-напоминания выключены', pushGeneric: 'Скоро кое-что начнётся',
+    pushDesc: 'Получайте напоминания «Напомнить заранее», даже если страница закрыта или телефон заблокирован. Нужна облачная синхронизация.',
+    pushInstall: 'На iPhone и iPad сначала добавьте сайт на экран «Домой» в Safari (Поделиться → На экран «Домой»), откройте его оттуда и включите здесь.',
+    pushUnsupported: 'Этот браузер не умеет получать push-уведомления.', pushNeedSync: 'Сначала включите облачную синхронизацию — она нужна для push-напоминаний.',
+    pushDenied: 'Уведомления заблокированы. Разрешите их для этого сайта в настройках браузера или системы и попробуйте снова.',
+    pushFail: 'Не удалось включить push-напоминания. Попробуйте позже.',
   });
   add('uk', {
     toggle: 'Бічні панелі', toggleDesc: 'Годинник і «Найближче» (робота та ваші нотатки): на широких екранах обабіч сторінки, на вузьких — під нею',
@@ -370,6 +575,12 @@
     next: 'Найближче', errTitle: 'Введіть заголовок',
     alertLead: 'Нагадати заздалегідь', alertOff: 'Не нагадувати', alertTitle: 'Скоро почнеться',
     alertLeadDesc: 'Нотатки з часом і робота в календарі покажуть вікно нагадування за стільки до початку (поки сторінку відкрито).',
+    pushLabel: 'Push-нагадування (цей пристрій)', pushOn: 'Push-нагадування ввімкнено', pushOff: 'Push-нагадування вимкнено', pushGeneric: 'Незабаром щось почнеться',
+    pushDesc: 'Отримуйте нагадування «Нагадати заздалегідь», навіть коли сторінку закрито або телефон заблоковано. Потрібна хмарна синхронізація.',
+    pushInstall: 'На iPhone та iPad спершу додайте сайт на екран «Додому» в Safari (Поширити → На екран «Додому»), відкрийте його звідти й увімкніть тут.',
+    pushUnsupported: 'Цей браузер не може отримувати push-сповіщення.', pushNeedSync: 'Спершу увімкніть хмарну синхронізацію — вона потрібна для push-нагадувань.',
+    pushDenied: 'Сповіщення заблоковано. Дозвольте їх для цього сайту в налаштуваннях браузера чи системи й спробуйте знову.',
+    pushFail: 'Не вдалося ввімкнути push-нагадування. Спробуйте пізніше.',
   });
   add('bg', {
     toggle: 'Странични панели', toggleDesc: 'Часовник и „Предстоящо“ (работа и вашите бележки): на широки екрани отстрани на страницата, на тесни — под нея',
@@ -380,6 +591,12 @@
     next: 'Предстоящо', errTitle: 'Въведете заглавие',
     alertLead: 'Напомняне предварително', alertOff: 'Без напомняне', alertTitle: 'Започва скоро',
     alertLeadDesc: 'Бележките с час и работата в календара показват прозорец с напомняне толкова време преди началото (докато страницата е отворена).',
+    pushLabel: 'Push напомняния (това устройство)', pushOn: 'Push напомнянията са включени', pushOff: 'Push напомнянията са изключени', pushGeneric: 'Нещо започва скоро',
+    pushDesc: 'Получавайте напомнянията „Напомняне предварително“ дори при затворена страница или заключен телефон. Нужна е синхронизация в облака.',
+    pushInstall: 'На iPhone и iPad първо добавете сайта към началния екран от Safari (Споделяне → Добави към началния екран), отворете го оттам и включете тук.',
+    pushUnsupported: 'Този браузър не може да получава push известия.', pushNeedSync: 'Първо включете синхронизацията в облака; push напомнянията се нуждаят от нея.',
+    pushDenied: 'Известията са блокирани. Разрешете ги за този сайт в настройките на браузъра или системата и опитайте отново.',
+    pushFail: 'Push напомнянията не можаха да се включат. Опитайте по-късно.',
   });
   add('hr', {
     toggle: 'Bočne ploče', toggleDesc: 'Sat i Nadolazeće (posao i vaše bilješke): na širokim zaslonima uz stranicu, na uskima ispod nje',
@@ -390,6 +607,12 @@
     next: 'Nadolazeće', errTitle: 'Unesite naslov',
     alertLead: 'Podsjeti unaprijed', alertOff: 'Isključeno', alertTitle: 'Uskoro počinje',
     alertLeadDesc: 'Bilješke s vremenom i posao u kalendaru otvaraju prozor s podsjetnikom ovoliko prije početka (dok je stranica otvorena).',
+    pushLabel: 'Push podsjetnici (ovaj uređaj)', pushOn: 'Push podsjetnici uključeni', pushOff: 'Push podsjetnici isključeni', pushGeneric: 'Uskoro nešto počinje',
+    pushDesc: 'Primajte podsjetnike „Podsjeti unaprijed” i kad je stranica zatvorena ili je mobitel zaključan. Potrebna je sinkronizacija u oblaku.',
+    pushInstall: 'Na iPhoneu i iPadu najprije u Safariju dodajte ovu stranicu na početni zaslon (Dijeli → Dodaj na početni zaslon), otvorite je odande i uključite ovdje.',
+    pushUnsupported: 'Ovaj preglednik ne može primati push obavijesti.', pushNeedSync: 'Najprije uključite sinkronizaciju u oblaku; push podsjetnici je trebaju.',
+    pushDenied: 'Obavijesti su blokirane. Dopustite ih za ovu stranicu u postavkama preglednika ili sustava i pokušajte ponovno.',
+    pushFail: 'Push podsjetnike nije bilo moguće uključiti. Pokušajte kasnije.',
   });
   add('el', {
     toggle: 'Πλαϊνά πλαίσια', toggleDesc: 'Ρολόι και «Επόμενα» (εργασίες και οι σημειώσεις σας): δίπλα στη σελίδα σε φαρδιές οθόνες, κάτω από αυτήν σε στενές',
@@ -400,6 +623,12 @@
     next: 'Επόμενα', errTitle: 'Εισαγάγετε έναν τίτλο',
     alertLead: 'Υπενθύμιση πριν', alertOff: 'Όχι', alertTitle: 'Ξεκινά σύντομα',
     alertLeadDesc: 'Οι σημειώσεις με ώρα και η εργασία στο ημερολόγιο ανοίγουν παράθυρο υπενθύμισης τόσο νωρίτερα (όσο η σελίδα είναι ανοιχτή).',
+    pushLabel: 'Υπενθυμίσεις push (αυτή η συσκευή)', pushOn: 'Οι υπενθυμίσεις push ενεργοποιήθηκαν', pushOff: 'Οι υπενθυμίσεις push απενεργοποιήθηκαν', pushGeneric: 'Κάτι ξεκινά σύντομα',
+    pushDesc: 'Λάβετε τις ειδοποιήσεις «Υπενθύμιση πριν» ακόμη κι όταν η σελίδα είναι κλειστή ή το κινητό κλειδωμένο. Απαιτεί συγχρονισμό cloud.',
+    pushInstall: 'Σε iPhone και iPad, προσθέστε πρώτα τον ιστότοπο στην οθόνη Αφετηρίας από το Safari (Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας), ανοίξτε τον από εκεί και ενεργοποιήστε εδώ.',
+    pushUnsupported: 'Αυτό το πρόγραμμα περιήγησης δεν μπορεί να λάβει ειδοποιήσεις push.', pushNeedSync: 'Ενεργοποιήστε πρώτα τον συγχρονισμό cloud· οι υπενθυμίσεις push τον χρειάζονται.',
+    pushDenied: 'Οι ειδοποιήσεις είναι αποκλεισμένες. Επιτρέψτε τες για αυτόν τον ιστότοπο στις ρυθμίσεις του προγράμματος περιήγησης ή του συστήματος και δοκιμάστε ξανά.',
+    pushFail: 'Δεν ήταν δυνατή η ενεργοποίηση των υπενθυμίσεων push. Δοκιμάστε αργότερα.',
   });
   add('tr', {
     toggle: 'Yan paneller', toggleDesc: 'Saat ve Yaklaşanlar (işler ve kendi notlarınız): geniş ekranlarda sayfanın iki yanında, dar ekranlarda sayfanın altında',
@@ -410,5 +639,11 @@
     next: 'Yaklaşanlar', errTitle: 'Lütfen bir başlık girin',
     alertLead: 'Önceden hatırlat', alertOff: 'Kapalı', alertTitle: 'Birazdan başlıyor',
     alertLeadDesc: 'Saati olan notlar ve takvimdeki işler, başlamadan bu kadar önce bir hatırlatma penceresi açar (sayfa açıkken).',
+    pushLabel: 'Anlık hatırlatmalar (bu cihaz)', pushOn: 'Anlık hatırlatmalar açık', pushOff: 'Anlık hatırlatmalar kapalı', pushGeneric: 'Birazdan bir şey başlıyor',
+    pushDesc: 'Sayfa kapalıyken ya da telefon kilitliyken bile “Önceden hatırlat” zamanında bildirim alın. Bulut eşitleme gerekir.',
+    pushInstall: 'iPhone ve iPad’de önce bu siteyi Safari’den Ana Ekran’a ekleyin (Paylaş → Ana Ekrana Ekle), oradan açıp bu ayarı buradan etkinleştirin.',
+    pushUnsupported: 'Bu tarayıcı anlık bildirim alamaz.', pushNeedSync: 'Önce bulut eşitlemeyi açın; anlık hatırlatmalar buna ihtiyaç duyar.',
+    pushDenied: 'Bildirimler engellenmiş. Tarayıcı veya sistem ayarlarından bu siteye izin verip tekrar deneyin.',
+    pushFail: 'Anlık hatırlatmalar açılamadı. Lütfen daha sonra tekrar deneyin.',
   });
 })();

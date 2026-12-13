@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 可以「添加到主屏幕」当 App 用（手机推送提醒要用到，见 push.js） -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#04070b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Claims">
   <title>工时申报助手</title>
   <script>
     // 在样式加载前套用已保存的主题和语言，避免打开时闪一下（默认深色）
@@ -715,5 +723,8 @@
   <script src="sync-lang.js"></script>
   <script src="sync-config.js"></script>
   <script src="sync.js"></script>
+  <!-- 推送提醒：页面关着、手机锁屏时也提醒（后台脚本是 sw.js） -->
+  <script src="push-core.js"></script>
+  <script src="push.js"></script>
 </body>
 </html>

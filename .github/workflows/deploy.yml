@@ -2,7 +2,8 @@
 # 也可以在 GitHub 仓库的 Actions 页面手动点「Run workflow」重新部署一次。
 #
 # 需要一个仓库密钥 CLOUDFLARE_API_TOKEN：在 Cloudflare 后台建的 API 令牌，权限是「帐户 → Cloudflare Pages → 编辑」。
-# 部署的内容和以前手动上传的一样：仓库里的网站文件，不包括 dev/（本地测试用）、.claude/、.github/ 这些。
+# 部署的内容和以前手动上传的一样：仓库里的网站文件，不包括 dev/（本地测试用）、cron/（推送提醒的定时任务，
+# 另外放在一个 Worker 里，见 cron/push-tick.js）、.claude/、.github/ 这些。
 name: Deploy to Cloudflare Pages
 
 on:
@@ -27,7 +28,7 @@ jobs:
         run: |
           mkdir dist
           rsync -a --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude '.claude' \
-                   --exclude 'dev' --exclude 'dist' ./ dist/
+                   --exclude 'dev' --exclude 'cron' --exclude 'dist' ./ dist/
           echo "Files to deploy: $(find dist -type f | wc -l)"
 
       - name: Deploy to Cloudflare Pages

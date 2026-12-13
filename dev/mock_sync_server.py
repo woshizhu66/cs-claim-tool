@@ -15,6 +15,8 @@ http://localhost:8793/ ，另一个开 http://127.0.0.1:8793/ ，两个地址的
 调试用：
   GET /__dev/rows        看数据库里存了什么（只有密文）
   GET /__dev/fail/on     让数据库之后的操作都出错（/__dev/fail/off 恢复）
+  POST /__push/<名字>    冒充推送服务：收下推送（_worker.js 发的），GET /__push/<名字> 取回最近收到的那条
+                         （body 用 base64，加上请求头），测试推送的加密和 VAPID 签名用
   页面里 window.__syncDev.down = true      这个页面发出的同步请求都返回 500
          window.__syncDev.down = 'offline' 这个页面发出的同步请求都连不上
          window.__syncDev.log              这个页面发过的同步请求
@@ -34,6 +36,7 @@ db = sqlite3.connect(":memory:", check_same_thread=False)
 db.row_factory = sqlite3.Row
 lock = threading.Lock()
 state = {"fail": False}
+pushes = {}   # /__push/<名字> 收到的最近一条推送
 
 CONFIG_JS = r"""window.CLAIM_SYNC = { endpoint: '/api/sync' };
 
@@ -58,7 +61,7 @@ CONFIG_JS = r"""window.CLAIM_SYNC = { endpoint: '/api/sync' };
   const dev = window.__syncDev = { down: false, log: [] };
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-    const mine = url.origin === location.origin && (url.pathname === '/api/sync' || url.pathname.startsWith('/api/sync/'));
+    const mine = url.origin === location.origin && /^\/api\/(sync|push)(\/|$)/.test(url.pathname);
     if (!mine) return realFetch(input, init);
     const method = (init && init.method) || 'GET';
     if (dev.down === 'offline') { dev.log.push(`${method} ${url.pathname} -> (offline)`); throw new TypeError('Failed to fetch (simulated)'); }
@@ -113,13 +116,21 @@ class Handler(SimpleHTTPRequestHandler):
             except sqlite3.Error:
                 rows = []       # 表还没建（还没有过同步请求）
             return self.send_json(200, rows)
+        if path.startswith("/__push/"):
+            return self.send_json(200, pushes.get(path[len("/__push/"):]) or {})
         if path in ("/__dev/fail/on", "/__dev/fail/off"):
             state["fail"] = path.endswith("on")
             return self.send_json(200, {"fail": state["fail"]})
         return super().do_GET()
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/__d1":
+        path = urlsplit(self.path).path
+        if path.startswith("/__push/"):
+            import base64
+            data = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            pushes[path[len("/__push/"):]] = {"body": base64.b64encode(data).decode(), "headers": {k: v for k, v in self.headers.items()}}
+            return self.send_json(201, {"ok": True})
+        if path != "/__d1":
             return self.send_json(404, {"error": "not found"})
         if state["fail"]:
             return self.send_json(500, {"error": "simulated database failure"})

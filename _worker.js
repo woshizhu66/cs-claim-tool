@@ -14,6 +14,7 @@
  * 对「方法 + 编号 + 请求体」做 HMAC-SHA256。只知道编号的人读不了也改不了。
  *
  * 另外有一个和同步无关的小接口 GET /api/ucd：替网页把 UCD 官网的公开校历取回来（见下面「UCD 校历」一节）。
+ * 还有 /api/push：手机、电脑在后台或锁屏时的推送提醒（见下面「推送提醒」一节）。
  *
  * 其余的请求交给静态文件（env.ASSETS），也就是网站本身。
  * （不要在旁边放 _routes.json：Cloudflare 后台的拖拽上传不接受它。）
@@ -87,6 +88,7 @@ async function api(request, env, url) {
     if (!row) return json(404, { error: 'not_found' });
     if (!(await verify(row.auth, sig, signed))) return json(401, { error: 'bad_signature' });
     await env.DB.prepare('DELETE FROM vaults WHERE id = ?').bind(id).run();
+    await forgetPush(env, id);                            // 这份数据的推送登记和提醒时刻一起删掉
     return json(200, { ok: true });
   }
 
@@ -110,7 +112,239 @@ async function api(request, env, url) {
   // 只在云端还是调用方手里那一版时才覆盖，两台设备同时写不会互相冲掉
   const saved = await env.DB.prepare('UPDATE vaults SET c = ?, rev = rev + 1, updated = ? WHERE id = ? AND rev = ?')
     .bind(c, now, id, rev).run();
+  // 换了同步码时，旧的那份会被写成「已换码」的标记（明文 rotated:…，sync.js 写的）：它的推送登记和提醒时刻不再有用
+  if (saved.meta.changes === 1 && c.startsWith('rotated:')) await forgetPush(env, id);
   return saved.meta.changes === 1 ? json(200, { rev: rev + 1 }) : json(409, { error: 'conflict' });
+}
+
+/* ================= 推送提醒（push-core.js、push.js、sw.js 是调用方） =================
+ * 页面关着、手机锁屏时，到了「开始前提醒」的时刻，给开了推送的设备发一条 Web Push。
+ * 这里只存三样东西：
+ *   push_subs  每台开了推送的设备的推送地址（浏览器给的），挂在哪份同步数据（vault）下面；
+ *   push_due   这份数据接下来要提醒的时刻，每个时刻配一个编号 ref。ref 是设备用同步密钥算出来的，
+ *              这里看不出是哪件事；标题、内容都不在这里；
+ *   push_keys  发推送用的 VAPID 密钥，第一次用到时自动生成。
+ * 推送的内容只有 { ref, at }（按 RFC 8291 加密，只有那台设备解得开）。设备的后台脚本（sw.js）收到后，
+ * 用本机的同步密钥取回、解开云端数据，按 ref 找到是哪件事，再显示通知。
+ *
+ *   GET  /api/push                    VAPID 公钥
+ *   POST /api/push/v/<编号>/sub       登记这台设备  body: { endpoint, p256dh, auth }
+ *   POST /api/push/v/<编号>/unsub     取消登记      body: { endpoint }
+ *   POST /api/push/v/<编号>/due       换上新的提醒时刻表  body: { items: [{ at, ref }, …] }（没有设备登记时不存）
+ *   POST /api/push/v/<编号>/info      这份数据下登记了几台设备
+ *   POST /api/push/tick               发出到点的推送。Cloudflare 上另有一个每分钟运行的小 Worker 来调它
+ *                                     （代码见 cron/push-tick.js）；谁调都一样，20 秒内只真正跑一次
+ * 带编号的请求和同步一样要签名，只是签的内容不同：「方法 + push/动作 + 编号 + 请求体」，同步的签名拿来用不了。
+ */
+const PUSH_API = '/api/push';
+const PUSH_TABLES = [
+  `CREATE TABLE IF NOT EXISTS push_subs (
+    id TEXT PRIMARY KEY, vault TEXT NOT NULL, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, updated INTEGER NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS push_subs_vault ON push_subs (vault)',
+  `CREATE TABLE IF NOT EXISTS push_due (
+    vault TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vault, ref)
+  )`,
+  'CREATE INDEX IF NOT EXISTS push_due_at ON push_due (at)',
+  'CREATE TABLE IF NOT EXISTS push_keys (id TEXT PRIMARY KEY, jwk TEXT NOT NULL, pub TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS push_state (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
+];
+const PUSH_MAX_SUBS = 20;                 // 一份数据下最多登记几台设备
+const PUSH_MAX_DUE = 400;                 // 一份数据最多存多少个提醒时刻
+const PUSH_HORIZON = 32 * 86400000;       // 最远存到多久以后
+const PUSH_LATE = 15 * 60000;             // 错过这么久的就不发了（比如定时任务停过一阵）
+const REF_RE = /^[A-Za-z0-9_-]{16,43}$/;
+const KEY_RE = /^[A-Za-z0-9_-]{80,100}$/;  // 浏览器给的 p256dh 公钥（65 字节）
+const SECRET_RE = /^[A-Za-z0-9_-]{16,32}$/;
+let pushReady = false;
+
+const toB64u = bytes => {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const utf8 = new TextEncoder();
+const concat = (...parts) => {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let i = 0;
+  for (const p of parts) { out.set(p, i); i += p.length; }
+  return out;
+};
+
+async function preparePush(env) {
+  if (pushReady) return;
+  for (const sql of PUSH_TABLES) await env.DB.prepare(sql).run();
+  pushReady = true;
+}
+
+async function forgetPush(env, vault) {
+  try {
+    await preparePush(env);
+    await env.DB.prepare('DELETE FROM push_subs WHERE vault = ?').bind(vault).run();
+    await env.DB.prepare('DELETE FROM push_due WHERE vault = ?').bind(vault).run();
+  } catch { /* 推送没用过时表可能还没建，没关系 */ }
+}
+
+// 推送服务认的地址：https；本机测试时也接受 localhost
+function goodEndpoint(raw) {
+  if (typeof raw !== 'string' || raw.length > 1000) return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' || (u.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname));
+  } catch { return false; }
+}
+const subId = async endpoint => toB64u(new Uint8Array(await crypto.subtle.digest('SHA-256', utf8.encode(endpoint)))).slice(0, 32);
+
+// VAPID 密钥：第一次用到时生成，存进数据库（两个请求同时生成时只留先存进去的那一把）
+async function vapidKeys(env) {
+  let row = await env.DB.prepare("SELECT jwk, pub FROM push_keys WHERE id = 'vapid'").first();
+  if (!row) {
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const jwk = JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey));
+    const pub = toB64u(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)));
+    await env.DB.prepare("INSERT INTO push_keys (id, jwk, pub) VALUES ('vapid', ?, ?) ON CONFLICT (id) DO NOTHING").bind(jwk, pub).run();
+    row = await env.DB.prepare("SELECT jwk, pub FROM push_keys WHERE id = 'vapid'").first();
+  }
+  const key = await crypto.subtle.importKey('jwk', JSON.parse(row.jwk), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  return { key, pub: row.pub };
+}
+
+// VAPID 的 JWT（ES256）：告诉推送服务这条推送来自这个网站
+async function vapidJwt(vapid, audience, subject) {
+  const enc = obj => toB64u(utf8.encode(JSON.stringify(obj)));
+  const head = `${enc({ typ: 'JWT', alg: 'ES256' })}.${enc({ aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: subject })}`;
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, vapid.key, utf8.encode(head)));
+  return `${head}.${toB64u(sig)}`;
+}
+
+// 按 RFC 8291（aes128gcm）把内容加密给那台设备：只有它手里的私钥解得开
+async function encryptFor(sub, plaintext) {
+  const uaPublic = fromB64u(sub.p256dh);
+  const authSecret = fromB64u(sub.auth);
+  const local = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', local.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, local.privateKey, 256));
+  const hkdf = async (salt, ikm, info, bytes) => {
+    const base = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, base, bytes * 8));
+  };
+  const ikm = await hkdf(authSecret, shared, concat(utf8.encode('WebPush: info\0'), uaPublic, asPublic), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, utf8.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, utf8.encode('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, concat(plaintext, new Uint8Array([2]))));
+  const head = new Uint8Array(21 + asPublic.length);
+  head.set(salt);
+  new DataView(head.buffer).setUint32(16, 4096);
+  head[20] = asPublic.length;
+  head.set(asPublic, 21);
+  return concat(head, sealed);
+}
+
+async function sendPush(sub, data, vapid, subject) {
+  const target = new URL(sub.endpoint);
+  const jwt = await vapidJwt(vapid, `${target.protocol}//${target.host}`, subject);
+  const body = await encryptFor(sub, utf8.encode(JSON.stringify(data)));
+  const res = await fetch(sub.endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `vapid t=${jwt}, k=${vapid.pub}`,
+      'Content-Encoding': 'aes128gcm',
+      'Content-Type': 'application/octet-stream',
+      TTL: String(Math.round(PUSH_LATE / 1000)),
+      Urgency: 'high',
+    },
+    body,
+  });
+  return res.status;
+}
+
+async function pushTick(env, origin) {
+  const now = Date.now();
+  const last = await env.DB.prepare("SELECT v FROM push_state WHERE k = 'tick'").first('v');
+  if (last && now - Number(last) < 20000) return json(200, { ok: true, skipped: true });
+  await env.DB.prepare("INSERT INTO push_state (k, v) VALUES ('tick', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(String(now)).run();
+  const due = (await env.DB.prepare('SELECT vault, ref, at FROM push_due WHERE at <= ? ORDER BY at LIMIT 200').bind(now + 30000).all()).results || [];
+  if (!due.length) return json(200, { ok: true, sent: 0 });
+  // 先删掉再发：发得慢时下一次 tick 也不会重复发
+  for (const d of due) await env.DB.prepare('DELETE FROM push_due WHERE vault = ? AND ref = ?').bind(d.vault, d.ref).run();
+  const fresh = due.filter(d => d.at >= now - PUSH_LATE);
+  let vapid = null;
+  let sent = 0;
+  for (const vault of new Set(fresh.map(d => d.vault))) {
+    const subs = (await env.DB.prepare('SELECT id, endpoint, p256dh, auth FROM push_subs WHERE vault = ?').bind(vault).all()).results || [];
+    if (!subs.length) continue;
+    vapid = vapid || await vapidKeys(env);
+    for (const d of fresh.filter(x => x.vault === vault)) {
+      for (const sub of subs) {
+        let status = 0;
+        try { status = await sendPush(sub, { ref: d.ref, at: d.at }, vapid, origin); } catch { status = 0; }
+        if (status >= 200 && status < 300) sent++;
+        // 404 / 410：这台设备取消了推送（或者卸载了浏览器），登记删掉
+        if (status === 404 || status === 410) await env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(sub.id).run();
+      }
+    }
+  }
+  return json(200, { ok: true, sent });
+}
+
+async function pushApi(request, env, url) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' } });
+  if (!env.DB) return json(500, { error: 'no_db' });
+  await preparePush(env);
+  const rest = url.pathname.slice(PUSH_API.length);
+  if ((rest === '' || rest === '/') && request.method === 'GET') return json(200, { ok: true, key: (await vapidKeys(env)).pub });
+  if (rest === '/tick') return pushTick(env, url.origin);
+
+  const m = /^\/v\/([0-9a-f]{32})\/(sub|unsub|due|info)$/.exec(rest);
+  if (!m) return json(400, { error: 'bad_path' });
+  if (request.method !== 'POST') return json(405, { error: 'method' });
+  const [, vault, action] = m;
+  const body = await request.text();
+  if (body.length > 64000) return json(413, { error: 'too_large' });
+  const row = await env.DB.prepare('SELECT auth FROM vaults WHERE id = ?').bind(vault).first();
+  if (!row) return json(404, { error: 'not_found' });
+  const sig = (request.headers.get('Authorization') || '').replace(/^Sync\s+/i, '');
+  if (!(await verify(row.auth, sig, `POST\npush/${action}\n${vault}\n${body}`))) return json(401, { error: 'bad_signature' });
+  let data = {};
+  try { data = body ? JSON.parse(body) : {}; } catch { return json(400, { error: 'bad_body' }); }
+  if (!data || typeof data !== 'object') return json(400, { error: 'bad_body' });
+  const count = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE vault = ?').bind(vault).first('n')) || 0;
+  const now = Date.now();
+
+  if (action === 'sub') {
+    if (!goodEndpoint(data.endpoint) || !KEY_RE.test(String(data.p256dh)) || !SECRET_RE.test(String(data.auth))) return json(400, { error: 'bad_sub' });
+    const id = await subId(data.endpoint);
+    const known = await env.DB.prepare('SELECT vault FROM push_subs WHERE id = ?').bind(id).first('vault');
+    if (!known && (await count()) >= PUSH_MAX_SUBS) return json(409, { error: 'too_many' });
+    await env.DB.prepare(`INSERT INTO push_subs (id, vault, endpoint, p256dh, auth, updated) VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT (id) DO UPDATE SET vault = excluded.vault, p256dh = excluded.p256dh, auth = excluded.auth, updated = excluded.updated`)
+      .bind(id, vault, data.endpoint, data.p256dh, data.auth, now).run();
+    return json(200, { subs: await count() });
+  }
+  if (action === 'unsub') {
+    if (typeof data.endpoint === 'string') await env.DB.prepare('DELETE FROM push_subs WHERE id = ? AND vault = ?').bind(await subId(data.endpoint), vault).run();
+    const n = await count();
+    if (!n) await env.DB.prepare('DELETE FROM push_due WHERE vault = ?').bind(vault).run();   // 没人收了，时刻表也不留
+    return json(200, { subs: n });
+  }
+  if (action === 'due') {
+    const items = Array.isArray(data.items) ? data.items : null;
+    if (!items || items.length > PUSH_MAX_DUE) return json(400, { error: 'bad_items' });
+    const good = items.filter(it => it && Number.isInteger(it.at) && it.at > now - 60000 && it.at < now + PUSH_HORIZON && REF_RE.test(String(it.ref)));
+    const n = await count();
+    await env.DB.prepare('DELETE FROM push_due WHERE vault = ?').bind(vault).run();
+    if (n) {
+      for (const it of good) {
+        await env.DB.prepare('INSERT INTO push_due (vault, ref, at) VALUES (?, ?, ?) ON CONFLICT (vault, ref) DO UPDATE SET at = excluded.at')
+          .bind(vault, it.ref, it.at).run();
+      }
+    }
+    return json(200, { subs: n, stored: n ? good.length : 0 });
+  }
+  return json(200, { subs: await count() });     // info
 }
 
 /* ================= UCD 校历（ucd.js 的「立即更新」和自动更新） =================
@@ -220,6 +454,13 @@ export default {
     if (url.pathname === API || url.pathname.startsWith(API + '/')) {
       try {
         return await api(request, env, url);
+      } catch (err) {
+        return json(500, { error: 'server', detail: String((err && err.message) || err) });
+      }
+    }
+    if (url.pathname === PUSH_API || url.pathname.startsWith(PUSH_API + '/')) {
+      try {
+        return await pushApi(request, env, url);
       } catch (err) {
         return json(500, { error: 'server', detail: String((err && err.message) || err) });
       }

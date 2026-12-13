@@ -1,0 +1,171 @@
+/* 推送提醒的共用部分：网页（push.js）和后台脚本（sw.js）都用。
+ * - 读 IndexedDB 里同步用的密钥（sync.js 存的 'current'：编号、加密密钥、签名密钥，都不可导出），
+ *   以及推送自己的设置 'push'（这台设备开没开、时区、语言等，后台脚本读不到 localStorage，所以存这里）；
+ * - 给推送接口的请求签名（和同步一样用签名密钥，签的内容是「POST + push/动作 + 编号 + 请求体」）；
+ * - 取回、解开云端那份同步数据（和 sync.js 同样的做法）；
+ * - 从数据里算出接下来要提醒的时刻（开始时间减去「开始前提醒」），每个时刻配一个编号 ref：
+ *   ref 用签名密钥算，只有拿着同步码的设备算得出来，服务器看不出是哪件事。
+ * 没有依赖，网页里是 window.PushCore，后台脚本里是 self.PushCore。
+ */
+(root => {
+  'use strict';
+
+  const DB_NAME = 'cs-claim-tool-sync';
+  const LEADS = [0, 10, 30, 60, 120];
+  const LEAD_DEFAULT = 60;
+  const TYPE_LABEL = { invigilation: 'Invigilation', demonstration: 'Demonstration', correction: 'Correction' };   // 和 app.js 一样
+  const utf8 = new TextEncoder();
+
+  const b64u = bytes => {
+    let s = '';
+    for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const fromB64u = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const fromB64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+
+  /* ---------- IndexedDB（和 sync.js 同一个库、同一个表） ---------- */
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('keys');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function getRec(name) {
+    const db = await openDb();
+    try {
+      return await new Promise((resolve, reject) => {
+        const req = db.transaction('keys').objectStore('keys').get(name);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } finally { db.close(); }
+  }
+  async function setRec(name, value) {
+    const db = await openDb();
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('keys', 'readwrite');
+        tx.objectStore('keys').put(value, name);
+        tx.oncomplete = () => resolve();
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      });
+    } finally { db.close(); }
+  }
+  const getKeys = async () => {
+    const k = await getRec('current');
+    return k && k.id && k.dataKey && k.authKey ? k : null;
+  };
+  const getMeta = async () => (await getRec('push')) || {};
+  const setMeta = async patch => setRec('push', { ...(await getMeta()), ...patch });
+
+  /* ---------- 服务器 ---------- */
+  const sign = async (k, message) => b64u(await crypto.subtle.sign('HMAC', k.authKey, utf8.encode(message)));
+
+  async function pushCall(base, k, action, data) {
+    const body = JSON.stringify(data || {});
+    const res = await fetch(`${base}/v/${k.id}/${action}`, {
+      method: 'POST', cache: 'no-store',
+      headers: { Authorization: `Sync ${await sign(k, `POST\npush/${action}\n${k.id}\n${body}`)}`, 'Content-Type': 'application/json' },
+      body,
+    });
+    let out = null;
+    try { out = await res.json(); } catch { out = null; }
+    return { status: res.status, data: out && typeof out === 'object' ? out : {} };
+  }
+
+  // 取回、解开云端那份同步数据（密文 = 12 字节随机数 + AES-GCM，编号参与校验，见 sync.js）
+  async function loadVault(syncBase, k) {
+    const res = await fetch(`${syncBase}/v/${k.id}`, { cache: 'no-store', headers: { Authorization: `Sync ${await sign(k, `GET\n${k.id}\n`)}` } });
+    if (!res.ok) throw new Error(`vault ${res.status}`);
+    const { c } = await res.json();
+    const raw = fromB64(c);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(0, 12), additionalData: utf8.encode(k.id) }, k.dataKey, raw.subarray(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  /* ---------- 时间 ---------- */
+  // 「某个时区里的某天几点」是哪个时刻（毫秒）。tz 为空表示这台设备的时区
+  function zonedToUtc(date, time, tz) {
+    const [y, mo, d] = date.split('-').map(Number);
+    const [h, mi] = time.split(':').map(Number);
+    if (!tz) return new Date(y, mo - 1, d, h, mi).getTime();
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    const offset = at => {
+      const p = Object.fromEntries(fmt.formatToParts(at).map(x => [x.type, x.value]));
+      return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(at / 60000) * 60000;
+    };
+    const guess = Date.UTC(y, mo - 1, d, h, mi);
+    const first = guess - offset(guess);
+    return guess - offset(first);           // 再算一次，跨过夏令时切换也对
+  }
+  const addDays = (date, n) => {
+    const [y, mo, d] = date.split('-').map(Number);
+    const x = new Date(Date.UTC(y, mo - 1, d + n));
+    return `${x.getUTCFullYear()}-${String(x.getUTCMonth() + 1).padStart(2, '0')}-${String(x.getUTCDate()).padStart(2, '0')}`;
+  };
+  const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const isTime = v => typeof v === 'string' && /^\d{2}:\d{2}$/.test(v);
+
+  /* ---------- 接下来要提醒的时刻 ---------- */
+  // doc：{ entries, notes, alert }（同步数据的样子）。返回 [{ at, ref, start, id, … }]，at 在 [from, to] 之间。
+  // withText 为 true 时（后台脚本显示通知用）再带上标题、正文
+  async function alertsFrom(doc, k, { tz = '', from, to, withText = false, lang = 'en', now = Date.now() } = {}) {
+    const lead = LEADS.includes(doc && doc.alert && doc.alert.lead) ? doc.alert.lead : LEAD_DEFAULT;
+    if (!lead || !doc) return [];
+    const out = [];
+    const push = async (kind, id, date, time, extra) => {
+      const start = zonedToUtc(date, time, tz);
+      const at = start - lead * 60000;
+      if (at < from || at > to) return;
+      const ref = (await sign(k, `alert|${kind}|${id}|${date} ${time}`)).slice(0, 22);
+      out.push({ at, ref, start, kind, id, ...extra });
+    };
+    for (const e of Array.isArray(doc.entries) ? doc.entries : []) {
+      if (!e || !isDate(e.date) || !isTime(e.start)) continue;
+      await push('w', e.id, e.date, e.start, { title: e.note || TYPE_LABEL[e.type] || '', end: isTime(e.end) ? e.end : '', text: e.location || '', date: e.date });
+    }
+    // 通知：没有时间的不提醒；每周重复的从第一次起每 7 天一次
+    const lastDay = new Date(to + 86400000).toISOString().slice(0, 10);
+    const firstDay = new Date(from - 2 * 86400000).toISOString().slice(0, 10);
+    for (const n of Array.isArray(doc.notes) ? doc.notes : []) {
+      if (!n || !isDate(n.date) || !isTime(n.time)) continue;
+      let date = n.date;
+      if (n.weekly && date < firstDay) {
+        const days = Math.floor((Date.parse(firstDay) - Date.parse(date)) / 86400000);
+        date = addDays(date, Math.floor(days / 7) * 7);
+      }
+      for (let i = 0; i < 60 && date <= lastDay; i++) {
+        await push('n', n.id, date, n.time, { title: n.title || '', end: '', text: n.text || '', date });
+        if (!n.weekly) break;
+        date = addDays(date, 7);
+      }
+    }
+    if (withText) for (const a of out) Object.assign(a, describe(a, { tz, lang, now }));
+    return out.sort((a, b) => a.at - b.at);
+  }
+
+  // 通知里怎么写：标题是事情的名称，正文是「14:00–16:00 · 1 小时后」，再加一行备注 / 地点
+  function describe(a, { tz, lang, now }) {
+    const opts = { hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) };
+    let time = '';
+    let soon = '';
+    try {
+      const f = new Intl.DateTimeFormat(lang, opts);
+      time = f.format(a.start);
+      if (a.end) time += `–${f.format(zonedToUtc(a.date, a.end, tz))}`;
+      const min = Math.round((a.start - now) / 60000);
+      const rel = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+      soon = Math.abs(min) < 120 && min % 60 ? rel.format(min, 'minute') : rel.format(Math.round(min / 60), 'hour');
+    } catch { /* 很旧的浏览器：只写名称 */ }
+    return {
+      title: a.title || time,
+      body: [[time, soon].filter(Boolean).join(' · '), a.text].filter(Boolean).join('\n'),
+      tag: `cs-claim-tool:alert:${a.id}`,
+    };
+  }
+
+  root.PushCore = { b64u, fromB64u, getKeys, getMeta, setMeta, pushCall, loadVault, alertsFrom, zonedToUtc, LEADS };
+})(typeof self !== 'undefined' ? self : window);

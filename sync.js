@@ -84,6 +84,7 @@
   }
   function saveStore() {
     try { localStorage.setItem(SYNC_KEY, JSON.stringify(store)); } catch { /* 忽略 */ }
+    document.dispatchEvent(new Event('claim:sync'));     // 推送提醒（push.js）跟着换同步码、停同步
   }
 
   let store = loadStore();
@@ -907,11 +908,13 @@
   // 输入新的同步码后继续（它们本机还没同步上去的改动会在连上时合进来）。
   // 旧的那份删不掉（比如刚好断网）就把旧密钥记在 IndexedDB 的 'retired' 里，之后每次同步成功时再删
   async function rotateCode() {
-    if (!store.on || view.busy || running) return;
+    if (!store.on || view.busy) return;
     const ok = await A.ask({ title: t('sync.rotateTitle'), text: t('sync.rotateText'), ok: t('sync.rotate') });
-    if (!ok || !store.on || running) return;
+    if (!ok || !store.on) return;
     view.busy = true; view.err = '';
     render();
+    // 刚好在同步：等它做完（最多 15 秒），不要悄悄跳过
+    for (let i = 0; i < 150 && running; i++) await new Promise(r => setTimeout(r, 100));
     await syncNow();
     if (status !== 'ok' || !store.on) {
       view.busy = false;
