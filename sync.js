@@ -34,6 +34,7 @@
   const SYNC_KEY = 'cs-claim-tool:sync';          // 同步的状态：云端编号、上次同步完的数据、加密保存的同步码
   const PROBE_KEY = 'cs-claim-tool:sync-probe';   // 记一下这个网站确实带着同步服务，下次不用再问
   const STORE_KEY = 'cs-claim-tool:v1';           // 只读：别的标签页改了记录时，这一页跟着更新
+  const WIPED_KEY = 'cs-claim-tool:wiped';        // sessionStorage：刚因为同步码换了而清掉数据，重新打开后说一声
   const DB_NAME = 'cs-claim-tool-sync';           // IndexedDB：放不可导出的密钥
   const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';   // 不含 I L O U，免得抄错
   const CODE_LEN = 20;                            // 20 位 × 5 bit = 100 bit
@@ -414,6 +415,20 @@
     const r = await call('DELETE', k, '');
     if (r.status !== 200 && !missing(r)) throw httpError('DELETE', r);
   }
+  // 换了同步码以后，旧同步码那一份不删，换成这个记号（明文，不是密文）。其他设备下次同步时看到它，
+  // 就把这个网站在本机的数据全部清掉（见 wipeSite）。没刷新的旧版页面解不开它，只会报错重试，不会把旧数据写回去。
+  // _worker.js 看到这个开头时也会顺带清掉这一份的推送提醒。开头的 "rotated:" 不要改
+  const TOMB = 'rotated:1';
+  const isTomb = c => typeof c === 'string' && c.startsWith('rotated:');
+  async function tombstone(k) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const doc = await getDoc(k);
+      if (!doc || isTomb(doc.c)) return;
+      const res = await putDoc(k, TOMB, doc.rev);
+      if (!res.conflict) return;
+    }
+    throw new SyncError('http', 'tombstone conflict');
+  }
 
   // 这个网站有没有带着同步服务（_worker.js 部署好、数据库绑好）。有才显示卡片
   async function probe() {
@@ -472,6 +487,7 @@
       const doc = await getDoc(k);
       if (!store.on || store.id !== k.id) return 'stale';
       if (!doc) return 'gone';
+      if (isTomb(doc.c)) return 'rotated';         // 同步码在另一台设备上换掉了
       const { remote, gens, missing } = readRemote(await decrypt(k, doc.c));
       const local = localDoc();
       // 云端缺了哪一块：先用本机的，下面传上去
@@ -531,6 +547,7 @@
     running = false;
     if (result === 'ok') { failures = 0; setStatus('ok'); cleanupRetired(); }
     else if (result === 'gone') { forget(); A.toast(t('sync.gone')); return; }
+    else if (result === 'rotated') { forget(); wipeSite(); return; }
     else if (result === 'nokeys') { forget(); A.toast(t('sync.stopped')); return; }   // 浏览器把密钥清掉了
     else if (result === 'defer') { setStatus(before === 'syncing' ? 'idle' : before); schedule(2500); }
     else if (result === 'offline') setStatus('offline');
@@ -552,6 +569,27 @@
     status = 'idle';
     view = blankView();
     render();
+  }
+
+  // 同步码在另一台设备上换掉了：把这个网站在这台设备上的数据全部清掉（记录、计划、通知、设置、提醒、密钥、
+  // 推送、缓存），然后重新打开页面，和第一次打开一样；重新打开后弹窗说明（见最下面的 WIPED_KEY）。
+  // 不提供先导出：这台设备可能已经不在自己手里了。还没同步上去的改动也一起清掉
+  async function wipeSite() {
+    try { localStorage.clear(); sessionStorage.clear(); } catch { /* 忽略 */ }
+    try {
+      const dbs = indexedDB.databases ? await indexedDB.databases() : [{ name: DB_NAME }];
+      // 这一页还连着的数据库会等页面关掉（重新打开）时再真正删掉
+      await Promise.all(dbs.filter(d => d && d.name).map(d => new Promise(done => {
+        const req = indexedDB.deleteDatabase(d.name);
+        req.onsuccess = req.onerror = req.onblocked = () => done();
+      })));
+    } catch { /* 忽略 */ }
+    try { if (window.caches) await Promise.all((await caches.keys()).map(key => caches.delete(key))); } catch { /* 忽略 */ }
+    try {
+      if (navigator.serviceWorker) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
+    } catch { /* 忽略 */ }
+    try { localStorage.clear(); sessionStorage.setItem(WIPED_KEY, '1'); } catch { /* 忽略 */ }   // 上面等待时又写进来的也清掉
+    location.reload();
   }
 
   /* ================= 界面：设置页里的「云同步」卡片 ================= */
@@ -904,9 +942,9 @@
 
   /* ---------- 更换同步码 ---------- */
   // 找不到同步码、或者担心它泄露时用：先同步一次（把别的设备已经传上去的改动合进来），再用这台设备上的数据
-  // 建一份新同步码的云端数据，换过去，最后删掉旧同步码的那份。其他设备下次同步时发现旧的没了就会停下来，
-  // 输入新的同步码后继续（它们本机还没同步上去的改动会在连上时合进来）。
-  // 旧的那份删不掉（比如刚好断网）就把旧密钥记在 IndexedDB 的 'retired' 里，之后每次同步成功时再删
+  // 建一份新同步码的云端数据，换过去，最后把旧同步码的那份换成「已更换」的记号（tombstone）。
+  // 其他设备下次同步时看到记号，就把这个网站在它们上面的数据全部清掉（wipeSite），要继续用得输入新的同步码。
+  // 旧的那份换不掉（比如刚好断网）就把旧密钥记在 IndexedDB 的 'retired' 里，之后每次同步成功时再换
   async function rotateCode() {
     if (!store.on || view.busy) return;
     const ok = await A.ask({ title: t('sync.rotateTitle'), text: t('sync.rotateText'), ok: t('sync.rotate') });
@@ -931,8 +969,8 @@
         store = { on: true, id: made.k.id, base: made.local, gens: made.gens, rev: made.rev, last: Date.now(), seal: null };
         saveStore();
         liveCode = made.code;
-        try { await deleteDoc(old); } catch (err) {
-          console.warn('[sync] old copy not deleted yet', err);
+        try { await tombstone(old); } catch (err) {
+          console.warn('[sync] old copy not replaced yet', err);
           await retire(old);
         }
       });
@@ -965,7 +1003,7 @@
     if (!Array.isArray(list) || !list.length) return;
     const left = [];
     for (const k of list) {
-      try { await deleteDoc(k); } catch { left.push(k); }
+      try { await tombstone(k); } catch { left.push(k); }
     }
     try { await dbSet(left.length ? left : null, 'retired'); } catch { /* 下次再试 */ }
   }
@@ -1056,6 +1094,8 @@
 
   // 同一台设备上开着几个标签页：一个页面里开启 / 停止了同步、或改了记录，其他页面跟着变
   window.addEventListener('storage', ev => {
+    // 另一个标签页把这个网站的数据整个清掉了（同步码换了，见 wipeSite）：这一页也重新打开，别把旧数据写回去
+    if (ev.key === null) { location.reload(); return; }
     if (ev.key === SYNC_KEY) {
       const prev = store;
       store = loadStore();
@@ -1085,5 +1125,12 @@
     syncNow();
   } else {
     probe().then(ok => { if (ok || store.on) mount(); });
+    // 刚因为同步码在别的设备上换了而清掉了数据：说一声
+    try {
+      if (sessionStorage.getItem(WIPED_KEY)) {
+        sessionStorage.removeItem(WIPED_KEY);
+        A.ask({ title: t('sync.wipedTitle'), text: t('sync.wipedText'), ok: t('btn.ok') });
+      }
+    } catch { /* 忽略 */ }
   }
 })();
