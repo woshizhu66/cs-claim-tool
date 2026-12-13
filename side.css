@@ -1,0 +1,188 @@
+/* 侧边小窗 — 样式（配合 side.js）。
+ * 屏幕够宽（≥ 1740px）时，小窗固定在内容两侧的留白里：一边是时钟、接下来的工作、UCD 校历，
+ * 另一边是自己写的通知（会议 / 待办 / 便签）。屏幕不够宽时，它们排在页面底部
+ *（时钟和校历除外；校历卡片的内容样式在 style.css 的「UCD 校历」一节）。
+ * 颜色、圆角都用 style.css 里的变量，深色 / 浅色 / 跟随系统三种主题自动跟着变；
+ * 和背景一样全是静态的，没有动画。
+ */
+
+/* 通知的三种类型各一种颜色（和三种工作的蓝 / 绿 / 黄区分开） */
+:root { --meet: #a98bff; --meet-soft: rgba(169, 139, 255, .13); --meet-ink: #c9b6ff; }
+:root[data-scheme="light"] { --meet: #7a4fe0; --meet-soft: rgba(122, 79, 224, .1); --meet-ink: #5a34b8; }
+.k-meeting { --c: var(--meet);   --c-soft: var(--meet-soft);   --c-ink: var(--meet-ink); }
+.k-task    { --c: var(--accent); --c-soft: var(--accent-soft); --c-ink: var(--accent-ink); }
+.k-note    { --c: var(--muted);  --c-soft: var(--surface-2);   --c-ink: var(--text); }
+
+/* ================= 位置 ================= */
+/* 默认（屏幕不够宽）：排在页面底部，和内容一样宽 */
+.rails {
+  max-width: 1240px; margin: 0 auto; padding: 0 24px 90px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px; align-items: start;
+}
+.container:has(+ .rails:not([hidden])) { padding-bottom: 28px; }
+.rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rail .side-clock { display: none; }   /* 时钟只在两侧显示，排到页面底部时用不上 */
+.rail .side-ucd { display: none; }     /* UCD 校历也是：排到页面底部时，看日历旁边的那一张 */
+
+/* 屏幕够宽：固定在内容两侧，不跟着页面滚动 */
+@media (min-width: 1740px) {
+  :root { --rail-w: clamp(224px, calc(50vw - 648px), 312px); }
+  .container:has(+ .rails:not([hidden])) { padding-bottom: 120px; }
+  .rails { display: contents; }
+  .rail {
+    position: fixed; z-index: 5;
+    top: calc(var(--rail-top, 85px) - 4px);
+    width: calc(var(--rail-w) + 8px);
+    max-height: calc(100vh - var(--rail-top, 85px) - 8px);
+    padding: 4px 4px 28px;   /* 给小窗的描边和阴影留一点位置 */
+    overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  /* 内容区最宽 1240px（含两边各 24px 的内边距），小窗和内容之间留 24px */
+  .rail-status  { inset-inline-end: calc(50% + 616px); }
+  .rail-notices { inset-inline-start: calc(50% + 616px); }
+  .rail .side-clock { display: flex; }
+  /* UCD 校历挪到小窗里，日历旁边的那一张收起来（小窗关着时 .rails 是 hidden，日历旁边的照常显示） */
+  .rail .side-ucd { display: flex; }
+  .container:has(+ .rails:not([hidden])) #cal-aside .ucd-card { display: none; }
+
+  /* 浅色主题：留白里的几颗星球让到小窗外侧；外侧放不下时自动隐藏 */
+  :root[data-theme="light"]:has(.rails:not([hidden]))::after { --g: calc(50vw - 690px - var(--rail-w)); }
+}
+
+/* ================= 小窗的共同部分 ================= */
+.side-win { display: flex; flex-direction: column; gap: 9px; padding: 14px 16px; }
+.side-win .eyebrow { font-size: 10px; }
+.side-h { font-size: 13.5px; font-weight: 700; letter-spacing: .03em; }
+.side-h::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  margin-inline-end: 9px;
+  vertical-align: .18em;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.side-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+.side-sub { font: 11.5px var(--mono); color: var(--muted); }
+.side-empty { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.side-win .link { font-size: 12.5px; }
+.side-win .add-inline { margin-top: 1px; }
+
+/* ================= 时钟 + 今天的时间轴 ================= */
+.clock-time { display: flex; align-items: baseline; gap: 7px; direction: ltr; font-size: 38px; line-height: 1.1; }
+[dir="rtl"] .clock-time { justify-content: flex-end; }
+.clock-time small { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muted); text-shadow: none; }
+.clock-date { font-size: 12.5px; color: var(--muted); }
+
+/* 时间轴始终从左（0 点）到右（24 点）。色块是今天填了起止时间的工作，小菱形是今天的通知，竖线是现在 */
+.dayline { direction: ltr; margin-top: 5px; }
+.dayline-track {
+  position: relative; height: 14px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, var(--line-strong) 1px, transparent 1px) 0 0 / 25% 100%,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / calc(100% / 24) 100%,
+    var(--field);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.dayline-track i { position: absolute; }
+.dayline-block { top: 3px; bottom: 3px; min-width: 3px; border-radius: 1px; background: var(--c); }
+.dayline-pin {
+  top: -4px; width: 7px; height: 7px; margin-left: -3.5px;
+  background: var(--c);
+  transform: rotate(45deg);
+}
+.dayline-now {
+  top: -3px; bottom: -3px; width: 2px; margin-left: -1px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.dayline-scale {
+  display: flex; justify-content: space-between;
+  margin-top: 5px;
+  font: 9.5px/1 var(--mono); letter-spacing: .04em; color: var(--faint);
+}
+
+/* ================= 接下来的工作 ================= */
+.next-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px;
+  width: 100%; padding-block: 7px; padding-inline: 10px;
+  border: 0; border-inline-start: 2px solid var(--c); border-radius: 2px;
+  background: var(--c-soft);
+  text-align: start;
+  transition: box-shadow .15s;
+}
+.next-row:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent); }
+.next-type { font-size: 13px; font-weight: 700; color: var(--c-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next-qty { font: 650 12px var(--mono); color: var(--c-ink); white-space: nowrap; }
+.next-when { grid-column: 1 / -1; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[dir="rtl"] .next-qty { unicode-bidi: plaintext; }
+
+/* ================= 我的通知 ================= */
+.side-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.side-quick .pill { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.side-quick .pill:hover { color: var(--c-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent); }
+
+.notice { display: flex; flex-direction: column; }
+.notice::after {   /* 一侧的类型色条 */
+  content: "";
+  position: absolute; inset-block: 0; inset-inline-start: 0;
+  width: 3px;
+  border-start-start-radius: var(--radius); border-end-start-radius: var(--radius);
+  background: var(--c);
+}
+.notice-head { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-block: 6px 0; padding-inline: 16px 6px; }
+.notice-kind { font: 600 10.5px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c-ink); white-space: nowrap; }
+.notice-rel { margin-inline-start: auto; font-size: 12px; color: var(--muted); text-align: end; }
+.notice-x {
+  width: 24px; height: 24px; flex: none;
+  display: grid; place-items: center;
+  border: 0; border-radius: 2px;
+  background: none; color: var(--faint);
+  transition: color .15s, background .15s, opacity .15s;
+}
+.notice-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.notice-x:hover { background: var(--danger-soft); color: var(--danger); }
+@media (hover: hover) {
+  .notice-x { opacity: 0; }
+  .notice:hover .notice-x, .notice-x:focus-visible { opacity: 1; }
+}
+.notice-body {
+  position: relative; z-index: 2;   /* 在四角括号上面，整块都能点 */
+  display: flex; flex-direction: column; gap: 2px;
+  width: 100%; padding-block: 1px 13px; padding-inline: 16px 14px;
+  border: 0; background: none;
+  text-align: start;
+}
+.notice-title { font-size: 14px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.notice-body:hover .notice-title { color: var(--c-ink); }
+.notice-when { font-size: 12.5px; color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.notice-text {
+  margin-top: 2px;
+  font-size: 12.5px; line-height: 1.5; color: var(--muted);
+  white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden;
+}
+/* 一小时内开始（或刚开始）的：亮起来；已经过去的：变暗 */
+.notice.is-soon { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 65%, transparent), 0 0 22px -8px var(--c), var(--shadow); }
+.notice.is-soon .notice-rel { color: var(--c-ink); font-weight: 700; }
+.notice.is-past { opacity: .55; }
+
+/* ================= 添加 / 编辑通知的弹窗 ================= */
+#notice-form textarea.input {
+  height: auto; min-height: 78px; padding: 9px 12px;
+  font: inherit; font-size: 14.5px; line-height: 1.5; color: inherit;
+  resize: vertical;
+}
+#notice-form textarea::placeholder { color: var(--faint); }
+.notice-switch { height: 40px; align-items: center; }
+
+/* ================= 跟随系统：朴素版 ================= */
+:root[data-theme="auto"] .side-h::before { display: none; }
+:root[data-theme="auto"] .notice-kind { font-family: var(--font); font-size: 12px; letter-spacing: 0; text-transform: none; }
+:root[data-theme="auto"] .notice.is-soon { box-shadow: inset 0 0 0 1px var(--c), var(--shadow); }
+:root[data-theme="auto"] .dayline-now { box-shadow: none; }
+:root[data-theme="auto"] .dayline-pin { border-radius: 50%; transform: none; }
+:root[data-theme="auto"] .dayline-scale { font-family: var(--font); font-size: 10.5px; letter-spacing: 0; }

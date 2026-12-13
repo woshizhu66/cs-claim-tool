@@ -1,0 +1,25 @@
+/* 「页面关掉后也提醒」— 样式（配合 remind-out.js）。
+ * 放在设置里「提醒」卡片的最后一行：说明、提醒时间，下面并排两块：日历文件、Windows 通知（后一块只在本机打开时有）。
+ * 颜色都用 style.css 里的变量，三种主题自动跟着变；全是静态的，没有动画。
+ */
+.rout-sum.is-none { color: var(--muted); font-weight: 400; }
+
+.rout-time { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.rout-time .input { width: auto; min-width: 112px; height: 32px; }
+
+.rout-ways {
+  flex: 1 1 100%;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.rout-way {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.rout-way-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.rout-way-head strong { font-size: 13.5px; font-weight: 700; }
+.rout-way .hint { margin: 0; }
+.rout-way .btn[disabled] { opacity: .5; cursor: not-allowed; }

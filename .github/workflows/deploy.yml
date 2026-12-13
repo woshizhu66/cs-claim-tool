@@ -1,0 +1,38 @@
+# 推送到 main 分支时，自动把网站部署到 Cloudflare Pages 上现有的 cs-claim-tool 项目（生产环境，网址不变）。
+# 也可以在 GitHub 仓库的 Actions 页面手动点「Run workflow」重新部署一次。
+#
+# 需要一个仓库密钥 CLOUDFLARE_API_TOKEN：在 Cloudflare 后台建的 API 令牌，权限是「帐户 → Cloudflare Pages → 编辑」。
+# 部署的内容和以前手动上传的一样：仓库里的网站文件，不包括 dev/（本地测试用）、.claude/、.github/ 这些。
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect site files
+        run: |
+          mkdir dist
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.gitignore' --exclude '.claude' \
+                   --exclude 'dev' --exclude 'dist' ./ dist/
+          echo "Files to deploy: $(find dist -type f | wc -l)"
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 8f76cfee83f17409a500df53bda30947
+          command: pages deploy dist --project-name=cs-claim-tool --branch=main --commit-dirty=true

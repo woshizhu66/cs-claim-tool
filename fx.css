@@ -1,0 +1,17 @@
+/* 货币与汇率换算（fx.js）：设置里的两个下拉框、汇率说明，以及合计下面的「≈ 约合金额」 */
+
+.fx-status { margin-top: 10px; }
+.fx-status .fx-rate { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.fx-status .fx-line { display: block; margin-top: 4px; }
+.fx-status .link { font-size: inherit; }
+.fx-src { color: var(--faint); text-decoration: underline; text-underline-offset: 2px; }
+.fx-src:hover { color: var(--muted); }
+
+/* 合计下面的约合金额 */
+.fx-note {
+  font: 600 13px/1.35 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sum-total + .fx-note { margin: -8px 0 12px; }

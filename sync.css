@@ -1,0 +1,34 @@
+/* 云同步卡片（sync.js）。颜色、圆角都沿用 style.css 里的变量。 */
+
+.sync-status { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; }
+.sync-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.sync-status[data-state="syncing"] .sync-dot { background: var(--accent); animation: sync-pulse 1.1s ease-in-out infinite; }
+.sync-status[data-state="offline"] .sync-dot { background: var(--muted); }
+.sync-status[data-state="error"] .sync-dot { background: var(--danger); }
+@keyframes sync-pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  .sync-status[data-state="syncing"] .sync-dot { animation: none; }
+}
+
+.sync-form { display: flex; flex-direction: column; gap: 12px; }
+.sync-form input[type="password"] { max-width: 320px; }
+/* 「怎么保存同步码」那一块：和上面的内容用一条细线隔开 */
+.sync-protect { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
+.sync-input { font-family: var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+.sync-input::placeholder { letter-spacing: .05em; color: var(--faint); }
+.panel .sync-msg { font-size: 13px; color: var(--danger); line-height: 1.5; }
+
+/* 显示出来的同步码：等宽、可以一点全选 */
+.sync-reveal { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sync-code {
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: .06em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* 底部两个不常用的操作，文字和卡片内容左对齐（按钮自带 14px 内边距） */
+.sync-foot { display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -14px; }

@@ -1,0 +1,426 @@
+/* 侧边小窗
+ * 屏幕够宽时，页面两侧的留白里显示几个小窗口：一边是时钟（带今天的时间轴）、接下来的工作、UCD 校历，
+ * 另一边是自己写的通知（会议 / 待办 / 便签，内容随便改，可以每周重复）。屏幕不够宽时排在页面底部
+ * （时钟和校历不跟过去：校历这时还在日历旁边）。
+ * 通知保存在浏览器 localStorage（不进备份文件）；开了云同步时跟着同步码走，见最下面的 A.sideNotices。
+ * 小窗的开关、「这台设备已经弹过提示」只属于这台设备。
+ * 依赖 app.js 提供的 window.ClaimApp；界面文字在 side-lang.js，样式在 side.css。
+ */
+(() => {
+  'use strict';
+
+  const A = window.ClaimApp;
+  const rails = document.getElementById('rails');
+  const dlg = document.getElementById('notice-dialog');
+  if (!A || !rails || !dlg) return;
+
+  const { t, esc, uid, isDate, isTime, toMin, ymd, parseYmd, today, addDays, dayDiff, isoWeek } = A;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const pad = n => String(n).padStart(2, '0');
+
+  const SIDE_KEY = 'cs-claim-tool:side';       // 小窗的开关和通知
+  const REM_KEY = 'cs-claim-tool:reminders';   // 只读：「系统通知」开没开
+  const KINDS = ['meeting', 'task', 'note'];
+  const SOON_MIN = 60;    // 一小时内开始的通知亮起来
+  const ALERT_MIN = 10;   // 开始前 10 分钟弹一次提示
+  const GRACE_MIN = 60;   // 开始后一小时内还算「正在进行」，之后才算过去
+  const NEXT_MAX = 4;     // 「接下来的工作」最多列几条
+
+  const elStatus = $('#rail-status');
+  const elNotices = $('#rail-notices');
+  const form = $('#notice-form');
+  const toggle = $('#side-on');
+
+  /* ================= 数据 ================= */
+  function normalize(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const out = { on: r.on !== false, notices: [] };
+    const seen = new Set();
+    for (const n of Array.isArray(r.notices) ? r.notices : []) {
+      if (!n || typeof n.title !== 'string' || !n.title.trim()) continue;
+      let id = typeof n.id === 'string' && n.id ? n.id : uid();
+      if (seen.has(id)) id = uid();
+      seen.add(id);
+      const date = isDate(n.date) ? n.date : '';
+      out.notices.push({
+        id,
+        kind: KINDS.includes(n.kind) ? n.kind : 'note',
+        title: n.title.trim().slice(0, 80),
+        text: typeof n.text === 'string' ? n.text.slice(0, 300) : '',
+        date,                                        // 没有日期的是一直挂着的便签
+        time: date && isTime(n.time) ? n.time : '',
+        weekly: !!date && n.weekly === true,
+        alerted: typeof n.alerted === 'string' ? n.alerted : '',   // 已经弹过提示的那一次（日期 + 时间）
+      });
+    }
+    return out;
+  }
+  function load() {
+    try { return normalize(JSON.parse(localStorage.getItem(SIDE_KEY))); }
+    catch { return normalize(null); }
+  }
+  function save() {
+    try { localStorage.setItem(SIDE_KEY, JSON.stringify(side)); } catch { /* 忽略 */ }
+    document.dispatchEvent(new Event('claim:prefs'));   // 云同步（sync.js）把改动传给其他设备
+  }
+  // 提醒设置由 app.js 管，这里只读「系统通知」开没开
+  function remSettings() {
+    try { return JSON.parse(localStorage.getItem(REM_KEY)) || {}; } catch { return {}; }
+  }
+
+  let side = load();
+
+  /* ================= 时间 ================= */
+  let relFmt = null;      // 「明天」「2 小时后」这类说法，跟着界面语言
+  let relLocale = '';
+  function rel(value, unit) {
+    if (relLocale !== A.locale) {
+      relLocale = A.locale;
+      try {
+        const loc = Intl.RelativeTimeFormat.supportedLocalesOf([relLocale]).length ? relLocale : 'en';
+        relFmt = new Intl.RelativeTimeFormat(loc, { numeric: 'auto' });
+      } catch { relFmt = null; }
+    }
+    return relFmt ? relFmt.format(value, unit) : '';
+  }
+  const cap = s => (s ? s.charAt(0).toLocaleUpperCase(A.locale) + s.slice(1) : s);
+  const at = (day, time) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), Number(time.slice(0, 2)), Number(time.slice(3, 5)));
+
+  // 「今天」「明天」，再远就写日期
+  function dayLabel(day) {
+    const n = dayDiff(today(), day);
+    if (n === 0) return t('cal.today');
+    return (n === 1 && cap(rel(1, 'day'))) || A.F.day.format(day);
+  }
+
+  // 一条通知这一次在哪天、几点；没有日期的返回 null。每周重复的取还没过去的最近一次
+  function occurrence(n, now) {
+    if (!n.date) return null;
+    const td = today();
+    const over = d => (n.time ? now - at(d, n.time) > GRACE_MIN * 60000 : d < td);
+    let day = parseYmd(n.date);
+    if (n.weekly) {
+      if (day < td) day = addDays(td, (day.getDay() - td.getDay() + 7) % 7);
+      if (over(day)) day = addDays(day, 7);
+    }
+    const when = n.time ? at(day, n.time) : null;
+    return {
+      day, when,
+      key: `${ymd(day)} ${n.time}`,
+      days: dayDiff(td, day),
+      min: when ? Math.round((when - now) / 60000) : null,   // 还有几分钟开始（负数是已经开始）
+      past: over(day),
+    };
+  }
+
+  // pin 一直挂着的 / soon 一小时内 / today 今天 / later 以后 / past 过去了
+  function statusOf(o) {
+    if (!o) return 'pin';
+    if (o.past) return 'past';
+    if (o.min !== null && o.min <= SOON_MIN) return 'soon';
+    return o.days === 0 ? 'today' : 'later';
+  }
+
+  function relLabel(o) {
+    if (!o) return '';
+    if (o.min !== null && Math.abs(o.min) < 60) return rel(o.min, 'minute');
+    if (o.min !== null && o.days === 0) return rel(Math.round(o.min / 60), 'hour');
+    return rel(o.days, 'day');
+  }
+  const whenLabel = (n, o) => [dayLabel(o.day), n.time].filter(Boolean).join(' ');
+  const kindLabel = n => t(`side.${n.kind}`);
+
+  // 排序：有日期且没过去的按时间从近到远，然后是一直挂着的，最后是已经过去的（最近的在前）
+  function sortedNotices(now) {
+    const rank = { soon: 0, today: 0, later: 0, pin: 1, past: 2 };
+    const stamp = o => (o.when ? o.when.getTime() : o.day.getTime() + 86399000);   // 没填时间的排在当天最后
+    return side.notices
+      .map((n, i) => { const o = occurrence(n, now); return { n, o, s: statusOf(o), i }; })
+      .sort((a, b) => rank[a.s] - rank[b.s] ||
+        (a.o && b.o ? (a.s === 'past' ? stamp(b.o) - stamp(a.o) : stamp(a.o) - stamp(b.o)) : 0) ||
+        a.i - b.i);
+  }
+
+  /* ================= 一侧：时钟、接下来的工作、UCD 校历 ================= */
+  // 今天的时间轴：色块是填了起止时间的工作，小菱形是今天的通知，竖线是现在
+  function dayline(now) {
+    const td = ymd(today());
+    const pct = min => `${(min / 14.4).toFixed(2)}%`;   // 一天 1440 分钟
+    const blocks = A.between(td, td)
+      .filter(e => e.start && e.end && toMin(e.end) > toMin(e.start))
+      .map(e => `<i class="dayline-block t-${e.type}" style="left:${pct(toMin(e.start))};width:${pct(toMin(e.end) - toMin(e.start))}"></i>`);
+    const pins = side.notices
+      .filter(n => n.time && (n.weekly ? parseYmd(n.date).getDay() === now.getDay() && n.date <= td : n.date === td))
+      .map(n => `<i class="dayline-pin k-${n.kind}" style="left:${pct(toMin(n.time))}"></i>`);
+    return `<div class="dayline" aria-hidden="true"><div class="dayline-track">${blocks.join('')}${pins.join('')}` +
+      `<i class="dayline-now" style="left:${pct(now.getHours() * 60 + now.getMinutes())}"></i></div>` +
+      `<div class="dayline-scale"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>`;
+  }
+
+  function clockWin(now) {
+    return `<section class="card side-win side-clock"><span class="eyebrow" aria-hidden="true">sys · clock</span>` +
+      `<div class="clock-time total-figure"><span>${pad(now.getHours())}:${pad(now.getMinutes())}</span>` +
+      `<small id="clock-sec" aria-hidden="true">${pad(now.getSeconds())}</small></div>` +
+      `<div class="clock-date">${esc(A.F.day.format(now))} · ${esc(t('cal.weekNo', { n: isoWeek(now) }))}</div>` +
+      dayline(now) + `</section>`;
+  }
+
+  // 今天还没结束的和以后的工作，按时间排
+  function upcoming(now) {
+    const td = ymd(today());
+    const hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    return A.between(td, '9999-12-31')
+      .filter(e => e.date > td || (e.end || e.start || '99') > hm)
+      .slice(0, NEXT_MAX);
+  }
+
+  function nextWin(now) {
+    const rows = upcoming(now).map(e => {
+      // <bdi>：从右往左的语言里，「14:00 – 16:00」和备注各自保持自己的方向
+      const time = A.timeLabel(e);
+      return `<button type="button" class="next-row t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
+        `<span class="next-type">${A.TYPES[e.type].label}</span>` +
+        `<span class="next-qty">${A.fmtQty(e.type, A.qtyOf(e))}</span>` +
+        `<span class="next-when">${esc(dayLabel(parseYmd(e.date)))}${time ? ` <bdi>${time}</bdi>` : ''}` +
+        `${e.note ? ` · <bdi>${esc(e.note)}</bdi>` : ''}</span></button>`;
+    }).join('');
+    return `<section class="card side-win"><span class="eyebrow" aria-hidden="true">next · up</span>` +
+      `<h3 class="side-h">${esc(t('side.next'))}</h3>` +
+      (rows || `<p class="side-empty">${esc(t('side.nextEmpty'))}</p>`) +
+      `<button type="button" class="add-inline" data-action="add">+ ${esc(t('cal.add'))}</button></section>`;
+  }
+
+  // UCD 校历：日历正在看的那个月（那一周）的教学周、考试、假期。内容由 app.js 画（ClaimApp.ucdSide），
+  // 设置里关掉了 UCD 校历时是空的。只在小窗排在两侧时显示；排到页面底部时，日历旁边还有同样的一张（见 side.css）。
+  const ucdWin = () => (typeof A.ucdSide === 'function' ? A.ucdSide() : '');
+
+  /* ================= 另一侧：我的通知 ================= */
+  const ICON_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+
+  function noticeCard({ n, o, s }) {
+    const when = o
+      ? `<span class="notice-when">${esc(whenLabel(n, o))}${n.weekly ? ` · ${esc(t('entry.repeat'))}` : ''}</span>`
+      : '';
+    return `<article class="card notice k-${n.kind} is-${s}">` +
+      `<header class="notice-head"><span class="notice-kind">${esc(kindLabel(n))}</span>` +
+      `<span class="notice-rel">${esc(relLabel(o))}</span>` +
+      `<button type="button" class="notice-x" data-side="remove" data-id="${esc(n.id)}" ` +
+      `aria-label="${esc(t('btn.delete'))}" title="${esc(t('btn.delete'))}">${ICON_X}</button></header>` +
+      `<button type="button" class="notice-body" data-side="edit" data-id="${esc(n.id)}">` +
+      `<strong class="notice-title">${esc(n.title)}</strong>${when}` +
+      (n.text ? `<span class="notice-text">${esc(n.text)}</span>` : '') + `</button></article>`;
+  }
+
+  function noticesHtml(now) {
+    const quick = KINDS.map(k =>
+      `<button type="button" class="pill k-${k}" data-side="add" data-kind="${k}">+ ${esc(t(`side.${k}`))}</button>`).join('');
+    return `<section class="card side-win"><span class="eyebrow" aria-hidden="true">comms</span>` +
+      `<div class="side-row"><h3 class="side-h">${esc(t('side.notices'))}</h3>` +
+      (side.notices.length ? `<span class="side-sub">${side.notices.length}</span>` : '') + `</div>` +
+      (side.notices.length ? '' : `<p class="side-empty">${esc(t('side.empty'))}</p>`) +
+      `<div class="side-quick" role="group" aria-label="${esc(t('side.add'))}">${quick}</div></section>` +
+      sortedNotices(now).map(noticeCard).join('');
+  }
+
+  /* ================= 画出来 ================= */
+  let lastMinute = -1;
+
+  function render(now = new Date()) {
+    lastMinute = now.getHours() * 60 + now.getMinutes();
+    rails.hidden = !side.on;
+    if (toggle) toggle.checked = side.on;
+    if (!side.on) return;
+    elStatus.setAttribute('aria-label', t('side.toggle'));
+    elNotices.setAttribute('aria-label', t('side.notices'));
+
+    // 重画会换掉里面的按钮；键盘焦点正在小窗里的话，画完放回原来那个按钮上
+    const el = document.activeElement;
+    const focus = el && rails.contains(el) && el.dataset ? { ...el.dataset } : null;
+    elStatus.innerHTML = clockWin(now) + nextWin(now) + ucdWin();
+    elNotices.innerHTML = noticesHtml(now);
+    if (focus) {
+      const sel = Object.entries(focus).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${CSS.escape(v)}"]`).join('');
+      const back = sel && rails.querySelector(sel);
+      if (back) back.focus();
+    }
+    checkAlerts(now);
+  }
+
+  // 小窗固定在两侧时，顶边和内容区对齐（顶栏的高度会随语言、字体略有不同）
+  function alignTop() {
+    const bar = $('.topbar');
+    if (bar) document.documentElement.style.setProperty('--rail-top', `${Math.round(bar.offsetHeight) + 26}px`);
+  }
+
+  // 每秒只更新秒数，分钟变了才整个重画（倒计时、时间轴、接下来的工作）
+  function tick() {
+    if (!side.on) return;
+    const now = new Date();
+    if (now.getHours() * 60 + now.getMinutes() !== lastMinute) return render(now);
+    const sec = document.hidden ? null : $('#clock-sec');
+    if (sec) sec.textContent = pad(now.getSeconds());
+  }
+
+  /* ================= 到点提示 ================= */
+  // 填了时间的通知，开始前 10 分钟在页面里提示一次；页面不在眼前、又开了「系统通知」的话，同时发一条系统通知
+  function checkAlerts(now) {
+    let changed = false;
+    for (const n of side.notices) {
+      if (!n.time) continue;
+      const o = occurrence(n, now);
+      if (o.past || o.min < 0 || o.min > ALERT_MIN || n.alerted === o.key) continue;
+      n.alerted = o.key;
+      changed = true;
+      A.toast([kindLabel(n), n.title, relLabel(o)].filter(Boolean).join(' · '));
+      systemNotify(n, o);
+    }
+    if (changed) save();
+  }
+
+  function systemNotify(n, o) {
+    if (!document.hidden && document.hasFocus()) return;
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted' || remSettings().notify !== true) return;
+      const note = new Notification(`${kindLabel(n)} · ${n.title}`, {
+        body: [whenLabel(n, o), n.text].filter(Boolean).join('\n'),
+        tag: `cs-claim-tool:notice:${n.id}`,
+      });
+      note.onclick = () => { window.focus(); note.close(); };
+    } catch { /* 有的浏览器（例如手机）只能在 Service Worker 里发通知 */ }
+  }
+
+  /* ================= 添加 / 编辑通知 ================= */
+  let editingId = null;
+
+  function openNotice({ id = null, kind = 'meeting' } = {}) {
+    const n = id ? side.notices.find(x => x.id === id) : null;
+    if (id && !n) return;
+    editingId = n ? n.id : null;
+    const f = form.elements;
+    form.reset();
+    f.kind.value = n ? n.kind : (KINDS.includes(kind) ? kind : 'meeting');
+    f.title.value = n ? n.title : '';
+    f.date.value = n ? n.date : '';
+    f.time.value = n ? n.time : '';
+    f.weekly.checked = n ? n.weekly : false;
+    f.text.value = n ? n.text : '';
+    $('#notice-delete').hidden = !n;
+    $('#notice-error').hidden = true;
+    dialogText();
+    dlg.showModal();
+    f.title.focus();
+  }
+
+  function dialogText() {
+    $('#notice-heading').textContent = t(editingId ? 'side.edit' : 'side.add');
+  }
+
+  form.addEventListener('input', () => { $('#notice-error').hidden = true; });
+
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const f = form.elements;
+    const title = f.title.value.trim();
+    if (!title) {
+      const err = $('#notice-error');
+      err.textContent = t('side.errTitle');
+      err.hidden = false;
+      return f.title.focus();
+    }
+    const time = isTime(f.time.value) ? f.time.value : '';
+    const weekly = f.weekly.checked;
+    // 只填了时间或只开了每周重复、没填日期：从今天算起
+    const date = isDate(f.date.value) ? f.date.value : (time || weekly ? ymd(today()) : '');
+    const prev = side.notices.find(n => n.id === editingId);
+    const next = normalize({ notices: [{
+      id: editingId || uid(),
+      kind: f.kind.value, title, text: f.text.value.trim(), date, time, weekly,
+      alerted: prev && prev.date === date && prev.time === time ? prev.alerted : '',
+    }] }).notices[0];
+    // 马上就要开始的不用再弹提示：刚写下来，人就在跟前
+    const o = occurrence(next, new Date());
+    if (o && o.when && !o.past && o.min <= ALERT_MIN) next.alerted = o.key;
+
+    if (prev) side.notices[side.notices.indexOf(prev)] = next;
+    else side.notices.push(next);
+    save();
+    dlg.close();
+    render();
+    A.toast(t(prev ? 'toast.updated' : 'toast.added'));
+  });
+
+  async function removeNotice(id) {
+    if (!side.notices.some(n => n.id === id)) return;
+    const ok = await A.ask({ title: t('del.title'), text: t('del.text'), ok: t('btn.delete'), danger: true });
+    if (!ok) return;
+    side.notices = side.notices.filter(n => n.id !== id);
+    save();
+    if (dlg.open) dlg.close();
+    render();
+    A.toast(t('toast.deleted'));
+  }
+
+  /* ================= 事件 ================= */
+  document.addEventListener('click', ev => {
+    const el = ev.target.closest('[data-side]');
+    if (!el) return;
+    switch (el.dataset.side) {
+      case 'add': return openNotice({ kind: el.dataset.kind });
+      case 'edit': return openNotice({ id: el.dataset.id });
+      case 'remove': return removeNotice(el.dataset.id);
+      case 'remove-editing': return removeNotice(editingId);
+    }
+  });
+
+  if (toggle) {
+    toggle.addEventListener('change', () => {
+      side.on = toggle.checked;
+      save();
+      render();
+    });
+  }
+
+  // 记录、单价、语言变了（claim:update），或者日历换了月份 / 周（claim:view，校历那一张要跟着换），
+  // app.js 都会发事件，这里重画；连续几次并成一次
+  let queued = false;
+  const redraw = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      alignTop();
+      render();
+      if (dlg.open) dialogText();
+    });
+  };
+  document.addEventListener('claim:update', redraw);
+  document.addEventListener('claim:view', redraw);
+
+  // 同时开着几个标签页时，一个页面里改了通知或提醒设置，其他页面也跟着更新
+  window.addEventListener('storage', ev => {
+    if (ev.key === SIDE_KEY) side = load();
+    else if (ev.key !== REM_KEY) return;
+    render();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  window.addEventListener('resize', alignTop);
+  setInterval(tick, 1000);
+
+  // 云同步（sync.js）用：取出通知、整理外来的通知、换上合并好的。
+  // alerted（这台设备已经弹过提示的那一次）不同步：人在哪台设备前，哪台设备照样提示
+  const shared = list => list.map(({ alerted, ...n }) => n);
+  A.sideNotices = {
+    get: () => shared(side.notices),
+    clean: list => shared(normalize({ notices: list }).notices),
+    apply(list) {
+      const was = new Map(side.notices.map(n => [n.id, n.alerted]));
+      side = normalize({ on: side.on, notices: (Array.isArray(list) ? list : []).map(n => ({ ...n, alerted: was.get(n.id) || '' })) });
+      save();
+      render();
+      if (dlg.open) dialogText();
+    },
+  };
+
+  alignTop();
+  render();
+})();

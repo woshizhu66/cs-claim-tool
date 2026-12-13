@@ -1,0 +1,1687 @@
+/* 工时申报助手
+ * 记录保存在浏览器 localStorage；界面文字在 i18n.js。
+ * 没有任何外部依赖，直接双击 index.html 即可使用。
+ */
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'cs-claim-tool:v1';      // 记录、单价和计划（会进入备份文件和云同步）
+  const OLD_PLANS_KEY = 'cs-claim-tool:plans'; // 计划最早单独存在这里（只在本机），启动时并进上面那一份
+  const PREFS_KEY = 'cs-claim-tool:prefs';   // 语言、主题、UCD 校历开关（开了云同步时，语言和主题跟着同步码走）
+  const REM_KEY = 'cs-claim-tool:reminders'; // 提醒的开关和「知道了」的日期（开了云同步时跟着同步码走，系统通知的开关除外）
+  const LANGS = window.I18N.languages;
+  const STRINGS = window.I18N.strings;
+
+  // 三种工作：invigilation / demonstration 按小时申报，correction 按 item 申报
+  const TYPES = {
+    invigilation:  { label: 'Invigilation',  short: 'Invig.', unit: 'h' },
+    demonstration: { label: 'Demonstration', short: 'Demo',   unit: 'h' },
+    correction:    { label: 'Correction',    short: 'Corr.',  unit: 'item' },
+  };
+  const TYPE_KEYS = Object.keys(TYPES);
+
+  /* ================= 小工具 ================= */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const num = (v, fallback = 0) => {
+    if (v === '' || v === null || v === undefined) return fallback;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : fallback;
+  };
+  const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const isTime = s => typeof s === 'string' && /^\d{2}:\d{2}$/.test(s);
+  const toMin = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const cleanCurrency = s => String(s).replace(/[<>&"'`]/g, '').trim().slice(0, 4);
+
+  /* 日期一律按本地日期处理，用 YYYY-MM-DD 字符串存储和比较 */
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
+  const monthStart = d => new Date(d.getFullYear(), d.getMonth(), 1);
+  const monthEnd = d => new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+  const dayDiff = (a, b) => Math.round(
+    (Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  const isoWeek = d => {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
+  };
+
+  /* ================= 偏好：语言 / 主题 ================= */
+  function detectLang() {
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (const raw of list) {
+      const l = String(raw).toLowerCase();
+      if (/^zh-(tw|hk|mo|hant)/.test(l)) return 'zh-TW';
+      if (l.startsWith('zh')) return 'zh-CN';
+      const base = l.split('-')[0];
+      const code = { no: 'nb', nn: 'nb', iw: 'he', in: 'id', tl: 'fil' }[base] || base;
+      const hit = LANGS.find(x => x.code === code);
+      if (hit) return hit.code;
+    }
+    return 'en';
+  }
+
+  function loadPrefs() {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { p = {}; }
+    return {
+      lang: LANGS.some(l => l.code === p.lang) ? p.lang : detectLang(),
+      // 默认深色；只有在设置里亲手选过主题（themeSet）才用别的
+      theme: p.themeSet === true && ['auto', 'light', 'dark'].includes(p.theme) ? p.theme : 'dark',
+      themeSet: p.themeSet === true,
+      // 日历里显示 UCD 校历和公共假日（默认开）
+      ucd: p.ucd !== false,
+    };
+  }
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* 忽略 */ }
+  }
+
+  let prefs = loadPrefs();
+
+  /* ================= 多语言 ================= */
+  let locale = 'en-GB';
+  let plural = null;
+  let F = {};            // 各种格式化器
+  let WEEKDAYS = [];     // 周一开头的星期简称
+
+  function setupLocale() {
+    const info = LANGS.find(l => l.code === prefs.lang) || LANGS[0];
+    // 有的浏览器没有某些语言（例如僧伽罗语）的日期数据，会退回系统语言；这时改用英文日期，避免中英混杂
+    const has = (C, loc) => { try { return C.supportedLocalesOf([loc]).length > 0; } catch { return false; } };
+    locale = has(Intl.DateTimeFormat, info.locale) && has(Intl.NumberFormat, info.locale) ? info.locale : 'en-GB';
+    plural = new Intl.PluralRules(has(Intl.PluralRules, info.locale) ? info.locale : 'en');
+    F = {
+      month: new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' }),
+      // 中日韩用「12月 / 12월」，其他语言用月份全称
+      monthName: new Intl.DateTimeFormat(locale, { month: /^(zh|ja|ko)/.test(locale) ? 'numeric' : 'long' }),
+      md: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }),
+      wd: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
+      num: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+      money: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      rate: new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 4 }),
+      day: new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }),
+      wdLong: new Intl.DateTimeFormat(locale, { weekday: 'long' }),
+    };
+    WEEKDAYS = Array.from({ length: 7 }, (_, i) => F.wd.format(new Date(2024, 0, 1 + i)));   // 2024-01-01 是周一
+  }
+
+  // t('key', { n: 3 })：取当前语言的文字，缺了退回英文；{x} 会被替换，单复数按 count 或 n 选择
+  function t(key, vars) {
+    let s = (STRINGS[prefs.lang] || {})[key];
+    if (s === undefined) s = STRINGS.en[key];
+    if (s === undefined) return key;
+    if (typeof s === 'object') {
+      const c = vars ? Number(vars.count !== undefined ? vars.count : vars.n) : 1;
+      s = s[plural.select(Number.isFinite(c) ? c : 1)] || s.other;
+    }
+    return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s;
+  }
+
+  const cap = s => (s ? s.charAt(0).toLocaleUpperCase(locale) + s.slice(1) : s);
+  const md = d => F.md.format(d);
+  const weekday = d => F.wd.format(d);
+  const monthTitle = d => cap(F.month.format(d));
+  const monthName = d => F.monthName.format(d);
+  const spanLabel = (a, b) => `${md(a)} – ${md(b)}`;
+
+  // 写死在 index.html 里的文字（带 data-i18n 系列属性的元素）
+  // 语言菜单按地区分组（亚洲 / 欧洲），组名跟着界面语言变
+  // 每一项都写成「本地名称 (当前界面语言里的名称)」：中文界面是「Deutsch (德语)」，日语界面是「Deutsch (ドイツ語)」
+  const DISPLAY_CODE = { 'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant' };   // 显示成「简体中文 / 繁体中文」，而不是「中文（中国）」
+  function langNamer() {
+    const english = code => (window.I18N.englishNames || {})[code];
+    const ui = (LANGS.find(l => l.code === prefs.lang) || {}).locale || prefs.lang;
+    if (prefs.lang === 'en') return code => english(code) || code;
+    // 词典里自己写了「langname.语言代码」的优先用（例如僧伽罗语：很多浏览器没有它的语言名数据）
+    const own = STRINGS[prefs.lang] || {};
+    // 其余取自浏览器自带的 Intl.DisplayNames（离线可用）。浏览器没有这种界面语言的数据时，
+    // 退回英文名，而不是悄悄换成系统语言
+    let dn = null;
+    try {
+      if (Intl.DisplayNames.supportedLocalesOf([ui]).length) dn = new Intl.DisplayNames([ui], { type: 'language', fallback: 'none' });
+    } catch { /* 很旧的浏览器没有 Intl.DisplayNames */ }
+    // 放在菜单里当标签用，首字母大写（法语 allemand → Allemand；中日韩等没有大小写的语言不受影响）
+    const upFirst = s => { try { return s.charAt(0).toLocaleUpperCase(ui) + s.slice(1); } catch { return s; } };
+    // 有的名称自带括号（德语 Chinesisch (vereinfacht)、韩语 중국어(간체)），放进菜单的括号里会变成括号套括号，
+    // 改成逗号：Chinesisch, vereinfacht
+    const sep = /^(ar|fa|ur)\b/.test(ui) ? '، ' : /^ja\b/.test(ui) ? '、' : ', ';
+    const flat = s => s.replace(/\s*[(（]\s*([^()（）]+?)\s*[)）]/g, sep + '$1');
+    return code => {
+      if (own['langname.' + code]) return own['langname.' + code];
+      let name;
+      try { name = dn && dn.of(DISPLAY_CODE[code] || code); } catch { name = null; }
+      return name ? upFirst(flat(name)) : english(code) || code;
+    };
+  }
+  // 本地名和括号里的名称各自用 Unicode 隔离符（FSI … PDI）包起来：阿拉伯语、希伯来语这类从右往左的名字
+  // 不会把括号带乱，整份列表统一按页面方向对齐。
+  // 当前界面语言自己那一项（例如中文界面的「简体中文」）、或括号里的名称和本地名一样时，不重复写括号。
+  const langLabel = (l, nameOf) => {
+    const other = l.code === prefs.lang ? l.name : nameOf(l.code);
+    return other.toLowerCase() === l.name.toLowerCase() ? l.name : `⁨${l.name}⁩ ⁨(${other})⁩`;
+  };
+
+  function fillLangPickers() {
+    const nameOf = langNamer();
+    const html = ['asia', 'europe'].map(region => {
+      const opts = LANGS.filter(l => (l.region || 'europe') === region)
+        .map(l => `<option value="${esc(l.code)}">${esc(langLabel(l, nameOf))}</option>`).join('');
+      return opts ? `<optgroup label="${esc(t('lang.' + region))}">${opts}</optgroup>` : '';
+    }).join('');
+    $$('.lang-picker').forEach(sel => { sel.innerHTML = html; });
+  }
+
+  function applyStatic() {
+    const info = LANGS.find(l => l.code === prefs.lang) || {};
+    document.documentElement.lang = prefs.lang;
+    document.documentElement.dir = info.dir === 'rtl' ? 'rtl' : 'ltr';
+    document.title = t('app.name');
+    fillLangPickers();
+    $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    $$('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+    $$('.lang-picker').forEach(sel => { sel.value = prefs.lang; });
+    fillRemSelects();
+  }
+
+  function setLang(code) {
+    if (!LANGS.some(l => l.code === code) || code === prefs.lang) return;
+    prefs.lang = code;
+    savePrefs();
+    setupLocale();
+    applyStatic();
+    refresh();
+    if (dlg.open) refreshDialogText();
+  }
+
+  /* ================= 主题 ================= */
+  // data-theme 是用户的选择（auto / light / dark），data-scheme 是最终用的配色（light / dark）
+  const lightMQ = window.matchMedia('(prefers-color-scheme: light)');
+  const scheme = () => (prefs.theme === 'auto' ? (lightMQ.matches ? 'light' : 'dark') : prefs.theme);
+  const isDark = () => scheme() === 'dark';
+  lightMQ.addEventListener('change', () => { if (prefs.theme === 'auto') applyTheme(); });
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', prefs.theme);
+    document.documentElement.setAttribute('data-scheme', scheme());
+    $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === prefs.theme)));
+  }
+  function setTheme(theme) {
+    prefs.theme = theme;
+    prefs.themeSet = true;
+    savePrefs();
+    applyTheme();
+    document.dispatchEvent(new Event('claim:prefs'));   // 云同步（sync.js）把新主题传给其他设备
+  }
+
+  // 云同步（sync.js）用：语言和主题跟着同步码走，几台设备看起来一样
+  const getLook = () => ({ lang: prefs.lang, theme: prefs.theme });
+  function applyLook(look) {
+    if (!look || typeof look !== 'object') return;
+    if (['auto', 'light', 'dark'].includes(look.theme) && look.theme !== prefs.theme) {
+      prefs.theme = look.theme;
+      prefs.themeSet = true;
+      savePrefs();
+      applyTheme();
+    }
+    setLang(look.lang);     // 不认得的语言、或者本来就是这个语言：什么也不做
+  }
+
+  /* ================= 数据 ================= */
+  const defaults = () => ({
+    version: 1,
+    settings: {
+      currency: '€',
+      rates: { invigilation: 0, demonstration: 0, correction: 0 },
+    },
+    entries: [],
+    plans: [],      // 计划页（plans.js）的每日待办
+  });
+  const PLAN_MAX = 200;   // 一条计划最多几个字
+
+  // 把读到的内容（本地存储或导入的备份）整理成可信的结构
+  function normalize(raw) {
+    const base = defaults();
+    if (!raw || typeof raw !== 'object') return base;
+    const s = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+    if (typeof s.currency === 'string') base.settings.currency = cleanCurrency(s.currency);
+    // 发工资的国家 / 地区（fx.js 用它决定货币和汇率换算）
+    if (typeof s.country === 'string' && /^[A-Z]{2}$/.test(s.country)) base.settings.country = s.country;
+    for (const k of TYPE_KEYS) base.settings.rates[k] = num(s.rates && s.rates[k]);
+    if (Array.isArray(raw.entries)) {
+      const seen = new Set();
+      for (const e of raw.entries) {
+        if (!e || !TYPES[e.type] || !isDate(e.date)) continue;
+        let id = typeof e.id === 'string' && e.id ? e.id : uid();
+        if (seen.has(id)) id = uid();
+        seen.add(id);
+        base.entries.push({
+          id,
+          date: e.date,
+          type: e.type,
+          start: isTime(e.start) ? e.start : '',
+          end: isTime(e.end) ? e.end : '',
+          hours: num(e.hours),
+          count: num(e.count),
+          weight: num(e.weight, 1),
+          note: typeof e.note === 'string' ? e.note.slice(0, 200) : '',
+          rate: e.rate === null || e.rate === undefined || e.rate === '' ? null : num(e.rate),
+        });
+      }
+    }
+    if (Array.isArray(raw.plans)) {
+      const seen = new Set();
+      for (const p of raw.plans) {
+        if (!p || typeof p.text !== 'string' || !p.text.trim() || !isDate(p.date)) continue;
+        let id = typeof p.id === 'string' && p.id ? p.id : uid();
+        if (seen.has(id)) id = uid();
+        seen.add(id);
+        base.plans.push({
+          id,
+          date: p.date,
+          text: p.text.trim().slice(0, PLAN_MAX),
+          time: isTime(p.time) ? p.time : '',
+          done: p.done === true,
+          at: Number.isFinite(p.at) ? p.at : 0,     // 添加的时间，同一天里没填时间的按它排
+        });
+      }
+    }
+    return base;
+  }
+
+  function load() {
+    try { return normalize(JSON.parse(localStorage.getItem(STORE_KEY))); }
+    catch { return defaults(); }
+  }
+
+  let storageOk = true;
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      storageOk = true;
+    } catch {
+      if (storageOk) toast(t('toast.storage'));
+      storageOk = false;
+    }
+    document.dispatchEvent(new Event('claim:update'));   // 侧边小窗（side.js）跟着更新
+  }
+
+  let state = load();
+
+  // 计划以前单独存在 OLD_PLANS_KEY、不进备份和同步。现在它们是数据的一部分：搬过来一次，存好了再删掉旧的
+  (function adoptOldPlans() {
+    let raw = null;
+    try { raw = localStorage.getItem(OLD_PLANS_KEY); } catch { return; }
+    if (raw === null) return;
+    let old = null;
+    try { old = JSON.parse(raw); } catch { old = null; }
+    const have = new Set(state.plans.map(p => p.id));
+    const extra = normalize({ plans: old && old.items }).plans.filter(p => !have.has(p.id));
+    if (extra.length) {
+      state.plans.push(...extra);
+      save();
+      if (!storageOk) return;           // 没存进去：旧的先留着，下次再搬
+    }
+    try { localStorage.removeItem(OLD_PLANS_KEY); } catch { /* 忽略 */ }
+  })();
+
+  const ui = {
+    tab: 'calendar',
+    view: 'month',        // month | week
+    cursor: today(),      // 日历当前显示的日期
+    exact: true,          // cursor 是否是某个具体的日子（而不是翻月时落在的 1 号）
+    group: 'detail',      // 统计页表格：detail | week | month
+    range: null,          // 统计页日期范围 { from, to }
+    lastType: 'invigilation',
+  };
+
+  /* ================= 计算与格式 ================= */
+  // 可申报数量：h 类 = 时长；correction = 份数 × 每份权重
+  const qtyOf = e => (e.type === 'correction' ? e.count * e.weight : e.hours);
+  const rateOf = e => (e.rate !== null ? e.rate : state.settings.rates[e.type]);
+  const payOf = e => round2(qtyOf(e) * rateOf(e));
+
+  const fmtNum = n => F.num.format(round2(n));
+  const fmtQty = (type, q) => `${fmtNum(q)} ${TYPES[type].unit}`;
+  // 货币符号以字母结尾（例如 CHF、kr、RM）时和数字之间空一格
+  const curPrefix = () => { const c = state.settings.currency; return /\p{L}$/u.test(c) ? c + ' ' : c; };
+  const fmtMoney = n => curPrefix() + F.money.format(round2(n));
+  const fmtRate = n => curPrefix() + F.rate.format(n);
+  // 合计下面按汇率换算的「≈ 约合金额」（fx.js 提供；没加载或不需要换算时为空）
+  const fxNote = n => (window.ClaimFx ? window.ClaimFx.note(n) : '');
+
+  const sortEntries = list => [...list].sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    (a.start || '99').localeCompare(b.start || '99') ||
+    TYPE_KEYS.indexOf(a.type) - TYPE_KEYS.indexOf(b.type));
+
+  const between = (from, to) => sortEntries(state.entries.filter(e => e.date >= from && e.date <= to));
+
+  function summarize(entries) {
+    const byType = {};
+    for (const k of TYPE_KEYS) byType[k] = { qty: 0, pay: 0, n: 0, scripts: 0, custom: false };
+    let total = 0;
+    for (const e of entries) {
+      const b = byType[e.type];
+      b.qty += qtyOf(e);
+      b.pay += payOf(e);
+      b.n += 1;
+      if (e.type === 'correction') b.scripts += e.count;
+      if (e.rate !== null) b.custom = true;
+      total += payOf(e);
+    }
+    return { byType, total: round2(total), n: entries.length };
+  }
+
+  function groupByDate(list) {
+    const map = new Map();
+    for (const e of list) {
+      if (!map.has(e.date)) map.set(e.date, []);
+      map.get(e.date).push(e);
+    }
+    return map;
+  }
+
+  /* ================= UCD 校历与公共假日（数据和规则在 ucd.js） ================= */
+  const UCD = window.UCD || null;
+  const ucdOn = () => !!UCD && prefs.ucd;
+  let ucdMsg = null;      // 设置里「立即更新」的结果：{ key: 文字的键名, error: 是不是出错 }
+
+  // 某一天所处阶段的名字，例如「教学第 12 周」「考试」「UCD 闭校」
+  function ucdLabel(p) {
+    if (p.kind === 'teach') return t('ucd.teachWeek', { n: p.week });
+    if (p.kind === 'summer') return t('ucd.summerWeek', { n: p.week });
+    return t('ucd.' + p.kind);
+  }
+  // 假日的类别：法定公共假日，或者只是 UCD 放假（Good Friday）
+  const holidayTag = h => t(h.type === 'public' ? 'ucd.bankHoliday' : 'ucd.closed');
+  const rangeLabel = (from, to) => (from === to ? md(parseYmd(from)) : spanLabel(parseYmd(from), parseYmd(to)));
+
+  // 卡片：这段日期里的教学周、考试、假期和公共假日。
+  // 有两种样子：日历旁边的那一张，和左边小窗里的那一张（side = true，side.js 通过 ClaimApp.ucdSide 取）。
+  // 两张都画，同一时间只显示一张：小窗排在两侧时显示小窗里的，否则显示日历旁边的（规则在 side.css）。
+  function ucdCard(start, end, side = false) {
+    if (!ucdOn()) return '';
+    const from = ymd(start), to = ymd(end), todayKey = ymd(today());
+    let body;
+    if (to < UCD.first || from > UCD.last) {
+      body = `<p class="ucd-empty">${esc(t('ucd.noData'))}</p>`;
+    } else {
+      body = '<ul class="ucd-list">' + UCD.between(from, to).map(it => {
+        const name = it.kind === 'hol' ? it.name
+          : it.kind === 'teach' ? t('ucd.teaching', { a: it.a, b: it.b })
+          : it.kind === 'summer' ? t('ucd.summer', { a: it.a, b: it.b })
+          : t('ucd.' + it.kind);
+        const sub = it.kind === 'hol' ? `<small>${esc(holidayTag(it))}</small>` : '';
+        const now = todayKey >= it.from && todayKey <= it.to;
+        return `<li class="p-${it.kind}${now ? ' is-now' : ''}"><span class="dot"></span>` +
+          `<span class="ucd-name">${esc(name)}${sub}</span>` +
+          `<span class="ucd-date">${esc(rangeLabel(it.from, it.to))}</span></li>`;
+      }).join('') + '</ul>';
+    }
+    // 跑过 update-ucd 的话，写上最近一次和官网日历同步是哪天
+    const synced = UCD.synced
+      ? ` <bdi class="ucd-synced" title="${esc(UCD.synced)}">${esc(t('ucd.updated', { date: md(parseYmd(UCD.synced)) }))}</bdi>`
+      : '';
+    const foot = `<p class="ucd-source"><a href="${esc(UCD.link)}" target="_blank" rel="noopener noreferrer">${esc(t('ucd.source'))}</a>${synced}</p>`;
+    if (side) {
+      return `<section class="card side-win side-ucd"><span class="eyebrow" aria-hidden="true">ucd · calendar</span>` +
+        `<h3 class="side-h">${esc(t('ucd.card'))}</h3>${body}${foot}</section>`;
+    }
+    return `<div class="card weeks-card ucd-card"><h3>${esc(t('ucd.card'))}</h3>${body}${foot}</div>`;
+  }
+  // 小窗里的那一张：日历正在看的那个月（周视图时是那一周），和日历旁边那张是同一段日期
+  function ucdSide() {
+    if (ui.view === 'week') {
+      const { start, end } = visibleRange();
+      return ucdCard(start, end, true);
+    }
+    return ucdCard(monthStart(ui.cursor), monthEnd(ui.cursor), true);
+  }
+
+  /* ================= 日历 ================= */
+  function visibleRange() {
+    if (ui.view === 'week') {
+      const mon = mondayOf(ui.cursor);
+      return { start: mon, end: addDays(mon, 6) };
+    }
+    const first = monthStart(ui.cursor);
+    const start = mondayOf(first);
+    const weeks = Math.ceil((dayDiff(start, monthEnd(first)) + 1) / 7);
+    return { start, end: addDays(start, weeks * 7 - 1), weeks };
+  }
+
+  function renderCalendar() {
+    $$('#page-calendar [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
+    if (ui.view === 'month') renderMonth(); else renderWeek();
+    document.dispatchEvent(new Event('claim:view'));     // 换了月份 / 周：侧边小窗里的校历（side.js）跟着换
+  }
+
+  const timeLabel = e => (e.start && e.end ? `${e.start} – ${e.end}` : (e.start || e.end || ''));
+  const scriptsLabel = e => t('entry.scriptsTimes', { n: fmtNum(e.count), count: e.count, w: fmtNum(e.weight) });
+
+  function chip(e) {
+    const T = TYPES[e.type];
+    const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), e.note].filter(Boolean).join(' · ');
+    return `<button type="button" class="chip t-${e.type}" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
+      `<span class="chip-name">${T.short}</span><span class="chip-qty">${fmtQty(e.type, qtyOf(e))}</span></button>`;
+  }
+
+  function entryRow(e) {
+    const T = TYPES[e.type];
+    const time = timeLabel(e);
+    const detail = e.type === 'correction' ? `<small>${esc(scriptsLabel(e))}</small>` : '';
+    return `<button type="button" class="entry t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
+      `<span class="entry-time${time ? '' : ' is-empty'}">${time || esc(t('cal.noTime'))}</span>` +
+      `<span class="entry-main"><span class="entry-type">${T.label}</span>` +
+      (e.note ? `<span class="entry-note">${esc(e.note)}</span>` : '') + `</span>` +
+      `<span class="entry-qty">${fmtQty(e.type, qtyOf(e))}${detail}</span>` +
+      `<span class="entry-pay">${esc(fmtMoney(payOf(e)))}</span></button>`;
+  }
+
+  function summaryCard(title, entries) {
+    const s = summarize(entries);
+    const rows = TYPE_KEYS.map(k => `<li class="t-${k}"><span class="dot"></span><span>${TYPES[k].label}</span>` +
+      `<span class="sum-qty">${fmtQty(k, s.byType[k].qty)}</span>` +
+      `<span class="sum-pay">${esc(fmtMoney(s.byType[k].pay))}</span></li>`).join('');
+    return `<div class="card sum-card"><div class="sum-head"><span class="sum-title">${esc(title)}</span>` +
+      `<span class="sum-sub">${esc(t('cal.records', { n: entries.length }))}</span></div>` +
+      `<div class="sum-total total-figure">${esc(fmtMoney(s.total))}</div>` + fxNote(s.total) +
+      `<ul class="sum-list">${rows}</ul></div>`;
+  }
+
+  // 一周的工作量简写，例如 "6 h · 16 item"
+  function weekQty(s) {
+    const hours = s.byType.invigilation.qty + s.byType.demonstration.qty;
+    const items = s.byType.correction.qty;
+    const parts = [];
+    if (hours) parts.push(`${fmtNum(hours)} h`);
+    if (items) parts.push(`${fmtNum(items)} item`);
+    return parts.join(' · ') || t('cal.noRecords');
+  }
+
+  function renderMonth() {
+    const first = monthStart(ui.cursor), last = monthEnd(ui.cursor);
+    const { start, end, weeks } = visibleRange();
+    const all = between(ymd(start), ymd(end));
+    const byDate = groupByDate(all);
+    const todayKey = ymd(today());
+
+    $('#cal-title').textContent = monthTitle(first);
+
+    // UCD 校历：每个格子顶上一条色带；同一阶段在一行里连成一条，名字只写在这一段的第一格
+    const ucd = ucdOn() ? Array.from({ length: weeks * 7 }, (_, i) => UCD.day(ymd(addDays(start, i)))) : null;
+    const runKey = i => (ucd[i].period ? ucd[i].period.key : '');
+
+    let cells = '';
+    for (let i = 0; i < weeks * 7; i++) {
+      const d = addDays(start, i), key = ymd(d), list = byDate.get(key) || [];
+      const cls = ['day'];
+      if (!sameMonth(d, first)) cls.push('is-out');
+      if (key === todayKey) cls.push('is-today');
+      const shown = list.length > 3 ? list.slice(0, 2) : list;
+      const more = list.length - shown.length;
+
+      let band = '', hol = '', holName = '';
+      if (ucd) {
+        const { period: p, holiday: h } = ucd[i];
+        if (p) {
+          const col = i % 7, tip = `${ucdLabel(p)} · ${rangeLabel(p.from, p.to)}`;
+          const head = col === 0 || runKey(i - 1) !== p.key;   // 这一行里这一段的第一格
+          let span = 1;
+          while (head && col + span < 7 && runKey(i + span) === p.key) span++;
+          band = `<span class="day-band p-${p.kind}${key === p.from ? ' is-start' : ''}${key === p.to ? ' is-end' : ''}" title="${esc(tip)}"` +
+            (head ? ` style="--span:${span}"><span class="band-label">${esc(ucdLabel(p))}</span>` : '>') + `</span>`;
+        } else {
+          band = '<span class="day-band"></span>';
+        }
+        if (h) {
+          cls.push('is-holiday');
+          holName = ` (${h.name})`;
+          hol = `<span class="day-hol" title="${esc(`${h.name} · ${holidayTag(h)}`)}">${esc(h.name)}</span>`;
+        }
+      }
+
+      cells += `<div class="${cls.join(' ')}" data-action="add" data-date="${key}">` + band +
+        `<button type="button" class="day-num" data-action="add" data-date="${key}" aria-label="${esc(t('cal.addOn', { date: md(d) }) + holName)}">${d.getDate()}</button>` +
+        hol + shown.map(chip).join('') +
+        (more ? `<button type="button" class="chip-more" data-action="open-week" data-date="${key}" title="${esc(t('cal.moreTitle'))}">${esc(t('cal.more', { n: more }))}</button>` : '') +
+        `</div>`;
+    }
+    $('#cal-main').innerHTML =
+      `<div class="month-head">${WEEKDAYS.map(w => `<span>${esc(w)}</span>`).join('')}</div>` +
+      `<div class="month-grid${ucd ? ' has-ucd' : ''}">${cells}</div>`;
+
+    const monthEntries = all.filter(e => e.date >= ymd(first) && e.date <= ymd(last));
+    let weekRows = '';
+    for (let w = 0; w < weeks; w++) {
+      const mon = addDays(start, w * 7), sun = addDays(mon, 6);
+      const s = summarize(all.filter(e => e.date >= ymd(mon) && e.date <= ymd(sun)));
+      const jump = mon < first ? first : mon;   // 跳到周视图时停在本月内的那一天
+      const stage = ucd && ucd[w * 7].period ? ` · ${ucdLabel(ucd[w * 7].period)}` : '';   // 这一周（按周一算）在校历上的阶段
+      weekRows += `<button type="button" class="week-row${s.n ? '' : ' is-empty'}" data-action="open-week" data-date="${ymd(jump)}">` +
+        `<span class="week-range">${esc(spanLabel(mon, sun))}</span><span class="week-pay">${esc(fmtMoney(s.total))}</span>` +
+        `<span class="week-no">${esc(t('cal.weekNo', { n: isoWeek(mon) }) + stage)}</span><span class="week-qty">${esc(weekQty(s))}</span></button>`;
+    }
+    $('#cal-aside').innerHTML =
+      summaryCard(t('cal.monthPay', { month: monthName(first) }), monthEntries) +
+      `<div class="card weeks-card"><h3>${esc(t('cal.weeklyPay'))}</h3>${weekRows}</div>` +
+      ucdCard(first, last);
+  }
+
+  function renderWeek() {
+    const { start: mon, end: sun } = visibleRange();
+    const list = between(ymd(mon), ymd(sun));
+    const byDate = groupByDate(list);
+    const todayKey = ymd(today());
+
+    $('#cal-title').innerHTML = `${esc(spanLabel(mon, sun))}<small>${sun.getFullYear()} · ${esc(t('cal.weekNo', { n: isoWeek(mon) }))}</small>`;
+
+    let rows = '';
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(mon, i), key = ymd(d), items = byDate.get(key) || [];
+      const isToday = key === todayKey;
+      // UCD 校历：这一天处在哪个阶段、是不是假日
+      let tags = '';
+      if (ucdOn()) {
+        const { period: p, holiday: h } = UCD.day(key);
+        if (p) tags += `<span class="ucd-tag p-${p.kind}" title="${esc(rangeLabel(p.from, p.to))}">${esc(ucdLabel(p))}</span>`;
+        if (h) tags += `<span class="ucd-tag p-hol" title="${esc(holidayTag(h))}">${esc(h.name)}</span>`;
+        if (tags) tags = `<span class="wday-tags">${tags}</span>`;
+      }
+      rows += `<div class="wday${isToday ? ' is-today' : ''}">` +
+        `<div class="wday-date"><span class="wday-name">${esc(WEEKDAYS[i])}${isToday ? `<i>${esc(t('cal.today'))}</i>` : ''}</span>` +
+        `<span class="wday-num">${esc(md(d))}</span>${tags}</div>` +
+        `<div class="wday-body">${items.map(entryRow).join('')}` +
+        `<button type="button" class="add-inline" data-action="add" data-date="${key}">+ ${esc(t('cal.addInline'))}</button></div></div>`;
+    }
+    $('#cal-main').innerHTML = `<div class="week">${rows}</div>`;
+
+    // 一周跨两个月时，两个月的工资都列出来
+    const months = sameMonth(mon, sun) ? [mon] : [mon, sun];
+    $('#cal-aside').innerHTML =
+      summaryCard(t('cal.weekPay', { n: isoWeek(mon) }), list) +
+      months.map(m => summaryCard(t('cal.monthPay', { month: monthName(m) }),
+        between(ymd(monthStart(m)), ymd(monthEnd(m))))).join('') +
+      ucdCard(mon, sun);
+  }
+
+  function shift(dir) {
+    if (ui.view === 'month') {
+      ui.cursor = new Date(ui.cursor.getFullYear(), ui.cursor.getMonth() + dir, 1);
+      ui.exact = false;
+    } else {
+      ui.cursor = addDays(ui.cursor, dir * 7);
+      ui.exact = true;
+    }
+    renderCalendar();
+  }
+
+  function setView(view) {
+    if (view === ui.view) return;
+    // 从月视图切到周视图：如果正看着本月，就直接到今天所在的那一周
+    if (view === 'week' && !ui.exact && sameMonth(today(), ui.cursor)) {
+      ui.cursor = today();
+      ui.exact = true;
+    }
+    ui.view = view;
+    renderCalendar();
+  }
+
+  function openWeek(dateStr) {
+    ui.cursor = parseYmd(dateStr);
+    ui.exact = true;
+    ui.view = 'week';
+    renderCalendar();
+  }
+
+  // 点「添加工作」按钮时默认填哪一天
+  function defaultAddDate() {
+    const td = today();
+    const { start, end } = visibleRange();
+    if (ui.view === 'month') return sameMonth(td, ui.cursor) ? td : monthStart(ui.cursor);
+    return td >= start && td <= end ? td : start;
+  }
+
+  /* ================= 申报统计 ================= */
+  function preset(name) {
+    const td = today();
+    let a, b;
+    if (name === 'this-week') { a = mondayOf(td); b = addDays(a, 6); }
+    else if (name === 'last-week') { a = addDays(mondayOf(td), -7); b = addDays(a, 6); }
+    else if (name === 'last-month') { a = new Date(td.getFullYear(), td.getMonth() - 1, 1); b = monthEnd(a); }
+    else if (name === 'all' && state.entries.length) {
+      const dates = state.entries.map(e => e.date).sort();
+      return { from: dates[0], to: dates[dates.length - 1] };
+    } else { a = monthStart(td); b = monthEnd(td); }
+    return { from: ymd(a), to: ymd(b) };
+  }
+
+  function syncRangeInputs() {
+    $('#range-start').value = ui.range.from;
+    $('#range-end').value = ui.range.to;
+  }
+
+  // 把范围切成一周一周 / 一月一月（首尾按范围截断）
+  function periods(kind, from, to) {
+    const a = parseYmd(from), b = parseYmd(to);
+    const out = [];
+    let cur = kind === 'week' ? mondayOf(a) : monthStart(a);
+    while (cur <= b && out.length < 600) {
+      const end = kind === 'week' ? addDays(cur, 6) : monthEnd(cur);
+      const s = cur < a ? a : cur, e = end > b ? b : end;
+      out.push({
+        label: kind === 'week' ? t('cal.weekNo', { n: isoWeek(cur) }) : monthTitle(cur),
+        span: `${ymd(s)} → ${ymd(e)}`,
+        from: ymd(s), to: ymd(e),
+      });
+      cur = kind === 'week' ? addDays(cur, 7) : new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    }
+    return out;
+  }
+
+  function detailTable(list, s) {
+    const rows = list.map(e => {
+      const extra = e.type === 'correction' ? `<small class="pre">${esc(scriptsLabel(e))} =</small>` : '';
+      return `<tr data-action="edit" data-id="${esc(e.id)}" tabindex="0">` +
+        `<td class="num">${e.date}<small>${esc(weekday(parseYmd(e.date)))}</small></td>` +
+        `<td class="num">${timeLabel(e) || '<span class="muted">—</span>'}</td>` +
+        `<td><span class="badge t-${e.type}">${TYPES[e.type].label}</span></td>` +
+        `<td class="r num">${extra}<strong>${fmtQty(e.type, qtyOf(e))}</strong></td>` +
+        `<td class="note" title="${esc(e.note)}">${esc(e.note)}</td>` +
+        `<td class="r num">${esc(fmtMoney(payOf(e)))}</td></tr>`;
+    }).join('');
+    return `<table class="table"><thead><tr><th>${esc(t('th.date'))}</th><th>${esc(t('th.time'))}</th><th>${esc(t('th.work'))}</th>` +
+      `<th class="r">${esc(t('th.qty'))}</th><th>${esc(t('th.note'))}</th><th class="r">${esc(t('th.amount'))}</th></tr></thead>` +
+      `<tbody>${rows}</tbody>` +
+      `<tfoot><tr><td colspan="5">${esc(t('th.total'))}</td><td class="r num">${esc(fmtMoney(s.total))}</td></tr></tfoot></table>`;
+  }
+
+  function groupTable(kind, list, s, from, to) {
+    let groups = periods(kind, from, to).map(p => ({
+      p, s: summarize(list.filter(e => e.date >= p.from && e.date <= p.to)),
+    }));
+    if (groups.length > 60) groups = groups.filter(g => g.s.n);   // 范围很长时只列有记录的
+    const cell = (k, b) => `<td class="r num${b.qty ? '' : ' zero'}">${fmtQty(k, b.qty)}</td>`;
+    const rows = groups.map(g => `<tr><td>${esc(g.p.label)}</td><td class="num muted">${g.p.span}</td>` +
+      TYPE_KEYS.map(k => cell(k, g.s.byType[k])).join('') +
+      `<td class="r num${g.s.n ? '' : ' zero'}">${esc(fmtMoney(g.s.total))}</td></tr>`).join('');
+    return `<table class="table"><thead><tr><th>${esc(t(kind === 'week' ? 'th.week' : 'th.month'))}</th><th>${esc(t('th.span'))}</th>` +
+      TYPE_KEYS.map(k => `<th class="r">${TYPES[k].label}</th>`).join('') + `<th class="r">${esc(t('th.pay'))}</th></tr></thead>` +
+      `<tbody>${rows}</tbody><tfoot><tr><td colspan="2">${esc(t('th.total'))}</td>` +
+      TYPE_KEYS.map(k => `<td class="r num">${fmtQty(k, s.byType[k].qty)}</td>`).join('') +
+      `<td class="r num">${esc(fmtMoney(s.total))}</td></tr></tfoot></table>`;
+  }
+
+  function renderStats() {
+    const body = $('#stats-body');
+    const { from, to } = ui.range;
+
+    for (const b of $$('#page-stats [data-preset]')) {
+      const p = preset(b.dataset.preset);
+      b.setAttribute('aria-pressed', String(p.from === from && p.to === to));
+    }
+
+    if (!isDate(from) || !isDate(to)) { body.innerHTML = `<div class="card empty">${esc(t('stats.pick'))}</div>`; return; }
+    if (from > to) { body.innerHTML = `<div class="card empty">${esc(t('stats.bad'))}</div>`; return; }
+
+    const list = between(from, to);
+    const s = summarize(list);
+    const days = dayDiff(parseYmd(from), parseYmd(to)) + 1;
+    const meta = t('stats.meta', { days: t('stats.days', { n: days }), entries: t('cal.records', { n: list.length }) });
+
+    const tiles = TYPE_KEYS.map(k => {
+      const b = s.byType[k], T = TYPES[k];
+      const count = k === 'correction'
+        ? t('stats.scripts', { n: fmtNum(b.scripts), count: b.scripts })
+        : t('stats.times', { n: b.n });
+      const rate = b.custom ? t('stats.customRate') : `${fmtRate(state.settings.rates[k])} / ${T.unit}`;
+      return `<div class="card tile t-${k}">` +
+        `<div class="tile-label"><span class="dot"></span>${T.label}<small>${esc(t(`type.${k}`))}</small></div>` +
+        `<div class="tile-value">${fmtNum(b.qty)}<span class="tile-unit">${T.unit}</span></div>` +
+        `<div class="tile-foot"><span>${esc(count)} · <bdi>${esc(rate)}</bdi></span><span class="num">${esc(fmtMoney(b.pay))}</span></div></div>`;
+    }).join('');
+
+    const table = !list.length
+      ? `<div class="empty">${esc(t('stats.empty'))}</div>`
+      : `<div class="table-wrap">${ui.group === 'detail' ? detailTable(list, s) : groupTable(ui.group, list, s, from, to)}</div>`;
+
+    const seg = [['detail', 'group.detail'], ['week', 'group.week'], ['month', 'group.month']].map(([k, key]) =>
+      `<button type="button" data-group="${k}" aria-pressed="${ui.group === k}">${esc(t(key))}</button>`).join('');
+
+    body.innerHTML =
+      `<div class="stats-head"><div><h2>${esc(t('stats.title'))}</h2>` +
+      `<p class="range-line"><bdi class="num">${from} – ${to}</bdi> · ${esc(meta)}</p></div>` +
+      `<div class="stats-actions"><button type="button" class="btn" data-action="copy-summary">${esc(t('stats.copy'))}</button>` +
+      `<button type="button" class="btn" data-action="export-csv">${esc(t('stats.csv'))}</button></div></div>` +
+      `<div class="tiles">${tiles}` +
+      // 和前面三张卡片一样：英文名 + 界面语言的名称（英文界面时两者一样，只写一次）
+      `<div class="card tile tile-total"><div class="tile-label"><span class="dot" style="--c: var(--accent)"></span>Total pay` +
+      (prefs.lang === 'en' ? '' : `<small>${esc(t('stats.total'))}</small>`) + `</div>` +
+      `<div class="tile-value total-figure">${esc(fmtMoney(s.total))}</div>` + fxNote(s.total) +
+      `<div class="tile-foot"><span>${esc(t('cal.records', { n: list.length }))}</span></div></div></div>` +
+      `<div class="card table-card"><div class="table-head"><h3>${esc(t('stats.records'))}</h3>` +
+      `<div class="segmented" role="group" aria-label="${esc(t('stats.groupAria'))}">${seg}</div></div>${table}</div>`;
+  }
+
+  function summaryText() {
+    const { from, to } = ui.range;
+    const s = summarize(between(from, to));
+    const lines = [t('sum.period', { from, to })];
+    for (const k of TYPE_KEYS) {
+      const b = s.byType[k];
+      const extra = k === 'correction' ? t('sum.scripts', { n: fmtNum(b.scripts), count: b.scripts }) : '';
+      lines.push(t('sum.line', { type: TYPES[k].label, qty: fmtQty(k, b.qty), extra, pay: fmtMoney(b.pay) }));
+    }
+    lines.push(t('sum.total', { v: fmtMoney(s.total) }));
+    return lines.join('\n');
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { /* 忽略 */ }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function download(filename, content, mime) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportCsv() {
+    const { from, to } = ui.range;
+    const list = between(from, to);
+    if (!list.length) return toast(t('toast.csvNone'));
+    const cell = v => {
+      let s = String(v);
+      if (typeof v === 'string' && /^[=+\-@]/.test(s)) s = "'" + s;   // 避免被表格软件当成公式
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const head = ['date', 'weekday', 'start', 'end', 'type', 'qty', 'unit', 'count', 'weight', 'rate', 'amount', 'note'].map(k => t(`csv.${k}`));
+    const rows = list.map(e => [
+      e.date, weekday(parseYmd(e.date)), e.start, e.end, TYPES[e.type].label,
+      round2(qtyOf(e)), TYPES[e.type].unit,
+      e.type === 'correction' ? e.count : '', e.type === 'correction' ? e.weight : '',
+      rateOf(e), payOf(e), e.note,
+    ]);
+    const csv = [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+    download(`claim_${from}_${to}.csv`, '﻿' + csv, 'text/csv;charset=utf-8');
+    toast(t('toast.csvDone'));
+  }
+
+  /* ================= 设置 ================= */
+  function syncCurrency() {
+    $$('[data-cur]').forEach(el => { el.textContent = state.settings.currency; });
+  }
+
+  function renderSettings() {
+    for (const k of TYPE_KEYS) $(`[data-rate="${k}"]`).value = state.settings.rates[k] || '';
+    const n = state.entries.length;
+    $('#data-count').innerHTML = esc(t('set.dataCount', { n: '\u0000', count: n })).replace('\u0000', `<strong class="num">${n}</strong>`);
+    applyTheme();
+    syncCurrency();
+    renderRemSettings();
+    renderUcdUpdate();
+  }
+
+  // 设置里 UCD 校历的更新那一块：哪天更新过、填的 API 密钥、上一次「立即更新」的结果
+  function renderUcdUpdate() {
+    $('#ucd-update').hidden = !ucdOn();
+    if (!UCD) return;
+    $('#ucd-sync').textContent = UCD.synced ? t('ucd.updated', { date: md(parseYmd(UCD.synced)) }) : '';
+    // 发布到网上时由网站代取，不用密钥，密钥那两行就不显示；本机打开、或者网站没有代取服务时才要
+    $('#ucd-key-field').hidden = $('#ucd-key-hint').hidden = !UCD.needsKey;
+    if (document.activeElement !== $('#ucd-key')) $('#ucd-key').value = UCD.getKey();
+    $('#ucd-status').textContent = ucdMsg ? t(ucdMsg.key) : '';
+    $('#ucd-status').classList.toggle('is-error', !!(ucdMsg && ucdMsg.error));
+  }
+
+  function exportBackup() {
+    download(`claim-backup-${ymd(today())}.json`, JSON.stringify(state, null, 2), 'application/json');
+    toast(t('toast.exported'));
+  }
+
+  async function importBackup(file) {
+    let data;
+    try { data = JSON.parse(await file.text()); } catch { data = null; }
+    if (!data || !Array.isArray(data.entries)) return toast(t('toast.importBad'));
+    const next = normalize(data);
+    // 有计划之前导出的备份里没有 plans：这台设备上的计划原样留着；有 plans 的备份连计划一起替换
+    const withPlans = Array.isArray(data.plans);
+    if (!withPlans) next.plans = state.plans;
+    let text = t('imp.text', { a: next.entries.length, b: state.entries.length });
+    if (withPlans && (next.plans.length || state.plans.length)) {
+      text += ' ' + t('plan.impNote', { a: next.plans.length, b: state.plans.length });
+    }
+    const ok = await ask({
+      title: t('imp.title'),
+      text,
+      ok: t('imp.ok'),
+    });
+    if (!ok) return;
+    state = next;
+    save();
+    refresh();
+    toast(t('toast.imported', { n: next.entries.length }));
+  }
+
+  async function clearData() {
+    if (!state.entries.length) return toast(t('clr.none'));
+    const ok = await ask({
+      title: t('clr.title'),
+      text: t('clr.text', { n: state.entries.length }),
+      ok: t('clr.ok'),
+      danger: true,
+    });
+    if (!ok) return;
+    state.entries = [];
+    save();
+    refresh();
+    toast(t('toast.cleared'));
+  }
+
+  /* ================= 提醒 ================= */
+  // 每周更新提醒：每周选定的那天提醒补记工作；月末申报提醒：每月最后 N 天提醒提交 / 修改 claim hours。
+  // 提醒到期后显示在页面顶部，点「知道了」记下日期（weeklyAck / monthlyAck），到下一次才再出现。
+  // 打开了系统通知时，页面开着但不在眼前（切到别的标签页、最小化）也会弹出一条系统通知。
+  const REM_DAYS = [1, 2, 3, 5, 7];
+  const NOTIFY_FROM_HOUR = 9;   // 系统通知不在半夜弹出，早上 9 点以后才发
+  // 自己写的提醒标题和内容（留空就用默认文字）；月末提醒里的 {n} 会换成本月剩余天数
+  const REM_CUSTOM = ['weeklyTitle', 'weeklyText', 'monthlyTitle', 'monthlyText'];
+  const REM_CUSTOM_MAX = 300;
+
+  function normalizeRem(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const notified = r.notified && typeof r.notified === 'object' ? r.notified : {};
+    const custom = r.custom && typeof r.custom === 'object' ? r.custom : {};
+    return {
+      weekly: typeof r.weekly === 'boolean' ? r.weekly : true,
+      weekday: Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday <= 6 ? r.weekday : 5,   // 0 = 周日，默认周五
+      monthly: typeof r.monthly === 'boolean' ? r.monthly : true,
+      monthDays: REM_DAYS.includes(r.monthDays) ? r.monthDays : 3,
+      notify: r.notify === true,
+      // 第一次使用时不补之前错过的每周提醒；月末提醒如果正在提醒期内就直接显示
+      weeklyAck: isDate(r.weeklyAck) ? r.weeklyAck : ymd(addDays(today(), -1)),
+      monthlyAck: isDate(r.monthlyAck) ? r.monthlyAck : '',
+      notified: {
+        weekly: isDate(notified.weekly) ? notified.weekly : '',
+        monthly: isDate(notified.monthly) ? notified.monthly : '',
+      },
+      custom: Object.fromEntries(REM_CUSTOM.map(k =>
+        [k, typeof custom[k] === 'string' ? custom[k].slice(0, REM_CUSTOM_MAX) : ''])),
+    };
+  }
+  function loadRem() {
+    try { return normalizeRem(JSON.parse(localStorage.getItem(REM_KEY))); }
+    catch { return normalizeRem(null); }
+  }
+  function saveRem() {
+    try { localStorage.setItem(REM_KEY, JSON.stringify(rem)); } catch { /* 忽略 */ }
+    document.dispatchEvent(new Event('claim:prefs'));   // 云同步（sync.js）把改动传给其他设备
+  }
+
+  // 云同步（sync.js）用：提醒的设置、自己写的文字、「知道了」的日期跟着同步码走。
+  // 系统通知的开关（notify，要这台设备的浏览器同意）和发过的系统通知（notified）只属于这台设备
+  const REM_SYNC = ['weekly', 'weekday', 'monthly', 'monthDays', 'weeklyAck', 'monthlyAck', 'custom'];
+  const pickRem = r => Object.fromEntries(REM_SYNC.map(k => [k, k === 'custom' ? { ...r.custom } : r[k]]));
+  const cleanRem = raw => pickRem(normalizeRem(raw));
+  function applyRem(sub) {
+    if (!sub || typeof sub !== 'object') return;
+    rem = normalizeRem({ ...rem, ...cleanRem(sub) });
+    saveRem();
+    renderReminders();
+    if (ui.tab === 'settings') renderRemSettings();
+  }
+
+  let rem = loadRem();
+  saveRem();   // 第一次使用时把起点日期存下来
+
+  // 最近一个（含今天）每周提醒日
+  const weeklyDue = d => addDays(d, -((d.getDay() - rem.weekday + 7) % 7));
+  // 某个月开始月末提醒的那一天（最后 N 天的第一天）
+  const monthlyStart = d => addDays(monthEnd(d), -(rem.monthDays - 1));
+
+  // 现在该显示的提醒。due 是这次提醒的起始日期，用来判断「知道了」和系统通知有没有处理过这一次
+  function activeReminders() {
+    const td = today();
+    const out = [];
+    if (rem.weekly) {
+      const due = ymd(weeklyDue(td));
+      if (rem.weeklyAck < due) out.push({ kind: 'weekly', due });
+    }
+    if (rem.monthly) {
+      const start = monthlyStart(td);
+      if (td >= start && rem.monthlyAck < ymd(start)) {
+        out.push({ kind: 'monthly', due: ymd(start), left: dayDiff(td, monthEnd(td)) + 1 });
+      }
+    }
+    return out;
+  }
+
+  // 下一次提醒的日期；正在提醒时返回 null
+  function nextReminder(kind) {
+    const td = today();
+    if (kind === 'weekly') {
+      const due = weeklyDue(td);
+      return rem.weeklyAck < ymd(due) ? null : addDays(due, 7);
+    }
+    const start = monthlyStart(td);
+    if (td < start) return start;
+    if (rem.monthlyAck < ymd(start)) return null;
+    return monthlyStart(new Date(td.getFullYear(), td.getMonth() + 1, 1));
+  }
+  const nextLabel = kind => {
+    const d = nextReminder(kind);
+    return d ? t('rem.next', { date: F.day.format(d) }) : t('rem.active');
+  };
+
+  // 提醒的标题和内容：优先用自己写的，留空就用默认文字
+  function reminderContent(r) {
+    const own = part => {
+      const s = (rem.custom[r.kind + part] || '').trim();
+      return r.left === undefined ? s : s.replace(/\{n\}/g, r.left);
+    };
+    if (r.kind === 'weekly') {
+      return { title: own('Title') || t('rem.weeklyTitle'), text: own('Text') || t('rem.weeklyText'), go: t('rem.weeklyGo') };
+    }
+    return {
+      title: own('Title') || t('rem.monthlyTitle'),
+      text: own('Text') || (r.left > 1 ? t('rem.monthlyLeft', { n: r.left }) : t('rem.monthlyLastDay')),
+      go: t('rem.monthlyGo'),
+    };
+  }
+
+  const BELL = '<svg class="reminder-icon" viewBox="0 0 16 16" aria-hidden="true">' +
+    '<path d="M3.2 11.6h9.6l-1.3-1.7V7.1a3.5 3.5 0 0 0-7 0v2.8z"/><path d="M6.6 13.7a1.5 1.5 0 0 0 2.8 0"/></svg>';
+
+  // 顶部提醒的「指纹」：日期或提醒内容变了才需要重画
+  const remSigOf = list => ymd(today()) + '|' + list.map(r => `${r.kind}:${r.due}:${r.left || ''}`).join(',');
+  let remSig = '';
+  // 一条提醒的样子；设置页的预览用同一个样子，只是不带按钮
+  function reminderBanner(r, withActions = true) {
+    const c = reminderContent(r);
+    return `<div class="banner reminder" data-rem="${r.kind}">${BELL}` +
+      `<div class="reminder-body"><strong class="reminder-title">${esc(c.title)}</strong>` +
+      `<span class="reminder-text">${esc(c.text)}</span></div>` +
+      (withActions ? `<div class="reminder-actions">` +
+        `<button type="button" class="btn btn-sm" data-action="rem-go" data-rem="${r.kind}">${esc(c.go)}</button>` +
+        `<button type="button" class="btn btn-sm btn-plain" data-action="rem-dismiss" data-rem="${r.kind}">${esc(t('rem.dismiss'))}</button>` +
+        `</div>` : '') +
+      `</div>`;
+  }
+
+  function renderReminders(list = activeReminders()) {
+    remSig = remSigOf(list);
+    $('#reminders').innerHTML = list.map(r => reminderBanner(r)).join('');
+  }
+
+  // 设置页「修改提醒内容」：输入框的默认文字（占位）、改过的小点、预览（月末提醒按提醒期第一天的剩余天数预览）
+  function renderRemPreview(kind) {
+    const r = kind === 'weekly' ? { kind } : { kind, left: rem.monthDays };
+    $(`[data-rem-preview="${kind}"]`).innerHTML = reminderBanner(r, false);
+    $(`.rem-custom[data-rem="${kind}"]`).classList.toggle('is-custom',
+      !!(rem.custom[kind + 'Title'].trim() || rem.custom[kind + 'Text'].trim()));
+  }
+
+  function syncRemCustom() {
+    const ph = {
+      weeklyTitle: t('rem.weeklyTitle'),
+      weeklyText: t('rem.weeklyText'),
+      monthlyTitle: t('rem.monthlyTitle'),
+      monthlyText: t('rem.monthlyLeft', { n: '{n}', count: 5 }),   // 占位里留着 {n}，顺便说明它的用法
+    };
+    for (const el of $$('[data-rem-custom]')) {
+      const k = el.dataset.remCustom;
+      el.placeholder = ph[k];
+      if (el !== document.activeElement) el.value = rem.custom[k];
+    }
+    renderRemPreview('weekly');
+    renderRemPreview('monthly');
+  }
+
+  function remReset(kind) {
+    rem.custom[kind + 'Title'] = '';
+    rem.custom[kind + 'Text'] = '';
+    remChanged();
+  }
+
+  function fillRemSelects() {
+    // 周一开头；2024-01-01 是周一，所以 1 号到 7 号正好是周一到周日
+    $('#rem-weekday').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(v =>
+      `<option value="${v}">${esc(cap(F.wdLong.format(new Date(2024, 0, v || 7))))}</option>`).join('');
+    $('#rem-days').innerHTML = REM_DAYS.map(n => `<option value="${n}">${esc(t('rem.lastDays', { n }))}</option>`).join('');
+    $('#rem-weekday').value = String(rem.weekday);
+    $('#rem-days').value = String(rem.monthDays);
+  }
+
+  const canNotify = () => 'Notification' in window && Notification.permission === 'granted';
+
+  function renderRemSettings() {
+    $('#rem-weekly').checked = rem.weekly;
+    $('#rem-weekday').value = String(rem.weekday);
+    $('#rem-weekday').disabled = !rem.weekly;
+    $('#rem-weekly-next').textContent = rem.weekly ? nextLabel('weekly') : '';
+    $('#rem-monthly').checked = rem.monthly;
+    $('#rem-days').value = String(rem.monthDays);
+    $('#rem-days').disabled = !rem.monthly;
+    $('#rem-monthly-next').textContent = rem.monthly ? nextLabel('monthly') : '';
+    $('#rem-notify').checked = rem.notify && canNotify();
+    syncRemCustom();
+  }
+
+  // 改了每周提醒的设置，从今天起生效：之前已经过去的提醒日不再补提醒（今天正好是提醒日的话照常提醒）
+  function restartWeekly() {
+    const yesterday = ymd(addDays(today(), -1));
+    if (rem.weeklyAck < yesterday) rem.weeklyAck = yesterday;
+  }
+
+  function remChanged() {
+    saveRem();
+    renderReminders();
+    renderRemSettings();
+  }
+
+  async function setNotify(on) {
+    if (on) {
+      let perm = 'denied';
+      if ('Notification' in window) {
+        perm = Notification.permission;
+        if (perm === 'default') {
+          try { perm = await Notification.requestPermission(); } catch { perm = 'denied'; }
+        }
+      }
+      on = perm === 'granted';
+      if (!on) toast(t('rem.notifyOff'));
+    }
+    rem.notify = on;
+    remChanged();
+    tickReminders();
+  }
+
+  function remGo(kind) {
+    if (kind === 'weekly') {
+      ui.view = 'week';
+      ui.cursor = today();
+      ui.exact = true;
+      return setTab('calendar');
+    }
+    ui.range = preset('this-month');
+    setTab('stats');
+  }
+
+  function remDismiss(kind) {
+    rem[kind === 'weekly' ? 'weeklyAck' : 'monthlyAck'] = ymd(today());
+    remChanged();
+    const next = nextReminder(kind);
+    if (next) toast(t('rem.next', { date: F.day.format(next) }));
+  }
+
+  // 页面开着但不在眼前时发系统通知；正看着页面就不发（顶部已经有提醒了），只记下这一次已经处理过
+  function maybeNotify(list) {
+    if (!rem.notify || !canNotify()) return;
+    const away = document.hidden || !document.hasFocus();
+    let changed = false;
+    for (const r of list) {
+      if (rem.notified[r.kind] === r.due) continue;
+      if (away && new Date().getHours() < NOTIFY_FROM_HOUR) continue;
+      rem.notified[r.kind] = r.due;
+      changed = true;
+      if (!away) continue;
+      const c = reminderContent(r);
+      try {
+        const n = new Notification(c.title, { body: c.text, tag: `cs-claim-tool:${r.kind}` });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch { /* 有的浏览器（例如手机）只能在 Service Worker 里发通知 */ }
+    }
+    if (changed) saveRem();
+  }
+
+  // 页面一直开着时定时检查：跨过午夜、到了提醒日都会更新顶部的提醒
+  function tickReminders() {
+    const list = activeReminders();
+    if (remSigOf(list) !== remSig) {
+      renderReminders(list);
+      if (ui.tab === 'settings') renderRemSettings();
+    }
+    maybeNotify(list);
+  }
+
+  /* ================= 添加 / 编辑弹窗 ================= */
+  const dlg = $('#entry-dialog');
+  const form = $('#entry-form');
+  let editingId = null;
+  let weightAuto = false;     // 权重是不是自动沿用上次的（用户手动改过就不再自动覆盖）
+  let repeatPicked = false;   // 这次弹窗里有没有自己选过「重复」
+  const REPEAT_REQUIRED = new Set(['demonstration']);   // 新增这些类型时必须选是否重复、多久一次
+
+  // 重复的日期（不含第一次）：w1–w4 = 每 1–4 周；m1 = 每月同一天，没有这一天的月份用月底
+  function repeatDates(date, every, count) {
+    const base = parseYmd(date), out = [];
+    if (!/^(w[1-4]|m1)$/.test(every)) return out;
+    for (let i = 1; i <= count; i++) {
+      if (every === 'm1') {
+        const d = new Date(base.getFullYear(), base.getMonth() + i, 1);
+        d.setDate(Math.min(base.getDate(), monthEnd(d).getDate()));
+        out.push(ymd(d));
+      } else {
+        out.push(ymd(addDays(base, i * 7 * Number(every[1]))));
+      }
+    }
+    return out;
+  }
+
+  // 一条工作在当天占用的时段（分钟）；只填了开始时间时按时长推算结束；没有时间的不参与比较
+  function spanOf(e) {
+    if (!isTime(e.start)) return null;
+    const s = toMin(e.start);
+    if (isTime(e.end)) return [s, toMin(e.end)];
+    return e.type !== 'correction' && e.hours > 0 ? [s, s + Math.round(e.hours * 60)] : null;
+  }
+
+  // 在这些日期里，和 entry 的时段有重叠的第一条其他工作（首尾相接不算重叠）
+  function findOverlap(entry, dates) {
+    const span = spanOf(entry);
+    if (!span) return null;
+    const days = new Set(dates);
+    return sortEntries(state.entries).find(o => {
+      if (o.id === entry.id || !days.has(o.date)) return false;
+      const s = spanOf(o);
+      return !!s && s[0] < span[1] && span[0] < s[1];
+    }) || null;
+  }
+
+  // 每份作业的权重不同：按「课程 / 作业」找这份作业上一次批改时用的权重
+  function lastWeightFor(note) {
+    const key = note.trim().toLowerCase();
+    if (!key) return null;
+    let best = null;
+    for (const e of state.entries) {
+      if (e.type !== 'correction' || e.id === editingId || e.note.trim().toLowerCase() !== key) continue;
+      if (!best || e.date > best.date) best = e;
+    }
+    return best ? best.weight : null;
+  }
+
+  function showWeightNote() {
+    const el = $('#weight-note');
+    el.hidden = !weightAuto;
+    if (weightAuto) el.textContent = t('entry.weightReused', { note: form.elements.note.value.trim() });
+  }
+
+  function maybeReuseWeight() {
+    const f = form.elements;
+    if (f.type.value !== 'correction') return;
+    if (f.weight.value !== '' && !weightAuto) return;
+    const w = lastWeightFor(f.note.value);
+    if (w !== null) {
+      f.weight.value = w;
+      weightAuto = true;
+    } else if (weightAuto) {
+      f.weight.value = '';
+      weightAuto = false;
+    }
+    showWeightNote();
+  }
+
+  function fillNoteList() {
+    const seen = new Map();
+    for (const e of sortEntries(state.entries).reverse()) {
+      const n = e.note.trim();
+      if (n && !seen.has(n.toLowerCase())) seen.set(n.toLowerCase(), n);
+    }
+    $('#note-list').innerHTML = [...seen.values()].slice(0, 40).map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+
+  function openEntry({ id = null, date = null } = {}) {
+    const e = id ? state.entries.find(x => x.id === id) : null;
+    if (id && !e) return;
+    editingId = e ? e.id : null;
+    weightAuto = false;
+    repeatPicked = false;
+    const f = form.elements;
+    form.reset();
+    f.type.value = e ? e.type : ui.lastType;
+    f.date.value = e ? e.date : (date || ymd(defaultAddDate()));
+    f.start.value = e ? e.start : '';
+    f.end.value = e ? e.end : '';
+    f.hours.value = e && e.type !== 'correction' ? e.hours : '';
+    f.count.value = e && e.type === 'correction' ? e.count : '';
+    f.weight.value = e && e.type === 'correction' ? e.weight : '';
+    f.note.value = e ? e.note : '';
+    f.rate.value = e && e.rate !== null ? e.rate : '';
+    $('#repeat-field').hidden = !!e;
+    $('#entry-delete').hidden = !e;
+    $('#entry-error').hidden = true;
+    fillNoteList();
+    refreshDialogText();
+    dlg.showModal();
+    // 默认焦点会落在右上角的关闭按钮上，按回车就把弹窗关了；改为落在工作类型上
+    const checked = $('input[name="type"]:checked', form);
+    if (checked) checked.focus();
+  }
+
+  function refreshDialogText() {
+    $('#entry-title').textContent = t(editingId ? 'entry.edit' : 'entry.add');
+    $$('[data-rep-n]', form).forEach(o => { o.textContent = t('rep.everyN', { n: Number(o.dataset.repN) }); });
+    showWeightNote();
+    syncForm();
+  }
+
+  // 根据工作类型切换输入项，并刷新「可申报 / 预计工资」预览
+  function syncForm() {
+    const f = form.elements;
+    const type = f.type.value;
+    const isItem = type === 'correction';
+    $('[data-for="hours"]', form).hidden = isItem;
+    $('[data-for="items"]', form).hidden = !isItem;
+    $$('.time-optional', form).forEach(el => { el.hidden = !isItem; });
+
+    // 重复：新增 Demonstration 时必须选（「请选择」占位），其他类型默认不重复
+    const must = !editingId && REPEAT_REQUIRED.has(type);
+    f.repeatEvery.options[0].hidden = !must;
+    if (!repeatPicked) f.repeatEvery.value = must ? '' : 'none';
+    $('#repeat-required').hidden = !must;
+    $('#repeat-optional').hidden = must;
+    const every = f.repeatEvery.value;
+    const repeating = !editingId && !!every && every !== 'none';
+    $('#repeat-more').hidden = !repeating;
+    if (repeating) {
+      const n = Math.min(52, Math.floor(num(f.repeat.value)));
+      const dates = isDate(f.date.value) && n > 0 ? repeatDates(f.date.value, every, n) : [];
+      $('#repeat-last').textContent = dates.length ? t('rep.last', { date: F.day.format(parseYmd(dates[dates.length - 1])) }) : '';
+    }
+
+    const def = state.settings.rates[type];
+    f.rate.placeholder = t('entry.rateDefault', { v: F.money.format(def) });
+    $('#rate-unit').textContent = `/ ${TYPES[type].unit}`;
+
+    const qty = isItem ? num(f.count.value) * num(f.weight.value) : num(f.hours.value);
+    const rate = f.rate.value === '' ? def : num(f.rate.value);
+    $('#item-total').textContent = fmtQty('correction', num(f.count.value) * num(f.weight.value));
+    $('#entry-preview').innerHTML = qty > 0
+      ? `<span>${esc(t('prev.claimable'))}<strong>${fmtQty(type, qty)}</strong></span>` +
+        `<span>${esc(t('prev.pay'))}<strong>${esc(fmtMoney(qty * rate))}</strong></span>`
+      : `<span>${esc(t(isItem ? 'prev.hintItems' : 'prev.hintHours'))}</span>`;
+  }
+
+  form.addEventListener('input', ev => {
+    const f = form.elements;
+    const target = ev.target;
+    // 起止时间都填了就自动算时长；之后仍可手动改
+    if ((target === f.start || target === f.end) && isTime(f.start.value) && isTime(f.end.value)) {
+      const minutes = toMin(f.end.value) - toMin(f.start.value);
+      if (minutes > 0) f.hours.value = round2(minutes / 60);
+    }
+    if (target === f.weight) { weightAuto = false; showWeightNote(); }
+    if (target === f.repeatEvery) repeatPicked = true;
+    if (target === f.note || target.name === 'type') maybeReuseWeight();
+    $('#entry-error').hidden = true;
+    syncForm();
+  });
+
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const f = form.elements;
+    const type = f.type.value;
+    const fail = (key, vars) => { const el = $('#entry-error'); el.textContent = t(key, vars); el.hidden = false; };
+
+    if (!TYPES[type]) return fail('err.type');
+    if (!isDate(f.date.value)) return fail('err.date');
+    const start = isTime(f.start.value) ? f.start.value : '';
+    const end = isTime(f.end.value) ? f.end.value : '';
+    if (start && end && toMin(end) <= toMin(start)) return fail('err.time');
+
+    const entry = {
+      id: editingId || uid(),
+      date: f.date.value, type, start, end,
+      hours: 0, count: 0, weight: 1,
+      note: f.note.value.trim(),
+      rate: f.rate.value === '' ? null : num(f.rate.value),
+    };
+    if (type === 'correction') {
+      entry.count = num(f.count.value);
+      entry.weight = num(f.weight.value);
+      if (!(entry.count > 0)) return fail('err.count');
+      if (!(entry.weight > 0)) return fail('err.weight');
+    } else {
+      entry.hours = round2(num(f.hours.value));
+      if (!(entry.hours > 0)) return fail('err.hours');
+      if (entry.hours > 24) return fail('err.hoursMax');
+    }
+
+    // 重复（只在新增时）：Demonstration 必须选；选了重复就要填再加几次
+    const every = editingId ? 'none' : f.repeatEvery.value;
+    if (!every) { f.repeatEvery.focus(); return fail('err.repeat'); }
+    const count = every === 'none' ? 0 : Math.min(52, Math.floor(num(f.repeat.value)));
+    if (every !== 'none' && count < 1) { f.repeat.focus(); return fail('err.repeatCount'); }
+    const more = repeatDates(entry.date, every, count);
+
+    // 同一天的工作时间不能重叠（每一次重复都要检查）
+    const clash = findOverlap(entry, [entry.date, ...more]);
+    if (clash) {
+      return fail('err.overlap', { date: F.day.format(parseYmd(clash.date)), time: timeLabel(clash), type: TYPES[clash.type].label });
+    }
+
+    let added = 0;
+    if (editingId) {
+      const i = state.entries.findIndex(x => x.id === editingId);
+      if (i >= 0) state.entries[i] = entry; else state.entries.push(entry);
+    } else {
+      state.entries.push(entry);
+      added = 1;
+      for (const date of more) {
+        state.entries.push({ ...entry, id: uid(), date });
+        added++;
+      }
+    }
+    ui.lastType = type;
+    save();
+
+    // 保存的日期不在当前画面里时，把日历翻过去
+    if (ui.tab === 'calendar') {
+      const { start: vs, end: ve } = visibleRange();
+      const d = parseYmd(entry.date);
+      if (d < vs || d > ve) { ui.cursor = d; ui.exact = true; }
+    }
+    dlg.close();
+    refresh();
+    toast(added > 1 ? t('toast.addedN', { n: added }) : added ? t('toast.added') : t('toast.updated'));
+  });
+
+  async function deleteEditing() {
+    if (!editingId) return;
+    const ok = await ask({ title: t('del.title'), text: t('del.text'), ok: t('btn.delete'), danger: true });
+    if (!ok) return;
+    state.entries = state.entries.filter(e => e.id !== editingId);
+    save();
+    dlg.close();
+    refresh();
+    toast(t('toast.deleted'));
+  }
+
+  /* ================= 确认框与提示条 ================= */
+  function ask({ title, text, ok, danger = false }) {
+    return new Promise(resolve => {
+      const d = $('#confirm-dialog');
+      $('#confirm-title').textContent = title;
+      $('#confirm-text').textContent = text;
+      const okBtn = $('#confirm-ok');
+      okBtn.textContent = ok || t('btn.ok');
+      okBtn.classList.toggle('btn-danger', danger);
+      okBtn.classList.toggle('btn-primary', !danger);
+      d.returnValue = '';
+      d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true });
+      d.showModal();
+    });
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-on'), 2400);
+  }
+
+  /* ================= 页面切换与事件 ================= */
+  function refresh() {
+    const noRates = TYPE_KEYS.every(k => !state.settings.rates[k]);
+    $('#rate-banner').hidden = !noRates || ui.tab === 'settings' || ui.tab === 'plans';
+    renderReminders();
+    if (ui.tab === 'calendar') renderCalendar();
+    else if (ui.tab === 'stats') renderStats();
+    else if (ui.tab === 'settings') renderSettings();
+    // 计划页（plans.js）和侧边小窗（side.js）听这个事件自己重画
+    document.dispatchEvent(new Event('claim:update'));
+  }
+
+  function setTab(tab) {
+    ui.tab = tab;
+    $$('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    $$('.page').forEach(p => { p.hidden = p.id !== `page-${tab}`; });
+    if (tab === 'stats') syncRangeInputs();
+    refresh();
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', ev => {
+    const el = ev.target.closest('[data-action], [data-tab], [data-view], [data-preset], [data-group], [data-theme-set], [data-close]');
+    if (!el) return;
+    const d = el.dataset;
+    if (d.tab) return setTab(d.tab);
+    if (d.view) return setView(d.view);
+    if (d.preset) { ui.range = preset(d.preset); syncRangeInputs(); return renderStats(); }
+    if (d.group) { ui.group = d.group; return renderStats(); }
+    if (d.themeSet) return setTheme(d.themeSet);
+    if (d.close !== undefined) return el.closest('dialog').close(d.close);
+
+    switch (d.action) {
+      case 'prev': return shift(-1);
+      case 'next': return shift(1);
+      case 'today': ui.cursor = today(); ui.exact = true; return renderCalendar();
+      case 'add': return openEntry({ date: d.date || null });
+      case 'edit': return openEntry({ id: d.id });
+      case 'open-week': return openWeek(d.date);
+      case 'delete-entry': return deleteEditing();
+      case 'toggle-theme': return setTheme(isDark() ? 'light' : 'dark');
+      case 'copy-summary': return copyText(summaryText()).then(ok => toast(t(ok ? 'toast.copied' : 'toast.copyFail')));
+      case 'export-csv': return exportCsv();
+      case 'export-backup': return exportBackup();
+      case 'import-backup': return $('#import-file').click();
+      case 'clear-data': return clearData();
+      case 'rem-go': return remGo(d.rem);
+      case 'rem-dismiss': return remDismiss(d.rem);
+      case 'rem-reset': return remReset(d.rem);
+    }
+  });
+
+  // 统计表格里的行可以用键盘打开
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const row = ev.target.closest && ev.target.closest('tr[data-action]');
+    if (row && row === ev.target) { ev.preventDefault(); row.click(); }
+  });
+
+  document.addEventListener('change', ev => {
+    const el = ev.target;
+    if (el.classList.contains('lang-picker')) setLang(el.value);
+  });
+
+  // 点弹窗外面的遮罩关闭
+  for (const d of $$('dialog')) {
+    d.addEventListener('mousedown', ev => { if (ev.target === d) d.close('cancel'); });
+  }
+
+  $('#page-stats').addEventListener('input', ev => {
+    if (ev.target.id !== 'range-start' && ev.target.id !== 'range-end') return;
+    ui.range = { from: $('#range-start').value, to: $('#range-end').value };
+    renderStats();
+  });
+
+  $('#page-settings').addEventListener('input', ev => {
+    const el = ev.target;
+    if (el.dataset.rate) state.settings.rates[el.dataset.rate] = num(el.value);
+    else return;
+    save();
+  });
+
+  // 提醒的开关和下拉框
+  $('#page-settings').addEventListener('change', ev => {
+    const el = ev.target;
+    switch (el.id) {
+      case 'rem-weekly': rem.weekly = el.checked; if (rem.weekly) restartWeekly(); break;
+      case 'rem-weekday': rem.weekday = Number(el.value); restartWeekly(); break;
+      case 'rem-monthly': rem.monthly = el.checked; break;
+      case 'rem-days': rem.monthDays = Number(el.value); break;
+      case 'rem-notify': return setNotify(el.checked);
+      default: return;
+    }
+    rem = normalizeRem(rem);
+    remChanged();
+  });
+
+  // 自己写提醒的标题和内容：边打字边保存，预览和顶部正在显示的提醒一起更新
+  $('#page-settings').addEventListener('input', ev => {
+    const el = ev.target;
+    const key = el.dataset && el.dataset.remCustom;
+    if (!REM_CUSTOM.includes(key)) return;
+    rem.custom[key] = el.value.slice(0, REM_CUSTOM_MAX);
+    saveRem();
+    renderReminders();
+    renderRemPreview(key.startsWith('weekly') ? 'weekly' : 'monthly');
+  });
+
+  // 同时开着几个标签页时，一个页面里改了记录、单价或计划，其他页面换上新的（不写回去，免得来回触发）
+  window.addEventListener('storage', ev => {
+    if (ev.key !== STORE_KEY || !ev.newValue) return;
+    let next = null;
+    try { next = normalize(JSON.parse(ev.newValue)); } catch { next = null; }
+    if (!next) return;
+    state = next;
+    refresh();
+  });
+
+  // 同时开着几个标签页时，一个页面里换了语言、主题、校历开关（或者是云同步换的），其他页面也跟着换
+  window.addEventListener('storage', ev => {
+    if (ev.key !== PREFS_KEY) return;
+    const next = loadPrefs();
+    const langChanged = next.lang !== prefs.lang;
+    const ucdChanged = next.ucd !== prefs.ucd;
+    prefs = next;
+    applyTheme();
+    $('#ucd-toggle').checked = prefs.ucd;
+    if (langChanged) {
+      setupLocale();
+      applyStatic();
+      if (dlg.open) refreshDialogText();
+    }
+    if (langChanged || ucdChanged) refresh();
+  });
+
+  // 同时开着几个标签页时，一个页面里点了「知道了」或改了设置，其他页面也跟着更新
+  window.addEventListener('storage', ev => {
+    if (ev.key !== REM_KEY) return;
+    rem = loadRem();
+    renderReminders();
+    if (ui.tab === 'settings') renderRemSettings();
+  });
+  document.addEventListener('visibilitychange', tickReminders);
+  window.addEventListener('focus', tickReminders);
+  setInterval(tickReminders, 5 * 60 * 1000);
+
+  $('#import-file').addEventListener('change', ev => {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (file) importBackup(file);
+  });
+
+  // 设置里的「UCD 校历」开关（ucd.js 没加载时这一行不显示）
+  $('#ucd-pref').hidden = !UCD;
+  $('#ucd-toggle').checked = prefs.ucd;
+  $('#ucd-toggle').addEventListener('change', ev => {
+    prefs.ucd = ev.target.checked;
+    savePrefs();
+    renderUcdUpdate();
+    document.dispatchEvent(new Event('claim:view'));     // 侧边小窗里的校历跟着出现 / 消失
+  });
+  // 「立即更新」：取回官网日历的最新日期（联网的部分在 ucd.js 的 update()）。
+  // 发布到网上时由网站代取，不用密钥；本机打开时用填的 Google 日历 API 密钥
+  if (UCD) {
+    const keyInput = $('#ucd-key'), updateBtn = $('#ucd-update-btn');
+    keyInput.addEventListener('input', () => keyInput.classList.remove('is-missing'));
+    keyInput.addEventListener('change', () => UCD.setKey(keyInput.value));
+    updateBtn.addEventListener('click', async () => {
+      let key = '';
+      if (UCD.needsKey) {
+        key = keyInput.value.trim();
+        UCD.setKey(key);
+        if (!key) {                     // 没填密钥：下面那行说明已经写了要什么，这里只把输入框标出来
+          keyInput.classList.add('is-missing');
+          keyInput.focus();
+          return;
+        }
+      }
+      updateBtn.disabled = true;
+      ucdMsg = { key: 'ucd.updating' };
+      renderUcdUpdate();
+      try {
+        await UCD.update(key);
+        ucdMsg = { key: 'ucd.updateDone' };
+      } catch (err) {
+        const code = err && err.code;
+        // 'none'：这个网站没有代取服务。不算出错，密钥那两行会显示出来，说明里写了要什么
+        ucdMsg = code === 'none' ? null : { key: code === 'key' ? 'ucd.errKey' : 'ucd.errNet', error: true };
+      }
+      updateBtn.disabled = false;
+      refresh();                        // 设置页这一块、侧边小窗跟着刷新；日历切回去时会重画
+    });
+    // 发布到网上的页面太久没更新时，自己悄悄更新一次（本机打开时什么也不做）
+    UCD.auto().then(done => { if (done) refresh(); });
+  }
+
+  /* ================= 给侧边小窗（side.js）用的接口 ================= */
+  // 记录、单价、语言有变化时会发出 claim:update 事件（见 save 和 refresh）；日历换了月份 / 周时发 claim:view
+  window.ClaimApp = {
+    t, esc, toast, ask, uid, isDate, isTime, toMin,
+    ymd, parseYmd, today, addDays, dayDiff, monthStart, monthEnd, isoWeek,
+    TYPES, between, summarize, qtyOf, fmtQty, fmtMoney, timeLabel,
+    get locale() { return locale; },
+    get F() { return F; },
+    // 左边小窗里的 UCD 校历卡片（HTML；设置里关掉了校历时是 ''）
+    ucdSide,
+    // 云同步（sync.js）用：取出当前数据的副本、把合并后的数据换进来、按同样的规则整理外来的数据
+    getState: () => JSON.parse(JSON.stringify(state)),
+    setState(next) { state = normalize(next); save(); refresh(); },
+    normalize,
+    // 外观（语言、主题）和提醒也跟着同步：读出来、整理外来的、换上云端的
+    getLook, applyLook,
+    getRem: () => pickRem(rem), cleanRem, applyRem,
+    // 货币换算（fx.js）用：读当前设置（只读）、取到汇率后重画
+    get settings() { return state.settings; },
+    // 计划页（plans.js）用：直接读写这份计划列表；改完调用 savePlans 存下来（换了整份列表就传进来）。
+    // 计划和记录存在一起，所以也会进备份文件和云同步
+    get plans() { return state.plans; },
+    savePlans(list) { if (list) state.plans = list; save(); },
+    PLAN_MAX,
+    refresh,
+  };
+
+  /* ================= 启动 ================= */
+  setupLocale();
+  applyTheme();
+  applyStatic();
+  ui.range = preset('this-month');
+  syncCurrency();
+  refresh();
+  tickReminders();
+})();

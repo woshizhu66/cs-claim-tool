@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-scheme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工时申报助手</title>
+  <script>
+    // 在样式加载前套用已保存的主题和语言，避免打开时闪一下（默认深色）
+    (function () {
+      var root = document.documentElement;
+      var theme = 'dark';
+      try {
+        var p = JSON.parse(localStorage.getItem('cs-claim-tool:prefs') || '{}');
+        if (p.themeSet === true && /^(auto|light|dark)$/.test(p.theme)) theme = p.theme;
+        if (typeof p.lang === 'string') {
+          root.lang = p.lang;
+          if (/^(ar|he|fa|ur)$/.test(p.lang)) root.dir = 'rtl';
+        }
+      } catch (e) { /* 忽略 */ }
+      var light = theme === 'light' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+      root.setAttribute('data-theme', theme);
+      root.setAttribute('data-scheme', light ? 'light' : 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="side.css">
+  <link rel="stylesheet" href="fx.css">
+  <link rel="stylesheet" href="remind-out.css">
+  <link rel="stylesheet" href="sync.css">
+  <link rel="stylesheet" href="plans.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-18 12 12)"/><path d="M12 1.8v2.4M12 19.8v2.4"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" data-i18n="app.name"></span>
+          <span class="brand-sub" aria-hidden="true">CLAIM·SYS ONLINE</span>
+        </span>
+      </div>
+
+      <nav class="tabs" data-i18n-aria="tab.aria">
+        <button type="button" data-tab="calendar" aria-selected="true" data-i18n="tab.calendar"></button>
+        <button type="button" data-tab="plans" aria-selected="false" data-i18n="plan.tab"></button>
+        <button type="button" data-tab="stats" aria-selected="false" data-i18n="tab.stats"></button>
+        <button type="button" data-tab="settings" aria-selected="false" data-i18n="tab.settings"></button>
+      </nav>
+
+      <div class="top-tools">
+        <label class="select-wrap">
+          <svg class="i-globe" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.7 4 2.7 6.25S9.8 12.35 8 14.25C6.2 12.35 5.3 10.25 5.3 8S6.2 3.65 8 1.75z"/></svg>
+          <select class="lang-picker" data-i18n-aria="lang.label"></select>
+          <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+        </label>
+        <button type="button" class="icon-btn theme-btn" data-action="toggle-theme" data-i18n-aria="theme.toggle" data-i18n-title="theme.toggle">
+          <svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 9.7A5.8 5.8 0 0 1 6.3 2.4a5.8 5.8 0 1 0 7.3 7.3z"/></svg>
+          <svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 到时间的提醒（每周更新、月末申报），由 app.js 填入 -->
+    <div id="reminders" class="reminders" role="region" data-i18n-aria="rem.aria"></div>
+
+    <div id="rate-banner" class="banner" hidden>
+      <span class="banner-dot" aria-hidden="true"></span>
+      <span data-i18n="banner.noRates"></span>
+      <button type="button" class="link" data-tab="settings" data-i18n="banner.go"></button>
+    </div>
+
+    <!-- ============ 日历 ============ -->
+    <section id="page-calendar" class="page">
+      <div class="toolbar">
+        <div class="toolbar-nav">
+          <button type="button" class="icon-btn" data-action="prev" data-i18n-aria="cal.prev">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+          </button>
+          <button type="button" class="btn" data-action="today" data-i18n="cal.today"></button>
+          <button type="button" class="icon-btn" data-action="next" data-i18n-aria="cal.next">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+          </button>
+          <h2 id="cal-title" class="toolbar-title"></h2>
+        </div>
+        <div class="toolbar-actions">
+          <div class="segmented" role="group" data-i18n-aria="view.aria">
+            <button type="button" data-view="month" aria-pressed="true" data-i18n="view.month"></button>
+            <button type="button" data-view="week" aria-pressed="false" data-i18n="view.week"></button>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="add">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+            <span data-i18n="cal.add"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cal-layout">
+        <div id="cal-main" class="card cal-main"></div>
+        <aside id="cal-aside" class="cal-aside"></aside>
+      </div>
+    </section>
+
+    <!-- ============ 计划（每天的待办清单） ============ -->
+    <!-- 按天记要做的事，可以打勾；内容由 plans.js 填入，只保存在这台电脑 -->
+    <section id="page-plans" class="page" hidden>
+      <div class="toolbar">
+        <div class="toolbar-nav">
+          <button type="button" class="icon-btn" data-plan="prev" data-i18n-aria="cal.prev">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+          </button>
+          <button type="button" class="btn" data-plan="today" data-i18n="cal.today"></button>
+          <button type="button" class="icon-btn" data-plan="next" data-i18n-aria="cal.next">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+          </button>
+          <h2 id="plan-title" class="toolbar-title"></h2>
+        </div>
+        <div class="toolbar-actions">
+          <input class="input plan-date" type="date" id="plan-date" data-i18n-aria="plan.goDate" data-i18n-title="plan.goDate">
+        </div>
+      </div>
+
+      <div class="plan-layout">
+        <div class="card plan-main">
+          <form id="plan-add" class="plan-add" autocomplete="off" novalidate>
+            <input class="input plan-add-text" type="text" name="text" maxlength="200" data-i18n-ph="plan.addPh" data-i18n-aria="plan.addPh">
+            <input class="input plan-add-time" type="time" name="time" data-i18n-aria="side.time" data-i18n-title="side.time">
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+              <span data-i18n="plan.add"></span>
+            </button>
+          </form>
+          <div id="plan-body"></div>
+        </div>
+        <aside id="plan-aside" class="plan-aside"></aside>
+      </div>
+    </section>
+
+    <!-- ============ 申报统计 ============ -->
+    <section id="page-stats" class="page" hidden>
+      <div class="card range-card">
+        <div class="range-fields">
+          <label class="field">
+            <span class="field-label" data-i18n="stats.start"></span>
+            <input class="input" type="date" id="range-start">
+          </label>
+          <span class="range-sep" data-i18n="stats.to"></span>
+          <label class="field">
+            <span class="field-label" data-i18n="stats.end"></span>
+            <input class="input" type="date" id="range-end">
+          </label>
+        </div>
+        <div class="presets" role="group" data-i18n-aria="stats.presets">
+          <button type="button" class="pill" data-preset="this-week" data-i18n="preset.thisWeek"></button>
+          <button type="button" class="pill" data-preset="last-week" data-i18n="preset.lastWeek"></button>
+          <button type="button" class="pill" data-preset="this-month" data-i18n="preset.thisMonth"></button>
+          <button type="button" class="pill" data-preset="last-month" data-i18n="preset.lastMonth"></button>
+          <button type="button" class="pill" data-preset="all" data-i18n="preset.all"></button>
+        </div>
+      </div>
+      <div id="stats-body"></div>
+    </section>
+
+    <!-- ============ 设置 ============ -->
+    <section id="page-settings" class="page" hidden>
+      <div class="settings">
+        <div class="settings-col">
+        <div class="card panel">
+          <span class="eyebrow" aria-hidden="true">01 / rates</span>
+          <h2 data-i18n="set.rates"></h2>
+          <p class="muted" data-i18n="set.ratesDesc"></p>
+
+          <div class="rates">
+            <label class="rate-row t-invigilation">
+              <span class="rate-name"><span class="dot"></span><span>Invigilation</span><small data-i18n="type.invigilation"></small></span>
+              <span class="input-unit">
+                <span data-cur></span>
+                <input type="number" data-rate="invigilation" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span class="unit">/ h</span>
+              </span>
+            </label>
+            <label class="rate-row t-demonstration">
+              <span class="rate-name"><span class="dot"></span><span>Demonstration</span><small data-i18n="type.demonstration"></small></span>
+              <span class="input-unit">
+                <span data-cur></span>
+                <input type="number" data-rate="demonstration" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span class="unit">/ h</span>
+              </span>
+            </label>
+            <label class="rate-row t-correction">
+              <span class="rate-name"><span class="dot"></span><span>Correction</span><small data-i18n="type.correction"></small></span>
+              <span class="input-unit">
+                <span data-cur></span>
+                <input type="number" data-rate="correction" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+                <span class="unit">/ item</span>
+              </span>
+            </label>
+          </div>
+          <p class="hint" data-i18n="set.weightHint"></p>
+
+          <!-- 货币：选国家 / 地区（单价和工资用当地货币），以及合计下面换算成哪种货币（fx.js 填选项和汇率） -->
+          <div class="field-row cols-2 fx-fields">
+            <label class="field">
+              <span class="field-label" data-i18n="fx.country"></span>
+              <span class="select-wrap plain wide">
+                <select id="fx-country"></select>
+                <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="fx.convert"></span>
+              <span class="select-wrap plain wide">
+                <select id="fx-target"></select>
+                <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+              </span>
+            </label>
+          </div>
+          <p class="hint fx-status" id="fx-status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="card panel">
+          <span class="eyebrow" aria-hidden="true">02 / reminders</span>
+          <h2 data-i18n="set.reminders"></h2>
+          <p class="muted" data-i18n="set.remindersDesc"></p>
+          <div class="prefs">
+            <div class="pref-row rem-row">
+              <div class="rem-info">
+                <span class="pref-label" id="rem-weekly-label" data-i18n="rem.weekly"></span>
+                <span class="rem-desc" data-i18n="rem.weeklyDesc"></span>
+                <span class="rem-next" id="rem-weekly-next"></span>
+              </div>
+              <div class="rem-controls">
+                <label class="select-wrap plain">
+                  <select id="rem-weekday" data-i18n-aria="rem.weekday"></select>
+                  <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+                </label>
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="rem-weekly" aria-labelledby="rem-weekly-label">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+              <details class="rem-custom" data-rem="weekly">
+                <summary data-i18n="rem.customize"></summary>
+                <div class="rem-custom-body">
+                  <label class="field">
+                    <span class="field-label" data-i18n="rem.customTitle"></span>
+                    <input class="input" type="text" maxlength="80" autocomplete="off" data-rem-custom="weeklyTitle">
+                  </label>
+                  <label class="field">
+                    <span class="field-label" data-i18n="rem.customText"></span>
+                    <textarea class="input" rows="2" maxlength="300" data-rem-custom="weeklyText"></textarea>
+                  </label>
+                  <div class="field">
+                    <span class="field-label" data-i18n="rem.preview"></span>
+                    <div class="rem-preview" data-rem-preview="weekly"></div>
+                  </div>
+                  <div class="rem-custom-foot">
+                    <p class="hint" data-i18n="rem.customHint"></p>
+                    <button type="button" class="btn btn-sm btn-plain" data-action="rem-reset" data-rem="weekly" data-i18n="rem.reset"></button>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="pref-row rem-row">
+              <div class="rem-info">
+                <span class="pref-label" id="rem-monthly-label" data-i18n="rem.monthly"></span>
+                <span class="rem-desc" data-i18n="rem.monthlyDesc"></span>
+                <span class="rem-next" id="rem-monthly-next"></span>
+              </div>
+              <div class="rem-controls">
+                <label class="select-wrap plain">
+                  <select id="rem-days" data-i18n-aria="rem.daysAria"></select>
+                  <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+                </label>
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="rem-monthly" aria-labelledby="rem-monthly-label">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+              <details class="rem-custom" data-rem="monthly">
+                <summary data-i18n="rem.customize"></summary>
+                <div class="rem-custom-body">
+                  <label class="field">
+                    <span class="field-label" data-i18n="rem.customTitle"></span>
+                    <input class="input" type="text" maxlength="80" autocomplete="off" data-rem-custom="monthlyTitle">
+                  </label>
+                  <label class="field">
+                    <span class="field-label" data-i18n="rem.customText"></span>
+                    <textarea class="input" rows="2" maxlength="300" data-rem-custom="monthlyText"></textarea>
+                  </label>
+                  <div class="field">
+                    <span class="field-label" data-i18n="rem.preview"></span>
+                    <div class="rem-preview" data-rem-preview="monthly"></div>
+                  </div>
+                  <div class="rem-custom-foot">
+                    <p class="hint" data-i18n="rem.customHintDays"></p>
+                    <button type="button" class="btn btn-sm btn-plain" data-action="rem-reset" data-rem="monthly" data-i18n="rem.reset"></button>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <div class="pref-row rem-row">
+              <div class="rem-info">
+                <span class="pref-label" id="rem-notify-label" data-i18n="rem.notify"></span>
+                <span class="rem-desc" data-i18n="rem.notifyDesc"></span>
+              </div>
+              <div class="rem-controls">
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="rem-notify" aria-labelledby="rem-notify-label">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="settings-col">
+          <div class="card panel">
+            <span class="eyebrow" aria-hidden="true">03 / appearance</span>
+            <h2 data-i18n="set.appearance"></h2>
+            <div class="prefs">
+              <div class="pref-row">
+                <span class="pref-label" data-i18n="set.language"></span>
+                <label class="select-wrap">
+                  <svg class="i-globe" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M1.75 8h12.5M8 1.75c1.8 1.9 2.7 4 2.7 6.25S9.8 12.35 8 14.25C6.2 12.35 5.3 10.25 5.3 8S6.2 3.65 8 1.75z"/></svg>
+                  <select class="lang-picker" data-i18n-aria="set.language"></select>
+                  <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+                </label>
+              </div>
+              <div class="pref-row">
+                <span class="pref-label" data-i18n="set.theme"></span>
+                <div class="segmented" role="group" data-i18n-aria="set.theme">
+                  <button type="button" data-theme-set="auto" data-i18n="theme.auto"></button>
+                  <button type="button" data-theme-set="light" data-i18n="theme.light"></button>
+                  <button type="button" data-theme-set="dark" data-i18n="theme.dark"></button>
+                </div>
+              </div>
+              <div class="pref-row" id="ucd-pref">
+                <div class="rem-info">
+                  <span class="pref-label" id="ucd-label" data-i18n="ucd.setting"></span>
+                  <span class="rem-desc" data-i18n="ucd.settingDesc"></span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="ucd-toggle" aria-labelledby="ucd-label">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+              <!-- UCD 校历的更新：上次更新的日期 +「立即更新」按钮、Google 日历 API 密钥、更新结果
+                   （app.js 的 renderUcdUpdate 和按钮事件；联网的部分在 ucd.js 的 update()）。
+                   密钥那两行只在本机打开时显示；发布到网上后由网站代取，不用密钥 -->
+              <div class="pref-row ucd-update" id="ucd-update">
+                <div class="ucd-update-head">
+                  <span class="rem-desc" id="ucd-sync"></span>
+                  <button type="button" class="btn btn-sm" id="ucd-update-btn" data-i18n="ucd.updateNow"></button>
+                </div>
+                <label class="field" id="ucd-key-field">
+                  <span class="field-label" data-i18n="ucd.keyLabel"></span>
+                  <input class="input" type="password" id="ucd-key" autocomplete="off" autocapitalize="off" spellcheck="false">
+                </label>
+                <p class="rem-desc" id="ucd-key-hint"><span data-i18n="ucd.keyHint"></span> <a href="https://support.google.com/googleapi/answer/6158862" target="_blank" rel="noopener noreferrer" data-i18n="ucd.keyHow"></a></p>
+                <p class="rem-desc ucd-status" id="ucd-status" role="status"></p>
+              </div>
+              <div class="pref-row">
+                <div class="rem-info">
+                  <span class="pref-label" id="side-on-label" data-i18n="side.toggle"></span>
+                  <span class="rem-desc" data-i18n="side.toggleDesc"></span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="side-on" aria-labelledby="side-on-label">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card panel">
+            <span class="eyebrow" aria-hidden="true">04 / data</span>
+            <h2 data-i18n="set.data"></h2>
+            <p class="muted" id="data-count"></p>
+            <p class="muted" data-i18n="set.dataMove"></p>
+            <div class="data-actions">
+              <button type="button" class="btn" data-action="export-backup" data-i18n="btn.export"></button>
+              <button type="button" class="btn" data-action="import-backup" data-i18n="btn.import"></button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <hr>
+            <button type="button" class="btn btn-quiet-danger" data-action="clear-data" data-i18n="btn.clear"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ 侧边小窗 ============ -->
+  <!-- 屏幕够宽时固定在内容两侧的留白里，不够宽时排在页面底部；内容由 side.js 填入 -->
+  <div id="rails" class="rails" hidden>
+    <aside id="rail-status" class="rail rail-status"></aside>
+    <aside id="rail-notices" class="rail rail-notices"></aside>
+  </div>
+
+  <!-- ============ 添加 / 编辑 ============ -->
+  <dialog id="entry-dialog" class="dialog" aria-labelledby="entry-title">
+    <form id="entry-form" novalidate>
+      <header class="dialog-head">
+        <h2 id="entry-title"></h2>
+        <button type="button" class="icon-btn" data-close="cancel" data-i18n-aria="entry.close">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <fieldset class="type-picker">
+          <legend class="field-label" data-i18n="entry.type"></legend>
+          <div class="type-options">
+            <label class="type-option t-invigilation">
+              <input type="radio" name="type" value="invigilation">
+              <span class="type-name">Invigilation</span>
+              <span class="type-meta"><span data-i18n="type.invigilation"></span> · <span data-i18n="type.perHour"></span></span>
+            </label>
+            <label class="type-option t-demonstration">
+              <input type="radio" name="type" value="demonstration">
+              <span class="type-name">Demonstration</span>
+              <span class="type-meta"><span data-i18n="type.demonstration"></span> · <span data-i18n="type.perHour"></span></span>
+            </label>
+            <label class="type-option t-correction">
+              <input type="radio" name="type" value="correction">
+              <span class="type-name">Correction</span>
+              <span class="type-meta"><span data-i18n="type.correction"></span> · <span data-i18n="type.perItem"></span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field-row cols-3">
+          <label class="field">
+            <span class="field-label" data-i18n="entry.date"></span>
+            <input class="input" type="date" name="date">
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="entry.start"></span> <em class="time-optional" data-i18n="entry.optional" hidden></em></span>
+            <input class="input" type="time" name="start">
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="entry.end"></span> <em class="time-optional" data-i18n="entry.optional" hidden></em></span>
+            <input class="input" type="time" name="end">
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label" data-i18n="entry.note"></span>
+          <input class="input" type="text" name="note" maxlength="120" list="note-list" autocomplete="off" data-i18n-ph="entry.notePh">
+          <datalist id="note-list"></datalist>
+        </label>
+
+        <div class="field-row cols-3" data-for="hours">
+          <label class="field">
+            <span class="field-label" data-i18n="entry.hours"></span>
+            <span class="input-unit">
+              <input type="number" name="hours" min="0" step="0.25" inputmode="decimal" placeholder="0">
+              <span class="unit">h</span>
+            </span>
+          </label>
+          <p class="hint span-2" data-i18n="entry.hoursHint"></p>
+        </div>
+
+        <div class="items-block" data-for="items" hidden>
+          <div class="field-row cols-3">
+            <label class="field">
+              <span class="field-label" data-i18n="entry.count"></span>
+              <span class="input-unit">
+                <input type="number" name="count" min="0" step="1" inputmode="numeric" placeholder="0">
+                <span class="unit" data-i18n="entry.scriptsUnit"></span>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="entry.weight"></span>
+              <span class="input-unit">
+                <input type="number" name="weight" min="0" step="0.5" inputmode="decimal" data-i18n-ph="entry.weightPh">
+                <span class="unit">item</span>
+              </span>
+            </label>
+            <div class="field">
+              <span class="field-label" data-i18n="entry.claimable"></span>
+              <output class="calc num" id="item-total">0 item</output>
+            </div>
+          </div>
+          <p class="hint weight-note" id="weight-note" hidden></p>
+        </div>
+
+        <div class="field-row cols-2">
+          <label class="field">
+            <span class="field-label"><span data-i18n="entry.rate"></span> <em data-i18n="entry.optional"></em></span>
+            <span class="input-unit">
+              <span data-cur></span>
+              <input type="number" name="rate" min="0" step="0.01" inputmode="decimal">
+              <span class="unit" id="rate-unit">/ h</span>
+            </span>
+          </label>
+          <!-- 重复：新增时可以按周 / 隔几周 / 每月重复；Demonstration 必须选（app.js 的 syncForm 切换必填） -->
+          <label class="field" id="repeat-field">
+            <span class="field-label"><span data-i18n="rep.label"></span> <em id="repeat-optional" data-i18n="entry.optional"></em><em id="repeat-required" class="req" data-i18n="rep.required" hidden></em></span>
+            <span class="select-wrap plain wide">
+              <select name="repeatEvery">
+                <option value="" data-i18n="rep.choose" disabled></option>
+                <option value="none" data-i18n="rep.none"></option>
+                <option value="w1" data-i18n="rep.weekly"></option>
+                <option value="w2" data-rep-n="2"></option>
+                <option value="w3" data-rep-n="3"></option>
+                <option value="w4" data-rep-n="4"></option>
+                <option value="m1" data-i18n="rep.monthly"></option>
+              </select>
+              <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+            </span>
+          </label>
+        </div>
+
+        <div class="field-row cols-2" id="repeat-more" hidden>
+          <label class="field">
+            <span class="field-label" data-i18n="rep.count"></span>
+            <span class="input-unit">
+              <span data-i18n="rep.pre"></span>
+              <input type="number" name="repeat" min="1" max="52" step="1" inputmode="numeric" placeholder="0">
+              <span class="unit" data-i18n="rep.times"></span>
+            </span>
+          </label>
+          <p class="hint" id="repeat-last"></p>
+        </div>
+
+        <div class="preview" id="entry-preview"></div>
+        <p class="form-error" id="entry-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-quiet-danger" id="entry-delete" data-action="delete-entry" data-i18n="btn.delete"></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close="cancel" data-i18n="btn.cancel"></button>
+        <button type="submit" class="btn btn-primary" data-i18n="btn.save"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ 添加 / 编辑通知（侧边小窗） ============ -->
+  <dialog id="notice-dialog" class="dialog" aria-labelledby="notice-heading">
+    <form id="notice-form" novalidate>
+      <header class="dialog-head">
+        <h2 id="notice-heading"></h2>
+        <button type="button" class="icon-btn" data-close="cancel" data-i18n-aria="entry.close">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <fieldset class="type-picker">
+          <legend class="field-label" data-i18n="side.kind"></legend>
+          <div class="type-options">
+            <label class="type-option k-meeting">
+              <input type="radio" name="kind" value="meeting">
+              <span class="type-name" data-i18n="side.meeting"></span>
+            </label>
+            <label class="type-option k-task">
+              <input type="radio" name="kind" value="task">
+              <span class="type-name" data-i18n="side.task"></span>
+            </label>
+            <label class="type-option k-note">
+              <input type="radio" name="kind" value="note">
+              <span class="type-name" data-i18n="side.note"></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span class="field-label" data-i18n="side.title"></span>
+          <input class="input" type="text" name="title" maxlength="80" autocomplete="off" data-i18n-ph="side.titlePh">
+        </label>
+
+        <div class="field-row cols-3">
+          <label class="field">
+            <span class="field-label"><span data-i18n="entry.date"></span> <em data-i18n="entry.optional"></em></span>
+            <input class="input" type="date" name="date">
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="side.time"></span> <em data-i18n="entry.optional"></em></span>
+            <input class="input" type="time" name="time">
+          </label>
+          <div class="field">
+            <span class="field-label" id="notice-weekly-label" data-i18n="entry.repeat"></span>
+            <label class="switch notice-switch">
+              <input type="checkbox" role="switch" name="weekly" aria-labelledby="notice-weekly-label">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field-label"><span data-i18n="side.text"></span> <em data-i18n="entry.optional"></em></span>
+          <textarea class="input" name="text" rows="3" maxlength="300" data-i18n-ph="side.textPh"></textarea>
+        </label>
+
+        <p class="form-error" id="notice-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-quiet-danger" id="notice-delete" data-side="remove-editing" data-i18n="btn.delete"></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" data-close="cancel" data-i18n="btn.cancel"></button>
+        <button type="submit" class="btn btn-primary" data-i18n="btn.save"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ============ 确认 ============ -->
+  <dialog id="confirm-dialog" class="dialog dialog-sm" aria-labelledby="confirm-title">
+    <div class="dialog-body">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text" class="muted"></p>
+    </div>
+    <footer class="dialog-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close="cancel" data-i18n="btn.cancel"></button>
+      <button type="button" class="btn btn-primary" id="confirm-ok" data-close="ok"></button>
+    </footer>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <!-- 其他欧洲、亚洲语言，每种一个文件（文件缺了也不影响使用） -->
+  <script src="lang/vi.js"></script>
+  <script src="lang/th.js"></script>
+  <script src="lang/id.js"></script>
+  <script src="lang/ms.js"></script>
+  <script src="lang/fil.js"></script>
+  <script src="lang/hi.js"></script>
+  <script src="lang/bn.js"></script>
+  <script src="lang/ta.js"></script>
+  <script src="lang/si.js"></script>
+  <script src="lang/ar.js"></script>
+  <script src="lang/he.js"></script>
+  <script src="lang/fa.js"></script>
+  <script src="lang/ur.js"></script>
+  <script src="lang/it.js"></script>
+  <script src="lang/pt.js"></script>
+  <script src="lang/nl.js"></script>
+  <script src="lang/sv.js"></script>
+  <script src="lang/da.js"></script>
+  <script src="lang/nb.js"></script>
+  <script src="lang/fi.js"></script>
+  <script src="lang/pl.js"></script>
+  <script src="lang/cs.js"></script>
+  <script src="lang/sk.js"></script>
+  <script src="lang/hu.js"></script>
+  <script src="lang/ro.js"></script>
+  <script src="lang/ru.js"></script>
+  <script src="lang/uk.js"></script>
+  <script src="lang/bg.js"></script>
+  <script src="lang/hr.js"></script>
+  <script src="lang/el.js"></script>
+  <script src="lang/tr.js"></script>
+  <!-- UCD 校历和爱尔兰公共假日：要排在所有语言文件之后（它会把自己的词条并进各语言的词典） -->
+  <script src="ucd.js"></script>
+  <!-- 从官网日历同步来的学期日期，由 update-ucd.cmd 生成；没有这个文件也不要紧，照用 ucd.js 里内置的表 -->
+  <script src="ucd-live.js"></script>
+  <!-- 侧边小窗：文字要排在所有语言文件之后、app.js 之前；side.js 要用 app.js 提供的接口，排在它后面 -->
+  <script src="side-lang.js"></script>
+  <!-- 页面关掉后也提醒（日历文件 / Windows 通知）：文字同样排在 app.js 之前，remind-out.js 排在它后面 -->
+  <script src="remind-out-lang.js"></script>
+  <!-- 货币与汇率换算：文字排在 app.js 之前；fx.js 用 app.js 的接口，排在它后面 -->
+  <script src="fx-lang.js"></script>
+  <!-- 添加工作弹窗里「重复」和「时间重叠」的文字，同样排在 app.js 之前 -->
+  <script src="repeat-lang.js"></script>
+  <!-- 计划（每天的待办清单）：文字排在 app.js 之前，plans.js 用 app.js 的接口，排在它后面 -->
+  <script src="plan-lang.js"></script>
+  <script src="app.js"></script>
+  <script src="side.js"></script>
+  <script src="plans.js"></script>
+  <script src="fx.js"></script>
+  <script src="remind-out.js"></script>
+  <!-- 云同步：连不上同步服务（Cloudflare 上的 _worker.js）时不出现；sync.js 同样要排在 app.js 后面 -->
+  <script src="sync-lang.js"></script>
+  <script src="sync-config.js"></script>
+  <script src="sync.js"></script>
+</body>
+</html>
