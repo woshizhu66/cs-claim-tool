@@ -10,6 +10,7 @@
  * showHint / verifyFail   用本机验证查看同步码时的说明和失败提示      noSeal  这台设备没有保存同步码
  * err*                    连接时的错误提示          merge*  连接前确认合并本机记录
  * stop* / stopped         停止同步                  wipe* / wiped / gone  删除云端数据
+ * rotate*                 更换同步码：按钮、确认框、换好后的提示，以及「找不到同步码时可以更换」那一句
  */
 (() => {
   'use strict';
@@ -54,6 +55,10 @@
     sealed: '同步码已加密保存在这台设备上',
     sealUnsupported: '这台设备的指纹、面容或 PIN 不能用来保护同步码，请改用查看口令',
     noSeal: '这台设备没有保存同步码。需要查看时，请到保存了它的设备上看。',
+    rotate: '更换同步码', rotateTitle: '更换同步码？',
+    rotateText: '会先同步一次，再用这台设备上的数据生成一个新的同步码，并删除旧同步码在云端的数据。其他设备会停止同步，输入新的同步码后才能继续。',
+    rotated: '已更换同步码。请在下面选一种方式保存新的同步码，以后才能再查看。',
+    rotateHint: '哪里都找不到同步码时，可以点「更换同步码」换一个新的。',
   });
   add('zh-TW', {
     title: '雲端同步',
@@ -88,6 +93,10 @@
     sealed: '同步碼已加密儲存在這台裝置上',
     sealUnsupported: '這台裝置的指紋、臉部或 PIN 不能用來保護同步碼，請改用查看密碼',
     noSeal: '這台裝置沒有儲存同步碼。需要查看時，請到儲存了它的裝置上看。',
+    rotate: '更換同步碼', rotateTitle: '更換同步碼？',
+    rotateText: '會先同步一次，再用這台裝置上的資料產生一組新的同步碼，並刪除舊同步碼在雲端的資料。其他裝置會停止同步，輸入新的同步碼後才能繼續。',
+    rotated: '已更換同步碼。請在下面選一種方式保存新的同步碼，之後才能再查看。',
+    rotateHint: '哪裡都找不到同步碼時，可以按「更換同步碼」換一組新的。',
   });
   add('ja', {
     title: 'クラウド同期',
@@ -122,6 +131,10 @@
     sealed: '同期コードを暗号化してこのデバイスに保存しました',
     sealUnsupported: 'このデバイスの指紋認証、顔認証、PIN は同期コードの保護に使えません。表示用パスワードを使ってください',
     noSeal: 'このデバイスには同期コードが保存されていません。確認するには、保存してあるデバイスをお使いください。',
+    rotate: '同期コードを変更', rotateTitle: '同期コードを変更しますか？',
+    rotateText: 'いったん同期してから、このデバイスのデータで新しい同期コードを作成し、古い同期コードのクラウドのデータを削除します。ほかのデバイスは同期が止まり、新しい同期コードを入力すると再開します。',
+    rotated: '同期コードを変更しました。あとで表示できるよう、下で新しい同期コードの保存方法を選んでください。',
+    rotateHint: 'どこにも見つからない場合は「同期コードを変更」で新しいコードにできます。',
   });
   add('ko', {
     title: '클라우드 동기화',
@@ -156,6 +169,10 @@
     sealed: '동기화 코드를 암호화해 이 기기에 저장했습니다',
     sealUnsupported: '이 기기의 지문, 얼굴, PIN으로는 코드를 보호할 수 없습니다. 보기용 비밀번호를 사용하세요',
     noSeal: '이 기기에는 동기화 코드가 저장되어 있지 않습니다. 코드를 보려면 저장해 둔 기기를 이용하세요.',
+    rotate: '동기화 코드 변경', rotateTitle: '동기화 코드를 변경할까요?',
+    rotateText: '먼저 한 번 동기화한 뒤, 이 기기의 데이터로 새 동기화 코드를 만들고 이전 동기화 코드의 클라우드 데이터를 삭제합니다. 다른 기기는 동기화가 중지되며, 새 동기화 코드를 입력하면 다시 이어집니다.',
+    rotated: '동기화 코드를 변경했습니다. 나중에 다시 볼 수 있도록 아래에서 새 코드를 저장할 방법을 선택하세요.',
+    rotateHint: '어디에서도 찾을 수 없다면 「동기화 코드 변경」으로 새 코드를 받으세요.',
   });
   add('vi', {
     title: 'Đồng bộ đám mây',
@@ -190,6 +207,10 @@
     sealed: 'Đã lưu mã đồng bộ trên thiết bị này ở dạng mã hóa',
     sealUnsupported: 'Không thể dùng vân tay, khuôn mặt hoặc mã PIN của thiết bị này để bảo vệ mã. Hãy dùng mật khẩu xem mã',
     noSeal: 'Mã đồng bộ không được lưu trên thiết bị này. Để xem mã, hãy dùng thiết bị đã lưu mã.',
+    rotate: 'Đổi mã đồng bộ', rotateTitle: 'Đổi mã đồng bộ?',
+    rotateText: 'Ứng dụng sẽ đồng bộ một lần, tạo mã đồng bộ mới từ dữ liệu trên thiết bị này rồi xóa dữ liệu đám mây của mã cũ. Các thiết bị khác sẽ dừng đồng bộ cho đến khi bạn nhập mã mới.',
+    rotated: 'Đã đổi mã đồng bộ. Hãy chọn cách lưu mã mới bên dưới để sau này còn xem lại được.',
+    rotateHint: 'Nếu không tìm thấy mã ở đâu, hãy dùng “Đổi mã đồng bộ” để lấy mã mới.',
   });
   add('th', {
     title: 'ซิงค์ผ่านคลาวด์',
@@ -224,6 +245,10 @@
     sealed: 'บันทึกรหัสซิงค์แบบเข้ารหัสไว้ในอุปกรณ์นี้แล้ว',
     sealUnsupported: 'ใช้ลายนิ้วมือ ใบหน้า หรือ PIN ของอุปกรณ์นี้ป้องกันรหัสไม่ได้ โปรดใช้รหัสผ่านสำหรับดูรหัสแทน',
     noSeal: 'อุปกรณ์นี้ไม่ได้บันทึกรหัสซิงค์ไว้ หากต้องการดู โปรดใช้อุปกรณ์ที่บันทึกรหัสไว้',
+    rotate: 'เปลี่ยนรหัสซิงค์', rotateTitle: 'เปลี่ยนรหัสซิงค์ไหม?',
+    rotateText: 'ระบบจะซิงค์อีกครั้ง สร้างรหัสซิงค์ใหม่จากข้อมูลในอุปกรณ์นี้ แล้วลบข้อมูลบนคลาวด์ของรหัสเดิม อุปกรณ์อื่นจะหยุดซิงค์จนกว่าจะใส่รหัสใหม่',
+    rotated: 'เปลี่ยนรหัสซิงค์แล้ว โปรดเลือกวิธีบันทึกรหัสใหม่ด้านล่าง เพื่อให้ดูได้อีกในภายหลัง',
+    rotateHint: 'หากหารหัสไม่เจอ ใช้ “เปลี่ยนรหัสซิงค์” เพื่อรับรหัสใหม่',
   });
   add('id', {
     title: 'Sinkronisasi cloud',
@@ -258,6 +283,10 @@
     sealed: 'Kode sinkronisasi disimpan terenkripsi di perangkat ini',
     sealUnsupported: 'Sidik jari, wajah, atau PIN perangkat ini tidak dapat dipakai untuk melindungi kode. Gunakan kata sandi tampilan',
     noSeal: 'Kode sinkronisasi tidak disimpan di perangkat ini. Untuk melihatnya, gunakan perangkat yang menyimpannya.',
+    rotate: 'Ganti kode sinkronisasi', rotateTitle: 'Ganti kode sinkronisasi?',
+    rotateText: 'Aplikasi akan menyinkronkan sekali lagi, membuat kode sinkronisasi baru dari data di perangkat ini, lalu menghapus data cloud milik kode lama. Perangkat lain berhenti menyinkronkan sampai Anda memasukkan kode baru.',
+    rotated: 'Kode sinkronisasi telah diganti. Pilih cara menyimpan kode baru di bawah agar bisa dilihat lagi nanti.',
+    rotateHint: 'Jika tidak bisa menemukannya di mana pun, gunakan “Ganti kode sinkronisasi” untuk mendapatkan kode baru.',
   });
   add('ms', {
     title: 'Penyegerakan awan',
@@ -292,6 +321,10 @@
     sealed: 'Kod penyegerakan disimpan pada peranti ini secara tersulit',
     sealUnsupported: 'Cap jari, wajah atau PIN peranti ini tidak dapat digunakan untuk melindungi kod. Gunakan kata laluan paparan',
     noSeal: 'Kod penyegerakan tidak disimpan pada peranti ini. Untuk melihatnya, gunakan peranti yang menyimpannya.',
+    rotate: 'Tukar kod penyegerakan', rotateTitle: 'Tukar kod penyegerakan?',
+    rotateText: 'Aplikasi akan menyegerak sekali lagi, mencipta kod penyegerakan baharu daripada data pada peranti ini, kemudian memadam data awan kod lama. Peranti lain berhenti menyegerak sehingga anda memasukkan kod baharu.',
+    rotated: 'Kod penyegerakan telah ditukar. Pilih cara menyimpan kod baharu di bawah supaya boleh dilihat semula kemudian.',
+    rotateHint: 'Jika tidak dapat menemuinya di mana-mana, gunakan “Tukar kod penyegerakan” untuk mendapatkan kod baharu.',
   });
   add('fil', {
     title: 'Cloud sync',
@@ -326,6 +359,10 @@
     sealed: 'Naka-save sa device na ito ang sync code, naka-encrypt',
     sealUnsupported: 'Hindi magagamit ang fingerprint, mukha o PIN ng device na ito para protektahan ang code. Gumamit na lang ng viewing password',
     noSeal: 'Hindi naka-save ang sync code sa device na ito. Para makita ito, gumamit ng device kung saan ito naka-save.',
+    rotate: 'Palitan ang sync code', rotateTitle: 'Palitan ang sync code?',
+    rotateText: 'Magsi-sync muna ito nang isang beses, gagawa ng bagong sync code mula sa data sa device na ito, at buburahin ang cloud data ng lumang code. Hihinto ang pag-sync ng ibang device hanggang ilagay mo ang bagong code.',
+    rotated: 'Napalitan na ang sync code. Pumili sa ibaba kung paano ise-save ang bagong code para makita mo ulit mamaya.',
+    rotateHint: 'Kung hindi mo ito makita kahit saan, gamitin ang “Palitan ang sync code” para makakuha ng bago.',
   });
   add('hi', {
     title: 'क्लाउड सिंक',
@@ -360,6 +397,10 @@
     sealed: 'सिंक कोड इस डिवाइस पर एन्क्रिप्ट करके सहेज लिया गया',
     sealUnsupported: 'इस डिवाइस के फ़िंगरप्रिंट, चेहरे या PIN से कोड सुरक्षित नहीं किया जा सकता। इसकी जगह देखने का पासवर्ड इस्तेमाल करें',
     noSeal: 'सिंक कोड इस डिवाइस पर सहेजा नहीं गया है। इसे देखने के लिए उस डिवाइस का इस्तेमाल करें जहाँ यह सहेजा गया है।',
+    rotate: 'सिंक कोड बदलें', rotateTitle: 'सिंक कोड बदलें?',
+    rotateText: 'पहले एक बार सिंक होगा, फिर इस डिवाइस के डेटा से नया सिंक कोड बनेगा और पुराने सिंक कोड का क्लाउड डेटा हटा दिया जाएगा। नया कोड डालने तक दूसरे डिवाइस सिंक करना बंद कर देंगे।',
+    rotated: 'सिंक कोड बदल दिया गया। बाद में फिर देख सकें, इसके लिए नीचे नया कोड सहेजने का तरीका चुनें।',
+    rotateHint: 'अगर कोड कहीं नहीं मिल रहा, तो “सिंक कोड बदलें” से नया कोड लें।',
   });
   add('bn', {
     title: 'ক্লাউড সিঙ্ক',
@@ -394,6 +435,10 @@
     sealed: 'সিঙ্ক কোড এনক্রিপ্ট করে এই ডিভাইসে সংরক্ষণ করা হয়েছে',
     sealUnsupported: 'এই ডিভাইসের ফিঙ্গারপ্রিন্ট, ফেস বা PIN দিয়ে কোডটি সুরক্ষিত করা যাচ্ছে না। এর বদলে দেখার পাসওয়ার্ড ব্যবহার করুন',
     noSeal: 'সিঙ্ক কোড এই ডিভাইসে সংরক্ষিত নেই। এটি দেখতে হলে যে ডিভাইসে সংরক্ষিত আছে সেটি ব্যবহার করুন।',
+    rotate: 'সিঙ্ক কোড বদলান', rotateTitle: 'সিঙ্ক কোড বদলাবেন?',
+    rotateText: 'প্রথমে একবার সিঙ্ক হবে, তারপর এই ডিভাইসের ডেটা দিয়ে নতুন সিঙ্ক কোড তৈরি হবে এবং পুরোনো সিঙ্ক কোডের ক্লাউড ডেটা মুছে ফেলা হবে। নতুন কোড না দেওয়া পর্যন্ত অন্য ডিভাইসে সিঙ্ক বন্ধ থাকবে।',
+    rotated: 'সিঙ্ক কোড বদলানো হয়েছে। পরে আবার দেখতে চাইলে নিচে নতুন কোড সংরক্ষণের একটি উপায় বেছে নিন।',
+    rotateHint: 'কোডটি কোথাও খুঁজে না পেলে “সিঙ্ক কোড বদলান” দিয়ে নতুন কোড নিন।',
   });
   add('ta', {
     title: 'கிளவுட் ஒத்திசைவு',
@@ -428,6 +473,10 @@
     sealed: 'ஒத்திசைவுக் குறியீடு குறியாக்கம் செய்யப்பட்டு இந்தச் சாதனத்தில் சேமிக்கப்பட்டது',
     sealUnsupported: 'இந்தச் சாதனத்தின் கைரேகை, முகம் அல்லது PIN-ஐக் கொண்டு குறியீட்டைப் பாதுகாக்க முடியாது. அதற்குப் பதிலாகப் பார்வைக் கடவுச்சொல்லைப் பயன்படுத்தவும்',
     noSeal: 'ஒத்திசைவுக் குறியீடு இந்தச் சாதனத்தில் சேமிக்கப்படவில்லை. அதைப் பார்க்க, அது சேமிக்கப்பட்டுள்ள சாதனத்தைப் பயன்படுத்தவும்.',
+    rotate: 'ஒத்திசைவுக் குறியீட்டை மாற்று', rotateTitle: 'ஒத்திசைவுக் குறியீட்டை மாற்றவா?',
+    rotateText: 'முதலில் ஒருமுறை ஒத்திசைத்து, இந்தச் சாதனத்தின் தரவைக் கொண்டு புதிய ஒத்திசைவுக் குறியீட்டை உருவாக்கி, பழைய குறியீட்டின் கிளவுட் தரவை நீக்கும். புதிய குறியீட்டை உள்ளிடும் வரை மற்ற சாதனங்களில் ஒத்திசைவு நிற்கும்.',
+    rotated: 'ஒத்திசைவுக் குறியீடு மாற்றப்பட்டது. பின்னர் மீண்டும் பார்க்க, கீழே புதிய குறியீட்டைச் சேமிக்கும் வழியைத் தேர்ந்தெடுக்கவும்.',
+    rotateHint: 'குறியீடு எங்கும் கிடைக்கவில்லை என்றால், “ஒத்திசைவுக் குறியீட்டை மாற்று” மூலம் புதியதைப் பெறுங்கள்.',
   });
   add('si', {
     title: 'ක්ලවුඩ් සමමුහුර්තකරණය',
@@ -462,6 +511,10 @@
     sealed: 'සමමුහුර්ත කේතය සංකේතනය කර මෙම උපාංගයේ සුරකින ලදී',
     sealUnsupported: 'කේතය ආරක්ෂා කිරීමට මෙම උපාංගයේ ඇඟිලි සලකුණ, මුහුණ හෝ PIN භාවිත කළ නොහැක. ඒ වෙනුවට බැලීමේ මුරපදයක් භාවිත කරන්න',
     noSeal: 'සමමුහුර්ත කේතය මෙම උපාංගයේ සුරැකී නැත. එය බැලීමට, එය සුරැකී ඇති උපාංගයක් භාවිත කරන්න.',
+    rotate: 'සමමුහුර්ත කේතය වෙනස් කරන්න', rotateTitle: 'සමමුහුර්ත කේතය වෙනස් කරන්නද?',
+    rotateText: 'පළමුව එක් වරක් සමමුහුර්ත කර, මෙම උපාංගයේ දත්ත වලින් නව සමමුහුර්ත කේතයක් සාදා, පැරණි කේතයේ ක්ලවුඩ් දත්ත මකා දමයි. නව කේතය ඇතුළත් කරන තුරු අනෙක් උපාංග සමමුහුර්තකරණය නවත්වයි.',
+    rotated: 'සමමුහුර්ත කේතය වෙනස් කළා. පසුව නැවත බැලීමට, පහතින් නව කේතය සුරැකීමේ ක්‍රමයක් තෝරන්න.',
+    rotateHint: 'කේතය කොතැනකවත් සොයාගත නොහැකි නම්, “සමමුහුර්ත කේතය වෙනස් කරන්න” මඟින් නව එකක් ලබා ගන්න.',
   });
   add('ar', {
     title: 'المزامنة السحابية',
@@ -496,6 +549,10 @@
     sealed: 'حُفظ رمز المزامنة مشفّرًا على هذا الجهاز',
     sealUnsupported: 'لا يمكن استخدام بصمة الإصبع أو الوجه أو رمز PIN في هذا الجهاز لحماية الرمز. استخدم كلمة مرور العرض بدلًا من ذلك',
     noSeal: 'رمز المزامنة غير محفوظ على هذا الجهاز. لرؤيته، استخدم جهازًا حُفظ عليه.',
+    rotate: 'تغيير رمز المزامنة', rotateTitle: 'تغيير رمز المزامنة؟',
+    rotateText: 'ستتم المزامنة مرة أخيرة، ثم يُنشأ رمز مزامنة جديد من البيانات الموجودة على هذا الجهاز، وتُحذف بيانات السحابة الخاصة بالرمز القديم. ستتوقف أجهزتك الأخرى عن المزامنة حتى تُدخل الرمز الجديد عليها.',
+    rotated: 'تم تغيير رمز المزامنة. اختر أدناه طريقة لحفظ الرمز الجديد حتى تتمكن من عرضه لاحقًا.',
+    rotateHint: 'إن لم تجد الرمز في أي مكان، فاستخدم «تغيير رمز المزامنة» للحصول على رمز جديد.',
   });
   add('he', {
     title: 'סנכרון בענן',
@@ -530,6 +587,10 @@
     sealed: 'קוד הסנכרון נשמר במכשיר הזה בצורה מוצפנת',
     sealUnsupported: 'אי אפשר להשתמש בטביעת אצבע, בזיהוי פנים או בקוד PIN של המכשיר הזה כדי להגן על הקוד. יש להשתמש בסיסמת צפייה במקום זאת',
     noSeal: 'קוד הסנכרון לא שמור במכשיר הזה. כדי לראות אותו, יש להשתמש במכשיר שבו הוא שמור.',
+    rotate: 'החלפת קוד הסנכרון', rotateTitle: 'להחליף את קוד הסנכרון?',
+    rotateText: 'יתבצע סנכרון נוסף, ייווצר קוד סנכרון חדש מהנתונים שבמכשיר הזה, והנתונים של הקוד הישן יימחקו מהענן. שאר המכשירים יפסיקו להסתנכרן עד שתזינו בהם את הקוד החדש.',
+    rotated: 'קוד הסנכרון הוחלף. בחרו למטה דרך לשמור את הקוד החדש כדי שתוכלו לראות אותו שוב בהמשך.',
+    rotateHint: 'אם הקוד לא נמצא בשום מקום, אפשר לקבל קוד חדש דרך „החלפת קוד הסנכרון”.',
   });
   add('fa', {
     title: 'همگام‌سازی ابری',
@@ -564,6 +625,10 @@
     sealed: 'کد همگام‌سازی به‌صورت رمزگذاری‌شده در این دستگاه ذخیره شد',
     sealUnsupported: 'اثر انگشت، چهره یا پین این دستگاه را نمی‌توان برای محافظت از کد به کار برد. به‌جای آن از گذرواژه نمایش استفاده کنید',
     noSeal: 'کد همگام‌سازی در این دستگاه ذخیره نشده است. برای دیدن آن، از دستگاهی استفاده کنید که کد در آن ذخیره شده است.',
+    rotate: 'تغییر کد همگام‌سازی', rotateTitle: 'کد همگام‌سازی عوض شود؟',
+    rotateText: 'یک بار دیگر همگام‌سازی انجام می‌شود، سپس از داده‌های این دستگاه یک کد همگام‌سازی تازه ساخته می‌شود و داده‌های ابری کد قبلی حذف می‌شوند. دستگاه‌های دیگر تا وقتی کد تازه را در آن‌ها وارد نکنید همگام نمی‌شوند.',
+    rotated: 'کد همگام‌سازی عوض شد. برای اینکه بعداً هم بتوانید آن را ببینید، در پایین یک روش ذخیره برای کد تازه انتخاب کنید.',
+    rotateHint: 'اگر کد را هیچ‌جا پیدا نمی‌کنید، با «تغییر کد همگام‌سازی» کد تازه بگیرید.',
   });
   add('ur', {
     title: 'کلاؤڈ سِنک',
@@ -598,6 +663,10 @@
     sealed: 'سِنک کوڈ انکرپٹ کر کے اس ڈیوائس پر محفوظ کر لیا گیا',
     sealUnsupported: 'کوڈ کو محفوظ رکھنے کے لیے اس ڈیوائس کا فنگر پرنٹ، چہرہ یا PIN استعمال نہیں ہو سکتا۔ اس کی جگہ دیکھنے کا پاس ورڈ استعمال کریں',
     noSeal: 'سِنک کوڈ اس ڈیوائس پر محفوظ نہیں ہے۔ اسے دیکھنے کے لیے وہ ڈیوائس استعمال کریں جس پر یہ محفوظ ہے۔',
+    rotate: 'سِنک کوڈ بدلیں', rotateTitle: 'سِنک کوڈ بدلیں؟',
+    rotateText: 'پہلے ایک بار سِنک ہوگا، پھر اس ڈیوائس کے ڈیٹا سے نیا سِنک کوڈ بنے گا اور پرانے کوڈ کا کلاؤڈ ڈیٹا حذف ہو جائے گا۔ نیا کوڈ ڈالنے تک باقی ڈیوائسز سِنک بند کر دیں گی۔',
+    rotated: 'سِنک کوڈ بدل دیا گیا۔ بعد میں دوبارہ دیکھنے کے لیے نیچے نیا کوڈ محفوظ کرنے کا کوئی طریقہ چنیں۔',
+    rotateHint: 'اگر کوڈ کہیں نہیں مل رہا تو «سِنک کوڈ بدلیں» سے نیا کوڈ لیں۔',
   });
 
   /* ======================= 欧洲 ======================= */
@@ -634,6 +703,10 @@
     sealed: 'Sync code saved on this device, encrypted',
     sealUnsupported: 'This device’s fingerprint, face or PIN cannot be used to protect the code. Use a viewing password instead',
     noSeal: 'The sync code is not saved on this device. To see it, use a device where it is saved.',
+    rotate: 'Change sync code', rotateTitle: 'Change the sync code?',
+    rotateText: 'This syncs once more, creates a new sync code from the data on this device and deletes the old code’s cloud data. Your other devices stop syncing until you enter the new code on them.',
+    rotated: 'Sync code changed. Choose a way to save the new code below so you can view it later.',
+    rotateHint: 'If you can’t find it anywhere, use “Change sync code” to get a new one.',
   });
   add('fr', {
     title: 'Synchronisation cloud',
@@ -668,6 +741,10 @@
     sealed: 'Code de synchronisation enregistré sur cet appareil, chiffré',
     sealUnsupported: 'L’empreinte digitale, la reconnaissance faciale ou le code PIN de cet appareil ne peuvent pas servir à protéger le code. Utilisez plutôt un mot de passe d’affichage',
     noSeal: 'Le code de synchronisation n’est pas enregistré sur cet appareil. Pour le voir, utilisez un appareil où il est enregistré.',
+    rotate: 'Changer de code de synchronisation', rotateTitle: 'Changer de code de synchronisation ?',
+    rotateText: 'Une dernière synchronisation est faite, puis un nouveau code est créé à partir des données de cet appareil et les données cloud de l’ancien code sont supprimées. Vos autres appareils arrêtent de se synchroniser jusqu’à ce que vous y saisissiez le nouveau code.',
+    rotated: 'Code de synchronisation changé. Choisissez ci-dessous une façon d’enregistrer le nouveau code pour pouvoir le revoir plus tard.',
+    rotateHint: 'Si vous ne le trouvez nulle part, utilisez « Changer de code de synchronisation » pour en obtenir un nouveau.',
   });
   add('de', {
     title: 'Cloud-Synchronisierung',
@@ -702,6 +779,10 @@
     sealed: 'Sync-Code verschlüsselt auf diesem Gerät gespeichert',
     sealUnsupported: 'Fingerabdruck, Gesichtserkennung oder PIN dieses Geräts können den Code nicht schützen. Bitte stattdessen ein Anzeige-Passwort verwenden',
     noSeal: 'Der Sync-Code ist auf diesem Gerät nicht gespeichert. Er lässt sich auf einem Gerät ansehen, auf dem er gespeichert ist.',
+    rotate: 'Sync-Code ändern', rotateTitle: 'Sync-Code ändern?',
+    rotateText: 'Es wird noch einmal synchronisiert, dann wird aus den Daten auf diesem Gerät ein neuer Sync-Code erstellt und die Cloud-Daten des alten Codes werden gelöscht. Ihre anderen Geräte synchronisieren erst wieder, wenn Sie dort den neuen Code eingeben.',
+    rotated: 'Sync-Code geändert. Wählen Sie unten, wie der neue Code gespeichert werden soll, damit Sie ihn später wieder anzeigen können.',
+    rotateHint: 'Wenn Sie ihn nirgends finden, holen Sie sich mit „Sync-Code ändern“ einen neuen.',
   });
   add('es', {
     title: 'Sincronización en la nube',
@@ -736,6 +817,10 @@
     sealed: 'Código de sincronización guardado en este dispositivo, cifrado',
     sealUnsupported: 'La huella, el rostro o el PIN de este dispositivo no se pueden usar para proteger el código. Usa una contraseña de visualización',
     noSeal: 'El código de sincronización no está guardado en este dispositivo. Para verlo, usa un dispositivo donde esté guardado.',
+    rotate: 'Cambiar el código de sincronización', rotateTitle: '¿Cambiar el código de sincronización?',
+    rotateText: 'Se sincronizará una vez más, se creará un código nuevo con los datos de este dispositivo y se borrarán los datos de la nube del código anterior. Tus otros dispositivos dejarán de sincronizarse hasta que introduzcas en ellos el código nuevo.',
+    rotated: 'Código de sincronización cambiado. Elige abajo cómo guardar el código nuevo para poder verlo más adelante.',
+    rotateHint: 'Si no lo encuentras en ningún sitio, usa «Cambiar el código de sincronización» para obtener uno nuevo.',
   });
   add('it', {
     title: 'Sincronizzazione cloud',
@@ -770,6 +855,10 @@
     sealed: 'Codice di sincronizzazione salvato su questo dispositivo, cifrato',
     sealUnsupported: 'L’impronta digitale, il volto o il PIN di questo dispositivo non possono essere usati per proteggere il codice. Usa invece una password di visualizzazione',
     noSeal: 'Il codice di sincronizzazione non è salvato su questo dispositivo. Per vederlo, usa un dispositivo su cui è salvato.',
+    rotate: 'Cambia codice di sincronizzazione', rotateTitle: 'Cambiare il codice di sincronizzazione?',
+    rotateText: 'Viene eseguita un’ultima sincronizzazione, poi si crea un nuovo codice con i dati di questo dispositivo e si eliminano i dati cloud del vecchio codice. Gli altri dispositivi smettono di sincronizzarsi finché non vi inserisci il nuovo codice.',
+    rotated: 'Codice di sincronizzazione cambiato. Scegli qui sotto come salvare il nuovo codice per poterlo rivedere in seguito.',
+    rotateHint: 'Se non lo trovi da nessuna parte, usa «Cambia codice di sincronizzazione» per ottenerne uno nuovo.',
   });
   add('pt', {
     title: 'Sincronização na nuvem',
@@ -804,6 +893,10 @@
     sealed: 'Código de sincronização guardado neste dispositivo, encriptado',
     sealUnsupported: 'A impressão digital, o rosto ou o PIN deste dispositivo não podem ser usados para proteger o código. Use antes uma palavra-passe de visualização',
     noSeal: 'O código de sincronização não está guardado neste dispositivo. Para o ver, use um dispositivo onde esteja guardado.',
+    rotate: 'Mudar código de sincronização', rotateTitle: 'Mudar o código de sincronização?',
+    rotateText: 'É feita mais uma sincronização, depois é criado um novo código com os dados deste dispositivo e os dados da nuvem do código antigo são apagados. Os outros dispositivos deixam de sincronizar até introduzir neles o novo código.',
+    rotated: 'Código de sincronização alterado. Escolha abaixo como guardar o novo código para o poder ver mais tarde.',
+    rotateHint: 'Se não o encontrar em lado nenhum, use «Mudar código de sincronização» para obter um novo.',
   });
   add('nl', {
     title: 'Cloudsynchronisatie',
@@ -838,6 +931,10 @@
     sealed: 'Synchronisatiecode versleuteld opgeslagen op dit apparaat',
     sealUnsupported: 'De vingerafdruk, gezichtsherkenning of pincode van dit apparaat kan niet worden gebruikt om de code te beveiligen. Gebruik in plaats daarvan een weergavewachtwoord',
     noSeal: 'De synchronisatiecode is niet op dit apparaat opgeslagen. Bekijk de code op een apparaat waarop die wel is opgeslagen.',
+    rotate: 'Synchronisatiecode wijzigen', rotateTitle: 'Synchronisatiecode wijzigen?',
+    rotateText: 'Er wordt nog één keer gesynchroniseerd, daarna wordt met de gegevens op dit apparaat een nieuwe code gemaakt en worden de cloudgegevens van de oude code verwijderd. Je andere apparaten stoppen met synchroniseren tot je daar de nieuwe code invoert.',
+    rotated: 'Synchronisatiecode gewijzigd. Kies hieronder hoe je de nieuwe code wilt bewaren, zodat je hem later weer kunt bekijken.',
+    rotateHint: 'Kun je hem nergens vinden? Gebruik dan „Synchronisatiecode wijzigen” om een nieuwe te krijgen.',
   });
   add('sv', {
     title: 'Molnsynkronisering',
@@ -872,6 +969,10 @@
     sealed: 'Synkkoden har sparats krypterad på den här enheten',
     sealUnsupported: 'Enhetens fingeravtryck, ansiktsigenkänning eller PIN-kod kan inte användas för att skydda koden. Använd ett visningslösenord i stället',
     noSeal: 'Synkkoden är inte sparad på den här enheten. Använd en enhet där den är sparad för att se den.',
+    rotate: 'Byt synkkod', rotateTitle: 'Byta synkkod?',
+    rotateText: 'En sista synkronisering görs, sedan skapas en ny synkkod från datan på den här enheten och den gamla kodens molndata raderas. Dina andra enheter slutar synkronisera tills du anger den nya koden på dem.',
+    rotated: 'Synkkoden är bytt. Välj nedan hur den nya koden ska sparas så att du kan visa den senare.',
+    rotateHint: 'Om du inte hittar den någonstans kan du använda ”Byt synkkod” för att få en ny.',
   });
   add('da', {
     title: 'Synkronisering i skyen',
@@ -906,6 +1007,10 @@
     sealed: 'Synkroniseringskoden er gemt krypteret på denne enhed',
     sealUnsupported: 'Enhedens fingeraftryk, ansigtsgenkendelse eller pinkode kan ikke bruges til at beskytte koden. Brug en visningsadgangskode i stedet',
     noSeal: 'Synkroniseringskoden er ikke gemt på denne enhed. Brug en enhed, hvor den er gemt, for at se den.',
+    rotate: 'Skift synkroniseringskode', rotateTitle: 'Skift synkroniseringskode?',
+    rotateText: 'Der synkroniseres én gang til, derefter oprettes en ny kode ud fra data på denne enhed, og den gamle kodes data i skyen slettes. Dine andre enheder stopper med at synkronisere, indtil du indtaster den nye kode på dem.',
+    rotated: 'Synkroniseringskoden er skiftet. Vælg nedenfor, hvordan den nye kode skal gemmes, så du kan se den igen senere.',
+    rotateHint: 'Kan du ikke finde den nogen steder, så brug “Skift synkroniseringskode” for at få en ny.',
   });
   add('nb', {
     title: 'Skysynkronisering',
@@ -940,6 +1045,10 @@
     sealed: 'Synkroniseringskoden er lagret kryptert på denne enheten',
     sealUnsupported: 'Fingeravtrykk, ansiktsgjenkjenning eller PIN-kode på denne enheten kan ikke brukes til å beskytte koden. Bruk et visningspassord i stedet',
     noSeal: 'Synkroniseringskoden er ikke lagret på denne enheten. Bruk en enhet der den er lagret, for å se den.',
+    rotate: 'Bytt synkroniseringskode', rotateTitle: 'Bytte synkroniseringskode?',
+    rotateText: 'Det synkroniseres én gang til, deretter lages en ny kode fra dataene på denne enheten, og den gamle kodens skydata slettes. De andre enhetene dine slutter å synkronisere til du skriver inn den nye koden på dem.',
+    rotated: 'Synkroniseringskoden er byttet. Velg nedenfor hvordan den nye koden skal lagres, så du kan se den igjen senere.',
+    rotateHint: 'Finner du den ikke noe sted, kan du bruke «Bytt synkroniseringskode» for å få en ny.',
   });
   add('fi', {
     title: 'Pilvisynkronointi',
@@ -974,6 +1083,10 @@
     sealed: 'Synkronointikoodi tallennettu tälle laitteelle salattuna',
     sealUnsupported: 'Tämän laitteen sormenjälkeä, kasvojentunnistusta tai PIN-koodia ei voi käyttää koodin suojaamiseen. Käytä sen sijaan katselusalasanaa',
     noSeal: 'Synkronointikoodia ei ole tallennettu tälle laitteelle. Katso se laitteelta, jolle se on tallennettu.',
+    rotate: 'Vaihda synkronointikoodi', rotateTitle: 'Vaihdetaanko synkronointikoodi?',
+    rotateText: 'Ensin synkronoidaan vielä kerran, sitten tämän laitteen tiedoista luodaan uusi synkronointikoodi ja vanhan koodin pilvitiedot poistetaan. Muut laitteesi lopettavat synkronoinnin, kunnes syötät niihin uuden koodin.',
+    rotated: 'Synkronointikoodi vaihdettu. Valitse alta, miten uusi koodi tallennetaan, jotta voit katsoa sen myöhemmin.',
+    rotateHint: 'Jos et löydä koodia mistään, saat uuden toiminnolla ”Vaihda synkronointikoodi”.',
   });
   add('pl', {
     title: 'Synchronizacja w chmurze',
@@ -1008,6 +1121,10 @@
     sealed: 'Kod synchronizacji zapisano na tym urządzeniu w postaci zaszyfrowanej',
     sealUnsupported: 'Odcisku palca, twarzy ani kodu PIN tego urządzenia nie można użyć do ochrony kodu. Użyj zamiast tego hasła podglądu',
     noSeal: 'Kod synchronizacji nie jest zapisany na tym urządzeniu. Aby go zobaczyć, użyj urządzenia, na którym jest zapisany.',
+    rotate: 'Zmień kod synchronizacji', rotateTitle: 'Zmienić kod synchronizacji?',
+    rotateText: 'Najpierw nastąpi jeszcze jedna synchronizacja, potem z danych na tym urządzeniu powstanie nowy kod, a dane starego kodu w chmurze zostaną usunięte. Pozostałe urządzenia przestaną się synchronizować, dopóki nie wpiszesz na nich nowego kodu.',
+    rotated: 'Kod synchronizacji zmieniony. Wybierz poniżej sposób zapisania nowego kodu, aby móc go później zobaczyć.',
+    rotateHint: 'Jeśli nigdzie go nie możesz znaleźć, użyj opcji „Zmień kod synchronizacji”, aby dostać nowy.',
   });
   add('cs', {
     title: 'Synchronizace přes cloud',
@@ -1042,6 +1159,10 @@
     sealed: 'Synchronizační kód je zašifrovaně uložen na tomto zařízení',
     sealUnsupported: 'Otisk prstu, obličej ani PIN tohoto zařízení nelze k ochraně kódu použít. Použijte místo toho heslo pro zobrazení',
     noSeal: 'Synchronizační kód není na tomto zařízení uložen. Zobrazíte ho na zařízení, kde uložen je.',
+    rotate: 'Změnit synchronizační kód', rotateTitle: 'Změnit synchronizační kód?',
+    rotateText: 'Nejprve proběhne ještě jedna synchronizace, potom se z dat na tomto zařízení vytvoří nový kód a data starého kódu v cloudu se smažou. Ostatní zařízení se přestanou synchronizovat, dokud do nich nezadáte nový kód.',
+    rotated: 'Synchronizační kód byl změněn. Níže vyberte, jak nový kód uložit, abyste si ho mohli později znovu zobrazit.',
+    rotateHint: 'Pokud ho nikde nenajdete, získáte nový pomocí „Změnit synchronizační kód“.',
   });
   add('sk', {
     title: 'Synchronizácia cez cloud',
@@ -1076,6 +1197,10 @@
     sealed: 'Synchronizačný kód je zašifrovane uložený na tomto zariadení',
     sealUnsupported: 'Odtlačok prsta, tvár ani PIN kód tohto zariadenia nemožno použiť na ochranu kódu. Použite namiesto toho heslo na zobrazenie',
     noSeal: 'Synchronizačný kód nie je na tomto zariadení uložený. Zobrazíte ho na zariadení, kde uložený je.',
+    rotate: 'Zmeniť synchronizačný kód', rotateTitle: 'Zmeniť synchronizačný kód?',
+    rotateText: 'Najprv prebehne ešte jedna synchronizácia, potom sa z údajov na tomto zariadení vytvorí nový kód a údaje starého kódu v cloude sa vymažú. Ostatné zariadenia sa prestanú synchronizovať, kým do nich nezadáte nový kód.',
+    rotated: 'Synchronizačný kód bol zmenený. Nižšie vyberte, ako nový kód uložiť, aby ste si ho mohli neskôr znova zobraziť.',
+    rotateHint: 'Ak ho nikde nenájdete, nový získate cez „Zmeniť synchronizačný kód“.',
   });
   add('hu', {
     title: 'Felhőszinkronizálás',
@@ -1110,6 +1235,10 @@
     sealed: 'A szinkronizálási kód titkosítva mentve ezen az eszközön',
     sealUnsupported: 'Az eszköz ujjlenyomat-, arc- vagy PIN-kódos azonosítása nem használható a kód védelmére. Használjon helyette megtekintési jelszót',
     noSeal: 'A szinkronizálási kód nincs mentve ezen az eszközön. A megtekintéséhez használjon olyan eszközt, amelyen mentve van.',
+    rotate: 'Szinkronizálási kód cseréje', rotateTitle: 'Lecseréli a szinkronizálási kódot?',
+    rotateText: 'Még egyszer szinkronizál, majd az eszközön lévő adatokból új kódot hoz létre, és törli a régi kód felhőbeli adatait. A többi eszköz addig nem szinkronizál, amíg meg nem adja rajtuk az új kódot.',
+    rotated: 'A szinkronizálási kód lecserélve. Alább válassza ki, hogyan mentse az új kódot, hogy később is megnézhesse.',
+    rotateHint: 'Ha sehol sem találja, a „Szinkronizálási kód cseréje” gombbal kaphat újat.',
   });
   add('ro', {
     title: 'Sincronizare în cloud',
@@ -1144,6 +1273,10 @@
     sealed: 'Cod de sincronizare salvat pe acest dispozitiv, criptat',
     sealUnsupported: 'Amprenta, fața sau codul PIN al acestui dispozitiv nu pot fi folosite pentru a proteja codul. Folosiți în schimb o parolă de vizualizare',
     noSeal: 'Codul de sincronizare nu este salvat pe acest dispozitiv. Pentru a-l vedea, folosiți un dispozitiv pe care este salvat.',
+    rotate: 'Schimbați codul de sincronizare', rotateTitle: 'Schimbați codul de sincronizare?',
+    rotateText: 'Se mai face o sincronizare, apoi se creează un cod nou din datele de pe acest dispozitiv, iar datele din cloud ale codului vechi sunt șterse. Celelalte dispozitive nu se mai sincronizează până nu introduceți pe ele codul nou.',
+    rotated: 'Codul de sincronizare a fost schimbat. Alegeți mai jos cum să salvați codul nou, ca să-l puteți vedea și mai târziu.',
+    rotateHint: 'Dacă nu-l găsiți nicăieri, folosiți „Schimbați codul de sincronizare” pentru a obține unul nou.',
   });
   add('ru', {
     title: 'Облачная синхронизация',
@@ -1178,6 +1311,10 @@
     sealed: 'Код синхронизации сохранён на этом устройстве в зашифрованном виде',
     sealUnsupported: 'Отпечаток пальца, распознавание лица или PIN-код этого устройства нельзя использовать для защиты кода. Используйте вместо этого пароль для просмотра',
     noSeal: 'Код синхронизации не сохранён на этом устройстве. Чтобы увидеть его, воспользуйтесь устройством, на котором он сохранён.',
+    rotate: 'Сменить код синхронизации', rotateTitle: 'Сменить код синхронизации?',
+    rotateText: 'Сначала пройдёт ещё одна синхронизация, затем из данных на этом устройстве будет создан новый код, а данные старого кода в облаке будут удалены. Другие устройства перестанут синхронизироваться, пока вы не введёте на них новый код.',
+    rotated: 'Код синхронизации изменён. Выберите ниже, как сохранить новый код, чтобы потом снова его увидеть.',
+    rotateHint: 'Если код нигде не найти, получите новый через «Сменить код синхронизации».',
   });
   add('uk', {
     title: 'Хмарна синхронізація',
@@ -1212,6 +1349,10 @@
     sealed: 'Код синхронізації збережено на цьому пристрої в зашифрованому вигляді',
     sealUnsupported: 'Відбиток пальця, розпізнавання обличчя або PIN-код цього пристрою не можна використати для захисту коду. Скористайтеся натомість паролем для перегляду',
     noSeal: 'Код синхронізації не збережено на цьому пристрої. Щоб побачити його, скористайтеся пристроєм, на якому його збережено.',
+    rotate: 'Змінити код синхронізації', rotateTitle: 'Змінити код синхронізації?',
+    rotateText: 'Спершу відбудеться ще одна синхронізація, потім із даних на цьому пристрої буде створено новий код, а дані старого коду в хмарі буде видалено. Інші пристрої перестануть синхронізуватися, доки ви не введете на них новий код.',
+    rotated: 'Код синхронізації змінено. Виберіть нижче, як зберегти новий код, щоб потім знову його побачити.',
+    rotateHint: 'Якщо код ніде не знайти, отримайте новий через «Змінити код синхронізації».',
   });
   add('bg', {
     title: 'Синхронизиране в облака',
@@ -1246,6 +1387,10 @@
     sealed: 'Кодът за синхронизиране е запазен на това устройство в шифрован вид',
     sealUnsupported: 'Пръстовият отпечатък, лицето или ПИН кодът на това устройство не могат да се използват за защита на кода. Вместо това използвайте парола за преглед',
     noSeal: 'Кодът за синхронизиране не е запазен на това устройство. За да го видите, използвайте устройство, на което е запазен.',
+    rotate: 'Смени кода за синхронизиране', rotateTitle: 'Да се смени ли кодът за синхронизиране?',
+    rotateText: 'Първо се синхронизира още веднъж, после от данните на това устройство се създава нов код, а данните на стария код в облака се изтриват. Другите устройства спират да се синхронизират, докато не въведете новия код на тях.',
+    rotated: 'Кодът за синхронизиране е сменен. Изберете по-долу как да запазите новия код, за да можете да го видите отново.',
+    rotateHint: 'Ако не можете да го намерите никъде, вземете нов чрез „Смени кода за синхронизиране“.',
   });
   add('hr', {
     title: 'Sinkronizacija u oblaku',
@@ -1280,6 +1425,10 @@
     sealed: 'Kod za sinkronizaciju spremljen je na ovom uređaju, šifriran',
     sealUnsupported: 'Otisak prsta, lice ili PIN ovog uređaja ne mogu se upotrijebiti za zaštitu koda. Umjesto toga upotrijebite lozinku za prikaz',
     noSeal: 'Kod za sinkronizaciju nije spremljen na ovom uređaju. Da biste ga vidjeli, upotrijebite uređaj na kojem je spremljen.',
+    rotate: 'Promijeni kod za sinkronizaciju', rotateTitle: 'Promijeniti kod za sinkronizaciju?',
+    rotateText: 'Najprije se još jednom sinkronizira, zatim se od podataka na ovom uređaju stvara novi kod, a podaci starog koda u oblaku brišu se. Ostali uređaji prestaju se sinkronizirati dok na njima ne unesete novi kod.',
+    rotated: 'Kod za sinkronizaciju je promijenjen. Ispod odaberite kako spremiti novi kod da biste ga kasnije mogli ponovno vidjeti.',
+    rotateHint: 'Ako ga nigdje ne možete pronaći, novi dobijete putem „Promijeni kod za sinkronizaciju”.',
   });
   add('el', {
     title: 'Συγχρονισμός στο cloud',
@@ -1314,6 +1463,10 @@
     sealed: 'Ο κωδικός συγχρονισμού αποθηκεύτηκε σε αυτήν τη συσκευή, κρυπτογραφημένος',
     sealUnsupported: 'Το δακτυλικό αποτύπωμα, το πρόσωπο ή το PIN αυτής της συσκευής δεν μπορούν να χρησιμοποιηθούν για την προστασία του κωδικού. Χρησιμοποιήστε συνθηματικό προβολής',
     noSeal: 'Ο κωδικός συγχρονισμού δεν είναι αποθηκευμένος σε αυτήν τη συσκευή. Για να τον δείτε, χρησιμοποιήστε μια συσκευή όπου είναι αποθηκευμένος.',
+    rotate: 'Αλλαγή κωδικού συγχρονισμού', rotateTitle: 'Αλλαγή του κωδικού συγχρονισμού;',
+    rotateText: 'Γίνεται ένας ακόμη συγχρονισμός, μετά δημιουργείται νέος κωδικός από τα δεδομένα αυτής της συσκευής και διαγράφονται τα δεδομένα cloud του παλιού κωδικού. Οι άλλες συσκευές σας σταματούν να συγχρονίζονται μέχρι να εισαγάγετε σε αυτές τον νέο κωδικό.',
+    rotated: 'Ο κωδικός συγχρονισμού άλλαξε. Επιλέξτε παρακάτω πώς θα αποθηκευτεί ο νέος κωδικός, για να μπορείτε να τον δείτε ξανά αργότερα.',
+    rotateHint: 'Αν δεν τον βρίσκετε πουθενά, πάρτε νέο με την «Αλλαγή κωδικού συγχρονισμού».',
   });
   add('tr', {
     title: 'Bulut eşitleme',
@@ -1348,5 +1501,9 @@
     sealed: 'Eşitleme kodu bu cihaza şifrelenerek kaydedildi',
     sealUnsupported: 'Bu cihazın parmak izi, yüz tanıma veya PIN doğrulaması kodu korumak için kullanılamıyor. Bunun yerine görüntüleme parolası kullanın',
     noSeal: 'Eşitleme kodu bu cihazda kayıtlı değil. Görmek için kodun kayıtlı olduğu bir cihazı kullanın.',
+    rotate: 'Eşitleme kodunu değiştir', rotateTitle: 'Eşitleme kodu değiştirilsin mi?',
+    rotateText: 'Önce bir kez daha eşitlenir, sonra bu cihazdaki verilerle yeni bir eşitleme kodu oluşturulur ve eski kodun buluttaki verileri silinir. Diğer cihazlarınız, yeni kodu girene kadar eşitlemeyi durdurur.',
+    rotated: 'Eşitleme kodu değiştirildi. Daha sonra yeniden görebilmek için aşağıdan yeni kodu kaydetme yöntemini seçin.',
+    rotateHint: 'Kodu hiçbir yerde bulamıyorsanız “Eşitleme kodunu değiştir” ile yenisini alın.',
   });
 })();

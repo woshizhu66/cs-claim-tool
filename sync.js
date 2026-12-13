@@ -262,22 +262,23 @@
       req.onerror = () => reject(req.error);
     });
   }
-  async function dbGet() {
+  // name：'current' 是现在用的密钥；'retired' 是更换同步码后、旧的云端数据还没删成功时留下的旧密钥
+  async function dbGet(name = 'current') {
     const db = await openDb();
     try {
       return await new Promise((resolve, reject) => {
-        const req = db.transaction('keys').objectStore('keys').get('current');
+        const req = db.transaction('keys').objectStore('keys').get(name);
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => reject(req.error);
       });
     } finally { db.close(); }
   }
-  async function dbSet(value) {
+  async function dbSet(value, name = 'current') {
     const db = await openDb();
     try {
       await new Promise((resolve, reject) => {
         const tx = db.transaction('keys', 'readwrite');
-        if (value) tx.objectStore('keys').put(value, 'current'); else tx.objectStore('keys').delete('current');
+        if (value) tx.objectStore('keys').put(value, name); else tx.objectStore('keys').delete(name);
         tx.oncomplete = () => resolve();
         tx.onerror = tx.onabort = () => reject(tx.error);
       });
@@ -434,6 +435,7 @@
   let timer = 0;
   let due = Infinity;
   let lastInput = 0;
+  let rotating = false;       // 正在更换同步码：这期间不另外同步
 
   // 正在设置页、统计页、计划页或通知的输入框里打字时，先不把云端的改动写进来（会重画页面、打断输入）
   document.addEventListener('input', () => { lastInput = Date.now(); }, true);
@@ -508,7 +510,7 @@
   }
 
   async function syncNow() {
-    if (!store.on) return;
+    if (!store.on || rotating) return;
     if (running) { again = true; return; }
     running = true;
     again = false;
@@ -522,7 +524,7 @@
       result = err && err.kind === 'network' && navigator.onLine === false ? 'offline' : 'error';
     }
     running = false;
-    if (result === 'ok') { failures = 0; setStatus('ok'); }
+    if (result === 'ok') { failures = 0; setStatus('ok'); cleanupRetired(); }
     else if (result === 'gone') { forget(); A.toast(t('sync.gone')); return; }
     else if (result === 'nokeys') { forget(); A.toast(t('sync.stopped')); return; }   // 浏览器把密钥清掉了
     else if (result === 'defer') { setStatus(before === 'syncing' ? 'idle' : before); schedule(2500); }
@@ -579,6 +581,8 @@
   }
 
   const errLine = () => (view.err ? `<p class="sync-msg" role="alert">${esc(view.err)}</p>` : '');
+  // 两句话接在一起：中文、日文的句号后面不空格
+  const joinText = (a, b) => a + (/[。！？]$/.test(a) ? '' : ' ') + b;
   // 口令输入框：purpose 是 seal（设口令）或 reveal（输口令）
   const pwForm = (purpose, okLabel, off) =>
     `<form class="sync-form" data-form="${purpose}" novalidate>` +
@@ -598,9 +602,7 @@
     const h = [`<span class="eyebrow" aria-hidden="true">05 / sync</span><h2>${esc(t('sync.title'))}</h2>`];
 
     if (!store.on) {
-      const intro = t('sync.intro');
-      const gap = /[。！？]$/.test(intro) ? '' : ' ';     // 中文、日文的句号后面不空格
-      h.push(`<p class="muted">${esc(intro)}${gap}${esc(t('sync.lookNote'))}</p>`);
+      h.push(`<p class="muted">${esc(joinText(t('sync.intro'), t('sync.lookNote')))}</p>`);
       if (view.mode === 'join') {
         h.push(
           '<form class="sync-form" data-form="join" novalidate>' +
@@ -621,6 +623,7 @@
         `<p class="sync-status" data-state="${status}" role="status"><span class="sync-dot" aria-hidden="true"></span><span class="sync-status-text">${esc(statusText())}</span></p>` +
         `<div class="data-actions"><button type="button" class="btn" data-sync="now"${status === 'syncing' ? ' disabled' : ''}>${esc(t('sync.now'))}</button>` +
         (canShow ? `<button type="button" class="btn" data-sync="show" aria-expanded="${view.revealed}"${off}>${esc(t(view.revealed ? 'sync.hide' : 'sync.show'))}</button>` : '') +
+        `<button type="button" class="btn" data-sync="rotate"${off}>${esc(t('sync.rotate'))}</button>` +
         '</div>');
 
       if (view.revealed && liveCode) {
@@ -635,7 +638,7 @@
       } else if (store.seal && store.seal.m === 'prf') {
         h.push(`<p class="hint">${esc(t('sync.showHint'))}</p>`);
       } else if (!canShow) {
-        h.push(`<p class="hint">${esc(t('sync.noSeal'))}</p>`);
+        h.push(`<p class="hint">${esc(joinText(t('sync.noSeal'), t('sync.rotateHint')))}</p>`);
       }
 
       // 同步码还在内存里、但没加密保存：请用户选一种保护方式
@@ -705,24 +708,26 @@
   }
 
   /* ---------- 开启、连接 ---------- */
+  // 用一个新生成的同步码，在云端建一份新的数据（startSync 和更换同步码都用）
+  async function createVault(local) {
+    for (let i = 0; i < 3; i++) {
+      const code = newCode();
+      const k = await derive(code);
+      const gens = freshGens();
+      const res = await putDoc(k, await encrypt(k, pack(local, gens)), 0, k.authRaw);
+      if (res.conflict) continue;      // 撞上了已有的编号（几乎不可能），换一个码
+      if (!res.rev) break;
+      return { code, k, local, gens, rev: res.rev };
+    }
+    throw new SyncError('http', 'could not create');
+  }
   // 开启同步：生成同步码，把本机现有的数据加密后传上去
   async function startSync() {
     view.busy = true; view.err = '';
     render();
     try {
       await dbGet();                     // 先确认这个浏览器存得了密钥，免得云端建好了本机却记不住
-      let made = null;
-      for (let i = 0; i < 3 && !made; i++) {
-        const code = newCode();
-        const k = await derive(code);
-        const local = localDoc();
-        const gens = freshGens();
-        const res = await putDoc(k, await encrypt(k, pack(local, gens)), 0, k.authRaw);
-        if (res.conflict) continue;      // 撞上了已有的编号（几乎不可能），换一个码
-        if (!res.rev) throw new SyncError('http', 'could not create');
-        made = { code, k, local, gens, rev: res.rev };
-      }
-      if (!made) throw new SyncError('http', 'could not create');
+      const made = await createVault(localDoc());
       await adoptKeys(made.k);
       store = { on: true, id: made.k.id, base: made.local, gens: made.gens, rev: made.rev, last: Date.now(), seal: null };
       saveStore();
@@ -892,6 +897,72 @@
     }
   }
 
+  /* ---------- 更换同步码 ---------- */
+  // 找不到同步码、或者担心它泄露时用：先同步一次（把别的设备已经传上去的改动合进来），再用这台设备上的数据
+  // 建一份新同步码的云端数据，换过去，最后删掉旧同步码的那份。其他设备下次同步时发现旧的没了就会停下来，
+  // 输入新的同步码后继续（它们本机还没同步上去的改动会在连上时合进来）。
+  // 旧的那份删不掉（比如刚好断网）就把旧密钥记在 IndexedDB 的 'retired' 里，之后每次同步成功时再删
+  async function rotateCode() {
+    if (!store.on || view.busy || running) return;
+    const ok = await A.ask({ title: t('sync.rotateTitle'), text: t('sync.rotateText'), ok: t('sync.rotate') });
+    if (!ok || !store.on || running) return;
+    view.busy = true; view.err = '';
+    render();
+    await syncNow();
+    if (status !== 'ok' || !store.on) {
+      view.busy = false;
+      render();
+      return A.toast(t('sync.errNetwork'));
+    }
+    rotating = true;
+    try {
+      await withLock(async () => {
+        const old = await ensureKeys();
+        if (!old) throw new SyncError('http', 'no keys');
+        const made = await createVault(localDoc());
+        await adoptKeys(made.k);
+        store = { on: true, id: made.k.id, base: made.local, gens: made.gens, rev: made.rev, last: Date.now(), seal: null };
+        saveStore();
+        liveCode = made.code;
+        try { await deleteDoc(old); } catch (err) {
+          console.warn('[sync] old copy not deleted yet', err);
+          await retire(old);
+        }
+      });
+      rotating = false;
+      view = blankView();
+      status = 'ok';
+      showCode(true);                    // 新的同步码显示出来，下面就是「选一种方式保存」
+      A.toast(t('sync.rotated'));
+      if (stateKey(localDoc()) !== stateKey(store.base)) schedule(PUSH_DELAY);   // 更换期间又改了东西
+      return undefined;
+    } catch (err) {
+      console.warn('[sync] rotate', err);
+      rotating = false;
+      view.busy = false;
+      render();
+      return A.toast(t('sync.errNetwork'));
+    }
+  }
+
+  async function retire(k) {
+    try {
+      const list = (await dbGet('retired')) || [];
+      list.push({ id: k.id, authKey: k.authKey });
+      await dbSet(list, 'retired');
+    } catch { /* 存不下就算了：旧的那份只有密文，没有同步码谁也解不开 */ }
+  }
+  async function cleanupRetired() {
+    let list = null;
+    try { list = await dbGet('retired'); } catch { return; }
+    if (!Array.isArray(list) || !list.length) return;
+    const left = [];
+    for (const k of list) {
+      try { await deleteDoc(k); } catch { left.push(k); }
+    }
+    try { await dbSet(left.length ? left : null, 'retired'); } catch { /* 下次再试 */ }
+  }
+
   /* ---------- 停止、删除 ---------- */
   async function stopSync() {
     const ok = await A.ask({ title: t('sync.stopTitle'), text: t('sync.stopText'), ok: t('sync.stop') });
@@ -928,6 +999,7 @@
       case 'seal-device': return sealWithDevice();
       case 'seal-pw': view.pwSet = true; view.err = ''; render(); return focusField('form[data-form="seal"] [name="pw"]');
       case 'pw-cancel': view.pwSet = false; view.pwAsk = false; view.err = ''; return render();
+      case 'rotate': return rotateCode();
       case 'stop': return stopSync();
       case 'wipe': return wipeCloud();
       default: return undefined;
@@ -1000,6 +1072,7 @@
   });
 
   /* ================= 启动 ================= */
+  cleanupRetired();                      // 以前更换同步码时没删成的旧数据
   if (store.on) {
     mount();
     syncNow();
