@@ -102,6 +102,8 @@
 
       <div class="cal-layout">
         <div id="cal-main" class="card cal-main"></div>
+        <!-- 屏幕不够宽时，侧边小窗（时钟、接下来）由 side.js 挪到这里，排在日历下面 -->
+        <div id="cal-dock" class="cal-dock"></div>
         <aside id="cal-aside" class="cal-aside"></aside>
       </div>
     </section>
@@ -399,7 +401,7 @@
   </main>
 
   <!-- ============ 侧边小窗 ============ -->
-  <!-- 屏幕够宽时固定在内容两侧的留白里，不够宽时排在页面底部；内容由 side.js 填入 -->
+  <!-- 屏幕够宽时固定在内容两侧的留白里；不够宽时，日历页上挪到日历下面（#cal-dock），其他页面排在页面底部。内容由 side.js 填入 -->
   <div id="rails" class="rails" hidden>
     <aside id="rail-status" class="rail rail-status"></aside>
     <aside id="rail-notices" class="rail rail-notices"></aside>

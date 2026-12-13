@@ -1,7 +1,8 @@
 /* 侧边小窗 — 样式（配合 side.js）。
  * 屏幕够宽（≥ 1740px）时，小窗固定在内容两侧的留白里：一边是时钟和 UCD 校历，
- * 另一边是「接下来」（工作和自己写的通知：会议 / 待办 / 便签）。屏幕不够宽时，「接下来」排在页面底部
- *（时钟和校历不跟过去；校历卡片的内容样式在 style.css 的「UCD 校历」一节）。
+ * 另一边是「接下来」（工作和自己写的通知：会议 / 待办 / 便签）。屏幕不够宽时，时钟和「接下来」的卡片
+ * 铺成几列：日历页上在日历下面（side.js 把它们挪进 #cal-dock），其他页面在页面底部
+ *（校历不跟过去，看日历旁边的那一张；校历卡片的内容样式在 style.css 的「UCD 校历」一节）。
  * 颜色、圆角都用 style.css 里的变量，深色 / 浅色 / 跟随系统三种主题自动跟着变；
  * 和背景一样全是静态的，没有动画。
  */
@@ -14,19 +15,17 @@
 .k-note    { --c: var(--muted);  --c-soft: var(--surface-2);   --c-ink: var(--text); }
 
 /* ================= 位置 ================= */
-/* 默认（屏幕不够宽）：排在页面底部，和内容一样宽 */
+/* 默认（屏幕不够宽）：两栏里的卡片（时钟、「接下来」和它的每一张卡片）一起排进一张网格，
+ * 在页面底部和内容一样宽；挪进日历下面的 #cal-dock 时（.in-dock）去掉外边距 */
 .rails {
   max-width: 1240px; margin: 0 auto; padding: 0 24px 90px;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 20px; align-items: start;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px; align-items: start;
 }
+.rails.in-dock { max-width: none; margin: 0; padding: 0; }
 .container:has(+ .rails:not([hidden])) { padding-bottom: 28px; }
-.rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.rail .side-clock { display: none; }   /* 时钟只在两侧显示，排到页面底部时用不上 */
-.rail .side-ucd { display: none; }     /* UCD 校历也是：排到页面底部时，看日历旁边的那一张 */
-.rail-status { display: none; }        /* 所以时钟那一栏这时整个是空的 */
-/* 「接下来」排在页面底部时，卡片铺成几列 */
-.rail-notices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
+.rail { display: contents; }
+.rail .side-ucd { display: none; }     /* UCD 校历：日历旁边已经有一张 */
 
 /* 屏幕够宽：固定在内容两侧，不跟着页面滚动 */
 @media (min-width: 1740px) {
@@ -34,6 +33,7 @@
   .container:has(+ .rails:not([hidden])) { padding-bottom: 120px; }
   .rails { display: contents; }
   .rail {
+    display: flex; flex-direction: column; gap: 14px; min-width: 0;
     position: fixed; z-index: 5;
     top: calc(var(--rail-top, 85px) - 4px);
     width: calc(var(--rail-w) + 8px);
@@ -42,11 +42,9 @@
     overflow-y: auto;
     scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
   }
-  .rail-status, .rail-notices { display: flex; align-items: stretch; }
   /* 内容区最宽 1240px（含两边各 24px 的内边距），小窗和内容之间留 24px */
   .rail-status  { inset-inline-end: calc(50% + 616px); }
   .rail-notices { inset-inline-start: calc(50% + 616px); }
-  .rail .side-clock { display: flex; }
   /* UCD 校历挪到小窗里，日历旁边的那一张收起来（小窗关着时 .rails 是 hidden，日历旁边的照常显示） */
   .rail .side-ucd { display: flex; }
   .container:has(+ .rails:not([hidden])) #cal-aside .ucd-card { display: none; }

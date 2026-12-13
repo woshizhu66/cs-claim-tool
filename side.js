@@ -1,7 +1,8 @@
 /* 侧边小窗
  * 屏幕够宽时，页面两侧的留白里显示几个小窗口：一边是时钟（带今天的时间轴）和 UCD 校历，
  * 另一边是「接下来」：日历里接下来的工作和自己写的通知（会议 / 待办 / 便签，内容随便改，可以每周重复）
- * 按时间排在一起。屏幕不够宽时「接下来」排在页面底部（时钟和校历不跟过去：校历这时还在日历旁边）。
+ * 按时间排在一起。屏幕不够宽时，时钟和「接下来」铺成几列卡片：日历页上放在日历下面（#cal-dock），
+ * 其他页面排在页面底部（校历不跟过去：校历这时还在日历旁边）。
  * 通知保存在浏览器 localStorage（不进备份文件）；开了云同步时跟着同步码走，见最下面的 A.sideNotices。
  * 小窗的开关、「这台设备已经弹过提示」只属于这台设备。
  * 依赖 app.js 提供的 window.ClaimApp；界面文字在 side-lang.js，样式在 side.css。
@@ -28,6 +29,10 @@
 
   const elStatus = $('#rail-status');
   const elNotices = $('#rail-notices');
+  const dock = $('#cal-dock');                   // 日历下面的空位
+  const calPage = $('#page-calendar');
+  const wideMQ = window.matchMedia('(min-width: 1740px)');   // 和 side.css 里固定在两侧的断点一致
+  const home = { parent: rails.parentNode, next: rails.nextSibling };
   const form = $('#notice-form');
   const toggle = $('#side-on');
 
@@ -231,17 +236,26 @@
   /* ================= 画出来 ================= */
   let lastMinute = -1;
 
+  // 放在哪：屏幕够宽时固定在两侧（位置由 side.css 管，这里放回页面底部那个原位）；不够宽时，
+  // 日历页上挪到日历下面，填上日历和右边几张卡片之间的空；其他页面放回页面底部
+  function place() {
+    const docked = !!dock && !!calPage && !calPage.hidden && !wideMQ.matches;
+    if (docked && rails.parentNode !== dock) dock.appendChild(rails);
+    else if (!docked && rails.parentNode !== home.parent) home.parent.insertBefore(rails, home.next);
+    rails.classList.toggle('in-dock', docked);
+  }
+
   function render(now = new Date()) {
     lastMinute = now.getHours() * 60 + now.getMinutes();
+    // 重画会换掉里面的按钮；键盘焦点正在小窗里的话，画完放回原来那个按钮上
+    const el = document.activeElement;
+    const focus = el && rails.contains(el) && el.dataset ? { ...el.dataset } : null;
+    place();
     rails.hidden = !side.on;
     if (toggle) toggle.checked = side.on;
     if (!side.on) return;
     elStatus.setAttribute('aria-label', t('side.toggle'));
     elNotices.setAttribute('aria-label', t('side.next'));
-
-    // 重画会换掉里面的按钮；键盘焦点正在小窗里的话，画完放回原来那个按钮上
-    const el = document.activeElement;
-    const focus = el && rails.contains(el) && el.dataset ? { ...el.dataset } : null;
     elStatus.innerHTML = clockWin(now) + ucdWin();
     elNotices.innerHTML = agendaHtml(now);
     if (focus) {
@@ -410,6 +424,7 @@
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   window.addEventListener('resize', alignTop);
+  wideMQ.addEventListener('change', () => render());     // 跨过断点：在两侧和日历下面之间换位置
   setInterval(tick, 1000);
 
   // 云同步（sync.js）用：取出通知、整理外来的通知、换上合并好的。

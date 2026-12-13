@@ -612,9 +612,13 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 }
 .toolbar-title small { font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
 
-.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; align-items: start; }
+/* 左栏是日历，下面是 #cal-dock（屏幕不够宽时侧边小窗挪进来，见 side.js / side.css）；右栏的卡片占满两行，
+ * 右栏比日历长出来的部分由第二行（1fr）吸收，所以 #cal-dock 紧贴在日历下面 */
+.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; grid-template-rows: auto 1fr; gap: 20px; align-items: start; }
 .cal-main { overflow: hidden; }
-.cal-aside { display: flex; flex-direction: column; gap: 16px; }
+.cal-aside { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 16px; }
+.cal-dock { grid-column: 1; min-width: 0; }
+.cal-dock:not(:has(> .rails:not([hidden]))) { display: none; }
 
 /* ================= 日历：月视图 ================= */
 .month-head {
@@ -1124,8 +1128,9 @@ textarea.input { height: auto; min-height: 64px; padding: 9px 12px; resize: vert
 
 /* ================= 窄屏 ================= */
 @media (max-width: 980px) {
-  .cal-layout { grid-template-columns: minmax(0, 1fr); }
-  .cal-aside { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+  .cal-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .cal-aside { grid-column: auto; grid-row: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+  .cal-dock { grid-column: auto; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings { grid-template-columns: minmax(0, 1fr); }
 }
