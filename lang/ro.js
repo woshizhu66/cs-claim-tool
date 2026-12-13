@@ -61,7 +61,7 @@ I18N.add({"code": "ro", "name": "Română", "locale": "ro-RO", "region": "europe
   "th.time": "Ora",
   "th.work": "Activitate",
   "th.qty": "Decontabil",
-  "th.note": "Curs / sarcină",
+  "th.note": "Curs",
   "th.amount": "Sumă",
   "th.week": "Săptămână",
   "th.month": "Lună",

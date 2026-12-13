@@ -61,7 +61,7 @@ I18N.add({"code": "ur", "name": "اردو", "locale": "ur-PK-u-nu-latn", "region
   "th.time": "وقت",
   "th.work": "کام",
   "th.qty": "قابلِ دعویٰ",
-  "th.note": "کورس / اسائنمنٹ",
+  "th.note": "کورس",
   "th.amount": "رقم",
   "th.week": "ہفتہ",
   "th.month": "مہینہ",

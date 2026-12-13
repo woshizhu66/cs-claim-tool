@@ -692,6 +692,14 @@
     return out;
   }
 
+  // 申报统计的明细里只写课程：备注里第一个像课程代码的词（几个字母加 3–5 位数字，例如 COMP101、COMP10020、
+  // STAT 20230），统一写成大写、去掉中间的空格；备注里找不到课程代码时照写整条备注。鼠标停在上面能看到整条备注
+  const COURSE_RE = /(?:^|[^A-Za-z0-9])([A-Za-z]{2,6})[\s-]?(\d{3,5}[A-Za-z]?)(?![A-Za-z0-9])/;
+  const courseOf = note => {
+    const m = COURSE_RE.exec(note);
+    return m ? (m[1] + m[2]).toUpperCase() : note;
+  };
+
   function detailTable(list, s) {
     const rows = list.map(e => {
       const extra = e.type === 'correction' ? `<small class="pre">${esc(scriptsLabel(e))} =</small>` : '';
@@ -700,7 +708,7 @@
         `<td class="num">${timeLabel(e) || '<span class="muted">—</span>'}</td>` +
         `<td><span class="badge t-${e.type}">${TYPES[e.type].label}</span></td>` +
         `<td class="r num">${extra}<strong>${fmtQty(e.type, qtyOf(e))}</strong></td>` +
-        `<td class="note" title="${esc(e.note)}">${esc(e.note)}</td>` +
+        `<td class="note" title="${esc(e.note)}">${esc(courseOf(e.note))}</td>` +
         `<td class="r num">${esc(fmtMoney(payOf(e)))}</td></tr>`;
     }).join('');
     return `<table class="table"><thead><tr><th>${esc(t('th.date'))}</th><th>${esc(t('th.time'))}</th><th>${esc(t('th.work'))}</th>` +

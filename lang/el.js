@@ -61,7 +61,7 @@ I18N.add({"code": "el", "name": "Ελληνικά", "locale": "el-GR", "region":
   "th.time": "Ώρα",
   "th.work": "Δραστηριότητα",
   "th.qty": "Προς δήλωση",
-  "th.note": "Μάθημα / εργασία",
+  "th.note": "Μάθημα",
   "th.amount": "Ποσό",
   "th.week": "Εβδομάδα",
   "th.month": "Μήνας",

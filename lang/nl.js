@@ -61,7 +61,7 @@ I18N.add({"code": "nl", "name": "Nederlands", "locale": "nl-NL", "region": "euro
   "th.time": "Tijd",
   "th.work": "Werk",
   "th.qty": "Declarabel",
-  "th.note": "Vak / opdracht",
+  "th.note": "Vak",
   "th.amount": "Bedrag",
   "th.week": "Week",
   "th.month": "Maand",

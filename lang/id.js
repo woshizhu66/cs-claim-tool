@@ -61,7 +61,7 @@ I18N.add({"code": "id", "name": "Bahasa Indonesia", "locale": "id-ID", "region":
   "th.time": "Jam",
   "th.work": "Pekerjaan",
   "th.qty": "Dapat diklaim",
-  "th.note": "Mata kuliah / tugas",
+  "th.note": "Mata kuliah",
   "th.amount": "Jumlah",
   "th.week": "Minggu",
   "th.month": "Bulan",

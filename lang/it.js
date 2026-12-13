@@ -61,7 +61,7 @@ I18N.add({"code": "it", "name": "Italiano", "locale": "it-IT", "region": "europe
   "th.time": "Orario",
   "th.work": "Lavoro",
   "th.qty": "Dichiarabile",
-  "th.note": "Corso / attività",
+  "th.note": "Corso",
   "th.amount": "Importo",
   "th.week": "Settimana",
   "th.month": "Mese",

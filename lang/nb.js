@@ -61,7 +61,7 @@ I18N.add({"code": "nb", "name": "Norsk bokmål", "locale": "nb-NO", "region": "e
   "th.time": "Tid",
   "th.work": "Arbeid",
   "th.qty": "Til avregning",
-  "th.note": "Emne / oppgave",
+  "th.note": "Emne",
   "th.amount": "Beløp",
   "th.week": "Uke",
   "th.month": "Måned",

@@ -61,7 +61,7 @@ I18N.add({"code": "hi", "name": "हिन्दी", "locale": "hi-IN-u-nu-latn
   "th.time": "समय",
   "th.work": "काम",
   "th.qty": "दावा योग्य",
-  "th.note": "पाठ्यक्रम / कार्य",
+  "th.note": "पाठ्यक्रम",
   "th.amount": "राशि",
   "th.week": "सप्ताह",
   "th.month": "महीना",

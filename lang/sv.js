@@ -61,7 +61,7 @@ I18N.add({"code": "sv", "name": "Svenska", "locale": "sv-SE", "region": "europe"
   "th.time": "Tid",
   "th.work": "Arbete",
   "th.qty": "Att redovisa",
-  "th.note": "Kurs / uppgift",
+  "th.note": "Kurs",
   "th.amount": "Belopp",
   "th.week": "Vecka",
   "th.month": "Månad",

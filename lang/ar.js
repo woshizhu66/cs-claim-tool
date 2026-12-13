@@ -61,7 +61,7 @@ I18N.add({"code": "ar", "name": "العربية", "locale": "ar-u-ca-gregory-nu-
   "th.time": "الوقت",
   "th.work": "العمل",
   "th.qty": "قابل للمطالبة",
-  "th.note": "المقرر / المهمة",
+  "th.note": "المقرر",
   "th.amount": "المبلغ",
   "th.week": "الأسبوع",
   "th.month": "الشهر",

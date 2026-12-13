@@ -61,7 +61,7 @@ I18N.add({"code": "th", "name": "ไทย", "locale": "th-TH-u-ca-gregory", "re
   "th.time": "เวลา",
   "th.work": "งาน",
   "th.qty": "เบิกได้",
-  "th.note": "รายวิชา / งาน",
+  "th.note": "รายวิชา",
   "th.amount": "จำนวนเงิน",
   "th.week": "สัปดาห์",
   "th.month": "เดือน",

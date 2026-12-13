@@ -61,7 +61,7 @@ I18N.add({"code": "si", "name": "සිංහල", "locale": "si-LK", "region": 
   "th.time": "වේලාව",
   "th.work": "වැඩ",
   "th.qty": "ඉල්ලිය හැකි",
-  "th.note": "පාඨමාලාව / පැවරුම",
+  "th.note": "පාඨමාලාව",
   "th.amount": "මුදල",
   "th.week": "සතිය",
   "th.month": "මාසය",

@@ -61,7 +61,7 @@ I18N.add({"code": "sk", "name": "Slovenčina", "locale": "sk-SK", "region": "eur
   "th.time": "Čas",
   "th.work": "Práca",
   "th.qty": "Na vyúčtovanie",
-  "th.note": "Predmet / úloha",
+  "th.note": "Predmet",
   "th.amount": "Suma",
   "th.week": "Týždeň",
   "th.month": "Mesiac",

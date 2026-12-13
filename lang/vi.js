@@ -61,7 +61,7 @@ I18N.add({"code": "vi", "name": "Tiếng Việt", "locale": "vi-VN", "region": "
   "th.time": "Giờ",
   "th.work": "Công việc",
   "th.qty": "Được kê khai",
-  "th.note": "Môn học / bài tập",
+  "th.note": "Môn học",
   "th.amount": "Số tiền",
   "th.week": "Tuần",
   "th.month": "Tháng",

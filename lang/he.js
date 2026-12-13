@@ -61,7 +61,7 @@ I18N.add({"code": "he", "name": "עברית", "locale": "he-IL", "region": "asia
   "th.time": "שעה",
   "th.work": "עבודה",
   "th.qty": "לדיווח",
-  "th.note": "קורס / מטלה",
+  "th.note": "קורס",
   "th.amount": "סכום",
   "th.week": "שבוע",
   "th.month": "חודש",

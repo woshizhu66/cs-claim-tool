@@ -61,7 +61,7 @@ I18N.add({"code": "cs", "name": "Čeština", "locale": "cs-CZ", "region": "europ
   "th.time": "Čas",
   "th.work": "Práce",
   "th.qty": "K vyúčtování",
-  "th.note": "Předmět / úkol",
+  "th.note": "Předmět",
   "th.amount": "Částka",
   "th.week": "Týden",
   "th.month": "Měsíc",

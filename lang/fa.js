@@ -61,7 +61,7 @@ I18N.add({"code": "fa", "name": "فارسی", "locale": "fa-IR-u-ca-gregory-nu-l
   "th.time": "ساعت",
   "th.work": "کار",
   "th.qty": "قابل پرداخت",
-  "th.note": "درس / تکلیف",
+  "th.note": "درس",
   "th.amount": "مبلغ",
   "th.week": "هفته",
   "th.month": "ماه",

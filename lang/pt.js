@@ -61,7 +61,7 @@ I18N.add({"code": "pt", "name": "Português", "locale": "pt-PT", "region": "euro
   "th.time": "Horário",
   "th.work": "Trabalho",
   "th.qty": "Declarável",
-  "th.note": "Disciplina / tarefa",
+  "th.note": "Disciplina",
   "th.amount": "Montante",
   "th.week": "Semana",
   "th.month": "Mês",

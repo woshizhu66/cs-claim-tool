@@ -61,7 +61,7 @@ I18N.add({"code": "bg", "name": "Български", "locale": "bg-BG", "region
   "th.time": "Час",
   "th.work": "Работа",
   "th.qty": "За отчитане",
-  "th.note": "Курс / задача",
+  "th.note": "Курс",
   "th.amount": "Сума",
   "th.week": "Седмица",
   "th.month": "Месец",

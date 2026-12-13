@@ -61,7 +61,7 @@ I18N.add({"code": "tr", "name": "Türkçe", "locale": "tr-TR", "region": "europe
   "th.time": "Saat",
   "th.work": "İş",
   "th.qty": "Beyan edilebilir",
-  "th.note": "Ders / görev",
+  "th.note": "Ders",
   "th.amount": "Tutar",
   "th.week": "Hafta",
   "th.month": "Ay",

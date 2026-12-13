@@ -61,7 +61,7 @@ I18N.add({"code": "fil", "name": "Filipino", "locale": "fil-PH", "region": "asia
   "th.time": "Oras",
   "th.work": "Trabaho",
   "th.qty": "Puwedeng i-claim",
-  "th.note": "Kurso / gawain",
+  "th.note": "Kurso",
   "th.amount": "Halaga",
   "th.week": "Linggo",
   "th.month": "Buwan",

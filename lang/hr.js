@@ -61,7 +61,7 @@ I18N.add({"code": "hr", "name": "Hrvatski", "locale": "hr-HR", "region": "europe
   "th.time": "Vrijeme",
   "th.work": "Posao",
   "th.qty": "Za obračun",
-  "th.note": "Kolegij / zadatak",
+  "th.note": "Kolegij",
   "th.amount": "Iznos",
   "th.week": "Tjedan",
   "th.month": "Mjesec",

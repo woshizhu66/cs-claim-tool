@@ -61,7 +61,7 @@ I18N.add({"code": "ru", "name": "Русский", "locale": "ru-RU", "region": "
   "th.time": "Время",
   "th.work": "Работа",
   "th.qty": "К оплате",
-  "th.note": "Курс / задание",
+  "th.note": "Курс",
   "th.amount": "Сумма",
   "th.week": "Неделя",
   "th.month": "Месяц",

@@ -61,7 +61,7 @@ I18N.add({"code": "pl", "name": "Polski", "locale": "pl-PL", "region": "europe"}
   "th.time": "Godzina",
   "th.work": "Praca",
   "th.qty": "Do rozliczenia",
-  "th.note": "Kurs / zadanie",
+  "th.note": "Kurs",
   "th.amount": "Kwota",
   "th.week": "Tydzień",
   "th.month": "Miesiąc",

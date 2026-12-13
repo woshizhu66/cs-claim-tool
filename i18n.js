@@ -52,7 +52,7 @@ window.I18N = {
       'stats.times': '{n} 次', 'stats.scripts': '{n} 份作业', 'stats.customRate': '含自定义单价', 'stats.total': '工资合计',
       'stats.records': '工作记录', 'stats.groupAria': '表格分组',
       'group.detail': '明细', 'group.week': '按周', 'group.month': '按月',
-      'th.date': '日期', 'th.time': '具体时间', 'th.work': '工作', 'th.qty': '可申报', 'th.note': '课程 / 作业',
+      'th.date': '日期', 'th.time': '具体时间', 'th.work': '工作', 'th.qty': '可申报', 'th.note': '课程',
       'th.amount': '金额', 'th.week': '周', 'th.month': '月份', 'th.span': '日期范围', 'th.pay': '工资', 'th.total': '合计',
       'stats.pick': '请选择开始日期和结束日期', 'stats.bad': '开始日期不能晚于结束日期', 'stats.empty': '这段时间内还没有记录',
 
@@ -139,7 +139,7 @@ window.I18N = {
       'stats.times': '{n} 次', 'stats.scripts': '{n} 份作業', 'stats.customRate': '含自訂單價', 'stats.total': '薪資合計',
       'stats.records': '工作紀錄', 'stats.groupAria': '表格分組',
       'group.detail': '明細', 'group.week': '按週', 'group.month': '按月',
-      'th.date': '日期', 'th.time': '具體時間', 'th.work': '工作', 'th.qty': '可申報', 'th.note': '課程 / 作業',
+      'th.date': '日期', 'th.time': '具體時間', 'th.work': '工作', 'th.qty': '可申報', 'th.note': '課程',
       'th.amount': '金額', 'th.week': '週', 'th.month': '月份', 'th.span': '日期範圍', 'th.pay': '薪資', 'th.total': '合計',
       'stats.pick': '請選擇開始日期和結束日期', 'stats.bad': '開始日期不能晚於結束日期', 'stats.empty': '這段時間內還沒有紀錄',
 
@@ -230,7 +230,7 @@ window.I18N = {
       'stats.customRate': 'incl. custom rates', 'stats.total': 'Total pay',
       'stats.records': 'Entries', 'stats.groupAria': 'Group by',
       'group.detail': 'Detail', 'group.week': 'By week', 'group.month': 'By month',
-      'th.date': 'Date', 'th.time': 'Time', 'th.work': 'Work', 'th.qty': 'Claimable', 'th.note': 'Course / task',
+      'th.date': 'Date', 'th.time': 'Time', 'th.work': 'Work', 'th.qty': 'Claimable', 'th.note': 'Course',
       'th.amount': 'Amount', 'th.week': 'Week', 'th.month': 'Month', 'th.span': 'Date range', 'th.pay': 'Pay', 'th.total': 'Total',
       'stats.pick': 'Choose a start and an end date', 'stats.bad': 'The start date must not be after the end date', 'stats.empty': 'No entries in this period yet',
 
@@ -321,7 +321,7 @@ window.I18N = {
       'stats.times': '{n} 回', 'stats.scripts': '{n} 部', 'stats.customRate': '個別単価あり', 'stats.total': '給与合計',
       'stats.records': '勤務記録', 'stats.groupAria': 'グループ',
       'group.detail': '明細', 'group.week': '週ごと', 'group.month': '月ごと',
-      'th.date': '日付', 'th.time': '時間', 'th.work': '勤務', 'th.qty': '申請量', 'th.note': '科目 / 課題',
+      'th.date': '日付', 'th.time': '時間', 'th.work': '勤務', 'th.qty': '申請量', 'th.note': '科目',
       'th.amount': '金額', 'th.week': '週', 'th.month': '月', 'th.span': '期間', 'th.pay': '給与', 'th.total': '合計',
       'stats.pick': '開始日と終了日を選択してください', 'stats.bad': '開始日は終了日より前にしてください', 'stats.empty': 'この期間の記録はまだありません',
 
@@ -409,7 +409,7 @@ window.I18N = {
       'stats.times': '{n}회', 'stats.scripts': '과제 {n}부', 'stats.customRate': '개별 단가 포함', 'stats.total': '급여 합계',
       'stats.records': '근무 기록', 'stats.groupAria': '묶음 기준',
       'group.detail': '상세', 'group.week': '주별', 'group.month': '월별',
-      'th.date': '날짜', 'th.time': '시간', 'th.work': '근무', 'th.qty': '청구량', 'th.note': '과목 / 과제',
+      'th.date': '날짜', 'th.time': '시간', 'th.work': '근무', 'th.qty': '청구량', 'th.note': '과목',
       'th.amount': '금액', 'th.week': '주', 'th.month': '월', 'th.span': '기간', 'th.pay': '급여', 'th.total': '합계',
       'stats.pick': '시작일과 종료일을 선택하세요', 'stats.bad': '시작일은 종료일보다 늦을 수 없습니다', 'stats.empty': '이 기간에는 아직 기록이 없습니다',
 
@@ -501,7 +501,7 @@ window.I18N = {
       'stats.customRate': 'tarifs personnalisés inclus', 'stats.total': 'Rémunération totale',
       'stats.records': 'Entrées', 'stats.groupAria': 'Regrouper',
       'group.detail': 'Détail', 'group.week': 'Par semaine', 'group.month': 'Par mois',
-      'th.date': 'Date', 'th.time': 'Horaire', 'th.work': 'Tâche', 'th.qty': 'Déclarable', 'th.note': 'Cours / devoir',
+      'th.date': 'Date', 'th.time': 'Horaire', 'th.work': 'Tâche', 'th.qty': 'Déclarable', 'th.note': 'Cours',
       'th.amount': 'Montant', 'th.week': 'Semaine', 'th.month': 'Mois', 'th.span': 'Période', 'th.pay': 'Paie', 'th.total': 'Total',
       'stats.pick': 'Choisissez une date de début et une date de fin', 'stats.bad': 'La date de début ne peut pas être après la date de fin', 'stats.empty': 'Aucune entrée sur cette période',
 
@@ -596,7 +596,7 @@ window.I18N = {
       'stats.customRate': 'inkl. eigener Sätze', 'stats.total': 'Lohn gesamt',
       'stats.records': 'Einträge', 'stats.groupAria': 'Gruppierung',
       'group.detail': 'Details', 'group.week': 'Nach Woche', 'group.month': 'Nach Monat',
-      'th.date': 'Datum', 'th.time': 'Uhrzeit', 'th.work': 'Tätigkeit', 'th.qty': 'Abrechenbar', 'th.note': 'Kurs / Aufgabe',
+      'th.date': 'Datum', 'th.time': 'Uhrzeit', 'th.work': 'Tätigkeit', 'th.qty': 'Abrechenbar', 'th.note': 'Kurs',
       'th.amount': 'Betrag', 'th.week': 'Woche', 'th.month': 'Monat', 'th.span': 'Zeitraum', 'th.pay': 'Lohn', 'th.total': 'Summe',
       'stats.pick': 'Bitte Start- und Enddatum wählen', 'stats.bad': 'Das Startdatum darf nicht nach dem Enddatum liegen', 'stats.empty': 'In diesem Zeitraum gibt es noch keine Einträge',
 
@@ -691,7 +691,7 @@ window.I18N = {
       'stats.customRate': 'incluye tarifas propias', 'stats.total': 'Pago total',
       'stats.records': 'Registros', 'stats.groupAria': 'Agrupar',
       'group.detail': 'Detalle', 'group.week': 'Por semana', 'group.month': 'Por mes',
-      'th.date': 'Fecha', 'th.time': 'Horario', 'th.work': 'Trabajo', 'th.qty': 'Declarable', 'th.note': 'Curso / tarea',
+      'th.date': 'Fecha', 'th.time': 'Horario', 'th.work': 'Trabajo', 'th.qty': 'Declarable', 'th.note': 'Curso',
       'th.amount': 'Importe', 'th.week': 'Semana', 'th.month': 'Mes', 'th.span': 'Periodo', 'th.pay': 'Pago', 'th.total': 'Total',
       'stats.pick': 'Elige una fecha de inicio y una de fin', 'stats.bad': 'La fecha de inicio no puede ser posterior a la de fin', 'stats.empty': 'Aún no hay registros en este periodo',
 

@@ -61,7 +61,7 @@ I18N.add({"code": "uk", "name": "Українська", "locale": "uk-UA", "regi
   "th.time": "Час",
   "th.work": "Робота",
   "th.qty": "До оплати",
-  "th.note": "Курс / завдання",
+  "th.note": "Курс",
   "th.amount": "Сума",
   "th.week": "Тиждень",
   "th.month": "Місяць",

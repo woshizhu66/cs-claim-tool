@@ -61,7 +61,7 @@ I18N.add({"code": "hu", "name": "Magyar", "locale": "hu-HU", "region": "europe"}
   "th.time": "Időpont",
   "th.work": "Munka",
   "th.qty": "Elszámolható",
-  "th.note": "Kurzus / feladat",
+  "th.note": "Kurzus",
   "th.amount": "Összeg",
   "th.week": "Hét",
   "th.month": "Hónap",

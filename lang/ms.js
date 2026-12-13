@@ -61,7 +61,7 @@ I18N.add({"code": "ms", "name": "Bahasa Melayu", "locale": "ms-MY", "region": "a
   "th.time": "Masa",
   "th.work": "Kerja",
   "th.qty": "Boleh dituntut",
-  "th.note": "Kursus / tugasan",
+  "th.note": "Kursus",
   "th.amount": "Amaun",
   "th.week": "Minggu",
   "th.month": "Bulan",

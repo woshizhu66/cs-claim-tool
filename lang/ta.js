@@ -61,7 +61,7 @@ I18N.add({"code": "ta", "name": "தமிழ்", "locale": "ta-IN", "region": 
   "th.time": "நேரம்",
   "th.work": "பணி",
   "th.qty": "கோரக்கூடியது",
-  "th.note": "பாடநெறி / ஒப்படைப்பு",
+  "th.note": "பாடநெறி",
   "th.amount": "தொகை",
   "th.week": "வாரம்",
   "th.month": "மாதம்",
