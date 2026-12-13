@@ -445,11 +445,14 @@
   }
 
   // key 为空：问代取服务；有 key：用它直接问 Google
+  // 现在几点：按设置里选的时区（app.js 的 ClaimApp.now），app.js 还没加载时用这台设备的时间
+  const nowHere = () => (window.ClaimApp && window.ClaimApp.now ? window.ClaimApp.now() : new Date());
+
   async function update(key) {
     key = String(key || '').trim();
     const server = key ? '' : serverUrl();
     if (!key && !server) throw failure('key');
-    const now = new Date();
+    const now = nowHere();
     const today = ymd(now.getFullYear(), now.getMonth() + 1, now.getDate());
     const stamp = today + 'T' + [now.getHours(), now.getMinutes(), now.getSeconds()].map(pad).join(':');
     if (server) {
@@ -512,7 +515,7 @@
   const AUTO_DAYS = 7, TRIED_STORE = 'cs-claim-tool:ucd-tried';
   async function auto() {
     if (!serverUrl()) return false;
-    const now = new Date();
+    const now = nowHere();
     const today = ymd(now.getFullYear(), now.getMonth() + 1, now.getDate());
     if (synced && diff(synced, today) < AUTO_DAYS) return false;
     if (read(TRIED_STORE) === today) return false;

@@ -182,7 +182,7 @@
         const r = src.read(await res.json(), base);
         const rates = r ? cleanRates(r.rates) : {};
         if (Object.keys(rates).length > 10) {
-          got = { base, rates, date: A.isDate(r.date) ? r.date : A.ymd(new Date()), at: Date.now(), src: id };
+          got = { base, rates, date: A.isDate(r.date) ? r.date : A.ymd(A.today()), at: Date.now(), src: id };
           break;
         }
       } catch { /* 换下一个来源 */ }

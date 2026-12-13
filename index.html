@@ -344,6 +344,18 @@
                   <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
                 </label>
               </div>
+              <!-- 时区：默认跟随这台设备；选了别的时区，日历的「今天」、时钟、提醒都按那个时区算（app.js 的「时区」一节） -->
+              <div class="pref-row">
+                <div class="rem-info">
+                  <span class="pref-label" id="tz-label" data-i18n="set.timezone"></span>
+                  <span class="rem-desc" id="tz-desc"></span>
+                </div>
+                <label class="select-wrap">
+                  <svg class="i-globe" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+                  <select id="tz-picker" aria-labelledby="tz-label"></select>
+                  <svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+                </label>
+              </div>
               <div class="pref-row">
                 <span class="pref-label" data-i18n="set.theme"></span>
                 <div class="segmented" role="group" data-i18n-aria="set.theme">

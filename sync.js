@@ -569,9 +569,9 @@
   let prfBroken = false;    // 试过了，这台设备的验证不能用来保护同步码
 
   function lastTime() {
-    const d = new Date(store.last);
+    const d = A.zoned(new Date(store.last));   // 按设置里选的时区显示
     const time = new Intl.DateTimeFormat(A.locale, { hour: '2-digit', minute: '2-digit' }).format(d);
-    return A.ymd(d) === A.ymd(new Date()) ? time : `${A.F.md.format(d)} ${time}`;
+    return A.ymd(d) === A.ymd(A.now()) ? time : `${A.F.md.format(d)} ${time}`;
   }
   function statusText() {
     if (status === 'syncing') return t('sync.stSyncing');

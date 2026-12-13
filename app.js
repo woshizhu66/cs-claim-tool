@@ -40,7 +40,18 @@
   /* 日期一律按本地日期处理，用 YYYY-MM-DD 字符串存储和比较 */
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  /* 时区：设置里选了别的时区时，「现在」和「今天」都按那个时区的钟点算（见下面的 setZone）。
+   * 做法是把那个时区此刻的年月日时分秒原样放进一个本地的 Date，getHours()、getDate() 读出来的就是那个时区的值，
+   * 可以直接和 YYYY-MM-DD、HH:MM 这样不带时区的记录比较。默认跟随这台设备，这时和 new Date() 一样 */
+  let zoneFmt = null;
+  const zoned = d => {
+    if (!zoneFmt) return new Date(d.getTime());
+    const p = {};
+    for (const x of zoneFmt.formatToParts(d)) p[x.type] = x.value;
+    return new Date(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second, d.getMilliseconds());
+  };
+  const now = () => zoned(new Date());
+  const today = () => { const n = now(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const mondayOf = d => addDays(d, -((d.getDay() + 6) % 7));
   const monthStart = d => new Date(d.getFullYear(), d.getMonth(), 1);
@@ -71,10 +82,16 @@
     return 'en';
   }
 
+  // 这台设备的时区（IANA 名称，例如 Europe/Dublin），和设置里选的时区是否可用
+  const DEVICE_ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+  const validZone = z => { try { new Intl.DateTimeFormat('en-US', { timeZone: z }); return true; } catch { return false; } };
+
   function loadPrefs() {
     let p = {};
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { p = {}; }
     return {
+      // 时区：空的表示跟随这台设备。只属于这台设备，不跟着云同步走
+      tz: typeof p.tz === 'string' && p.tz && validZone(p.tz) ? p.tz : '',
       lang: LANGS.some(l => l.code === p.lang) ? p.lang : detectLang(),
       // 默认深色；只有在设置里亲手选过主题（themeSet）才用别的
       theme: p.themeSet === true && ['auto', 'light', 'dark'].includes(p.theme) ? p.theme : 'dark',
@@ -88,6 +105,15 @@
   }
 
   let prefs = loadPrefs();
+
+  function setZone() {
+    const z = prefs.tz;
+    zoneFmt = z && z !== DEVICE_ZONE ? new Intl.DateTimeFormat('en-US', {
+      timeZone: z, hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+    }) : null;
+  }
+  setZone();
 
   /* ================= 多语言 ================= */
   let locale = 'en-GB';
@@ -939,7 +965,61 @@
     syncCurrency();
     renderRemSettings();
     renderUcdUpdate();
+    renderZone();
   }
+
+  /* ---------- 时区 ---------- */
+  // 下拉里是浏览器认识的全部时区，按大洲分组，每一项写「城市 (GMT+1)」；第一项是「跟随这台设备」。
+  // 列表只在第一次打开设置时生成（四百多项），语言变了只换第一项的文字
+  let zoneListHtml = '';
+  function zoneList() {
+    if (zoneListHtml) return zoneListHtml;
+    let zones = [];
+    try { zones = Intl.supportedValuesOf('timeZone'); } catch { zones = []; }
+    if (!zones.length) {
+      zones = ['Europe/Dublin', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Europe/Madrid', 'Europe/Rome',
+        'Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Singapore', 'Asia/Kolkata',
+        'America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Australia/Sydney'];
+    }
+    zones = [...new Set([...zones, 'UTC', DEVICE_ZONE, prefs.tz].filter(z => z && validZone(z)))];
+    const at = new Date();
+    const offset = z => {
+      try {
+        const part = new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(at).find(p => p.type === 'timeZoneName');
+        return part ? part.value : '';
+      } catch { return ''; }
+    };
+    const groups = new Map();
+    for (const z of zones) {
+      const cut = z.indexOf('/');
+      const region = cut > 0 ? z.slice(0, cut) : 'UTC';
+      const name = (cut > 0 ? z.slice(cut + 1) : z).replace(/_/g, ' ').replace(/\//g, ' / ');
+      if (!groups.has(region)) groups.set(region, []);
+      groups.get(region).push({ z, name, off: offset(z) });
+    }
+    zoneListHtml = [...groups.keys()].sort().map(region => `<optgroup label="${esc(region)}">` +
+      groups.get(region).sort((a, b) => a.name.localeCompare(b.name, 'en'))
+        .map(o => `<option value="${esc(o.z)}">${esc(o.name)}${o.off ? ` (${esc(o.off)})` : ''}</option>`).join('') +
+      `</optgroup>`).join('');
+    return zoneListHtml;
+  }
+
+  function renderZone() {
+    const sel = $('#tz-picker');
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${esc(t('set.tzAuto', { zone: DEVICE_ZONE || 'UTC' }))}</option>` + zoneList();
+    sel.value = prefs.tz;
+    const n = now();
+    $('#tz-desc').textContent = t('set.tzDesc', { time: `${F.day.format(n)} ${pad(n.getHours())}:${pad(n.getMinutes())}` });
+  }
+
+  $('#tz-picker').addEventListener('change', ev => {
+    const z = ev.target.value;
+    prefs.tz = z && validZone(z) ? z : '';
+    savePrefs();
+    setZone();
+    refresh();      // 日历的「今天」、侧边小窗、计划页、提醒都按新的时区重算（设置页这时也会重画，见 renderZone）
+  });
 
   // 设置里 UCD 校历的更新那一块：哪天更新过、填的 API 密钥、上一次「立即更新」的结果
   function renderUcdUpdate() {
@@ -1240,7 +1320,7 @@
     let changed = false;
     for (const r of list) {
       if (rem.notified[r.kind] === r.due) continue;
-      if (away && new Date().getHours() < NOTIFY_FROM_HOUR) continue;
+      if (away && now().getHours() < NOTIFY_FROM_HOUR) continue;
       rem.notified[r.kind] = r.due;
       changed = true;
       if (!away) continue;
@@ -1693,15 +1773,17 @@
     const next = loadPrefs();
     const langChanged = next.lang !== prefs.lang;
     const ucdChanged = next.ucd !== prefs.ucd;
+    const tzChanged = next.tz !== prefs.tz;
     prefs = next;
     applyTheme();
     $('#ucd-toggle').checked = prefs.ucd;
+    if (tzChanged) setZone();
     if (langChanged) {
       setupLocale();
       applyStatic();
       if (dlg.open) refreshDialogText();
     }
-    if (langChanged || ucdChanged) refresh();
+    if (langChanged || ucdChanged || tzChanged) refresh();
   });
 
   // 同时开着几个标签页时，一个页面里点了「知道了」或改了设置，其他页面也跟着更新
@@ -1770,6 +1852,8 @@
   window.ClaimApp = {
     t, esc, toast, ask, uid, isDate, isTime, toMin,
     ymd, parseYmd, today, addDays, dayDiff, monthStart, monthEnd, isoWeek,
+    // 现在 / 某个时刻在设置里选的时区是几点几分（默认跟随这台设备）。其他文件取「现在」一律用 now()
+    now, zoned,
     TYPES, between, summarize, qtyOf, fmtQty, fmtMoney, timeLabel,
     get locale() { return locale; },
     get F() { return F; },

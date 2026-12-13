@@ -69,7 +69,7 @@
   const at = (day, hhmm) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), Number(hhmm.slice(0, 2)), Number(hhmm.slice(3, 5)));
 
   // 带时间的通知：每周重复的都要；一次性的只要还没开始的
-  function timedNotices(now = new Date()) {
+  function timedNotices(now = A.now()) {
     const raw = readJson(SIDE_KEY);
     const list = Array.isArray(raw.notices) ? raw.notices : [];
     return list
@@ -139,10 +139,11 @@
   const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
   function buildIcs() {
-    const now = new Date();
+    const real = new Date();   // 真实的此刻：DTSTAMP 和版本号用它
+    const now = A.now();       // 设置里所选时区的钟点：和通知、提醒的时间比较用它
     const r = remNow();
-    const stamp = utcStamp(now);
-    const seq = Math.floor(now.getTime() / 60000) - 29000000;   // 每次导出都更大：再次导入时日历 App 会用新的替换旧的
+    const stamp = utcStamp(real);
+    const seq = Math.floor(real.getTime() / 60000) - 29000000;   // 每次导出都更大：再次导入时日历 App 会用新的替换旧的
     const lines = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//cs-claim-tool//Claim reminders//EN',
       'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsText(t('app.name'))}`,

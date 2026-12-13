@@ -246,7 +246,7 @@
     rails.classList.toggle('in-dock', docked);
   }
 
-  function render(now = new Date()) {
+  function render(now = A.now()) {
     lastMinute = now.getHours() * 60 + now.getMinutes();
     // 重画会换掉里面的按钮；键盘焦点正在小窗里的话，画完放回原来那个按钮上
     const el = document.activeElement;
@@ -276,7 +276,7 @@
   // 每秒只更新秒数，分钟变了才整个重画（倒计时、时间轴、接下来）
   function tick() {
     if (!side.on) return;
-    const now = new Date();
+    const now = A.now();
     if (now.getHours() * 60 + now.getMinutes() !== lastMinute) return render(now);
     const sec = document.hidden ? null : $('#clock-sec');
     if (sec) sec.textContent = pad(now.getSeconds());
@@ -359,7 +359,7 @@
       alerted: prev && prev.date === date && prev.time === time ? prev.alerted : '',
     }] }).notices[0];
     // 马上就要开始的不用再弹提示：刚写下来，人就在跟前
-    const o = occurrence(next, new Date());
+    const o = occurrence(next, A.now());
     if (o && o.when && !o.past && o.min <= ALERT_MIN) next.alerted = o.key;
 
     if (prev) side.notices[side.notices.indexOf(prev)] = next;
