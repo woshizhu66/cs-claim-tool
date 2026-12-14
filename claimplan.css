@@ -39,6 +39,11 @@
 .cp-table .cp-ok { color: var(--ok); }
 .cp-table .cp-net { font-weight: 700; color: var(--accent-ink); }
 
+/* 学期截止的三个下拉 */
+.cp-cuts { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.cp-cut-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.cp-cut-field select { height: 30px; }
+
 /* 全部退税以后比一比 */
 .cp-final-box { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line-strong); }
 .cp-final-box h5 { font-size: 12.5px; font-weight: 700; }

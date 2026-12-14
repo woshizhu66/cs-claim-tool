@@ -297,6 +297,14 @@
     if (s.tax && typeof s.tax === 'object' && !Array.isArray(s.tax) && JSON.stringify(s.tax).length < 100000) {
       base.settings.tax = JSON.parse(JSON.stringify(s.tax));
     }
+    // 申报建议（claimplan.js）：秋季、春季、夏季学期的工作最晚在哪个月报完（1–12 月）；没设的用 claimplan.js 的默认
+    if (s.claimPlan && typeof s.claimPlan === 'object' && !Array.isArray(s.claimPlan)) {
+      const cp = {};
+      for (const k of ['autumn', 'spring', 'summer']) {
+        if (Number.isInteger(s.claimPlan[k]) && s.claimPlan[k] >= 1 && s.claimPlan[k] <= 12) cp[k] = s.claimPlan[k];
+      }
+      base.settings.claimPlan = cp;
+    }
     if (Array.isArray(raw.entries)) {
       const seen = new Set();
       for (const e of raw.entries) {
@@ -2348,6 +2356,9 @@
     get filter() { return ui.filter; },
     get tax() { return state.settings.tax || null; },
     saveTax(v) { state.settings.tax = v; save(); },
+    // 申报建议（claimplan.js）的学期截止月份 { autumn, spring, summer }：读出来、存下来（跟着备份和云同步）并重画
+    get claimPlan() { return state.settings.claimPlan || null; },
+    saveClaimPlan(v) { state.settings.claimPlan = v; save(); refresh(); },
     showRange(from, to, filter) {
       if (!isDate(from) || !isDate(to)) return;
       ui.range = { from, to };

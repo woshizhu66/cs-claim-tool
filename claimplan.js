@@ -1,5 +1,5 @@
-/* 申报建议：在税后估算（tax.js）每个雇主的卡片里，本期那一期下面，建议这期报哪几条、其余下期再报，
- * 让每一次发的工资尽量不被扣：
+/* 申报建议：在税后估算（tax.js）每个雇主的卡片里，本期那一期下面，建议这期报哪几条、其余按计划在学期截止前报完，
+ * 让 PRSI 扣得尽量少、每一次发的工资尽量不被扣：
  * · 候选：这个雇主发的、还没打勾申报的、日期不晚于本期最后一天的记录：之前几期留下没报的全部算上（界面上写明有几条、最早哪天），
  *   本期还没到日子的也算（一定会有）；从最早的开始，一条不拆。
  * · 这期已经报了多少：打勾的那天（claimedOn，app.js 记下）落在本期的；以前打的勾没有日期，工作日期在本期的才算。
@@ -23,9 +23,11 @@
  *     （https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/tax-relief-charts/index.aspx）；
  *     这里用的是用户在「雇主和税务设置」里分给每个雇主的那一份。
  *   - USC（Week 1 下也按期扣）不算在内，和 tax.js 一样。
- * · 建议：这期还能报 L − 已报；从最早的开始放，放不下的跳过、看后面小一点的能不能放下。
- *   最早的那条一条就超过 L（什么时候报都会被扣一些）：这期还没报过时建议单独报它，否则下期单独报。
- * · 对比三种报法，只算这些待报的工作带来的到手：现在全部报；按建议这期报、其余下期一次报完；每期都报到 L 为止（要几期）。
+ * · 学期截止：每条工作最晚在它那个学期的截止月报完（默认秋季学期来年 1 月、春季学期 5 月、夏季学期 9 月，卡片里能改）。
+ * · 计划（plan）：把待报的和日历里以后几期已经记下的，从本期排到各自的截止期。先求每期都不扣（不超过 L），
+ *   做不到时只求不扣 PRSI（Week 1 多扣的所得税过了年会退，PRSI 不退），还做不到时多出来的全放在本期（只一期扣 PRSI）。
+ *   到了截止的一定报；同一课程号的 demonstration 同一期一起报；其余按截止早、日期早的先放，放不下的跳过。
+ * · 对比两种报法：现在全部报（以后几期的在自己那一期报）/ 按计划；以及全部退税以后的到手。
  * · 过去的一期：那一期报的（打勾的日子在那一期）有没有超过上限、会扣多少所得税和 PRSI、哪些能退。以后的一期只提示回到本期。
  * 只给建议，不自动改数据：用户点「标为已申报」并确认后，才把建议的那几条打勾（记今天的日期）。
  * 文字在 claimplan-lang.js（cp. 开头的词条），样式在 claimplan.css。
@@ -44,7 +46,6 @@
   const money = n => A.fmtMoney(round2(n));
   const MONTH = 52 / 12;                 // 按月发：每周的门槛和 credit 乘这个数
   const LIST_MAX = 40;                   // 建议的记录最多列出几条
-  const SPREAD_MAX = 60;                 // 「每期报到上限」最多算几期
 
   /* ================= 每一期扣多少 ================= */
   const factor = job => (job.freq === 'week' ? 1 : MONTH);
@@ -120,93 +121,175 @@
     return { out, sum: round2(sum) };
   }
 
+  /* ================= 学期截止 ================= */
+  // 每个学期的工作最晚在哪个月的最后一期报完（设置存在 app.js 的 settings.claimPlan，跟着备份和云同步）。
+  // 默认：秋季学期（9–12 月）来年 1 月，春季学期（1–5 月）5 月，夏季学期（6–8 月）9 月；可以在卡片里改
+  const SEMS = { autumn: { end: 12, opts: [12, 1, 2, 3] }, spring: { end: 5, opts: [5, 6, 7, 8] }, summer: { end: 8, opts: [8, 9, 10, 11] } };
+  const CUT_DEFAULT = { autumn: 1, spring: 5, summer: 9 };
+  const semOf = date => { const m = Number(date.slice(5, 7)); return m >= 9 ? 'autumn' : m <= 5 ? 'spring' : 'summer'; };
+  function cutoffs() {
+    const c = A.claimPlan || {};
+    const out = {};
+    for (const k of Object.keys(SEMS)) out[k] = SEMS[k].opts.includes(c[k]) ? c[k] : CUT_DEFAULT[k];
+    return out;
+  }
+  // 一条工作最晚哪天要报完：它那个学期最后一个月（含）以后，第一个「截止月」的最后一天
+  function cutoffOf(date, cut) {
+    const sem = semOf(date), y = Number(date.slice(0, 4)), m = cut[sem];
+    return ymd(new Date(m < SEMS[sem].end ? y + 1 : y, m, 0));
+  }
+  // 某一天落在哪一期（列表之前算第一期，之后算 periods.length）
+  const idxOf = (periods, day) => {
+    const i = periods.findIndex(x => x.from <= day && day <= x.to);
+    return i >= 0 ? i : (day < periods[0].from ? 0 : periods.length);
+  };
+
+  /* ================= 本期：申报计划 ================= */
+  // 把还没报的工作（之前几期留下的、本期的、日历里以后几期已经记下的）排到从本期到学期截止的各期里：
+  // · 每条最早在它自己那一期（以前的在本期）报，最晚在它学期截止那一期报；同一课程号的 demonstration 同一期一起报。
+  // · 一期一期往后排，每期先算「这一期至少要报多少」：之后每期按某个上限 C 放，到每个截止期还放不下的，这一期就得报
+  //   need(C) = max over 截止期 d [截止在 d 以前的全部 − C × (d − 这一期)]。
+  // · 先求每期都不扣（C = 不扣所得税和 PRSI 的上限 L）；做不到时退一步只求不扣 PRSI（C = PRSI 的门槛），这期多报一点
+  //   （Week 1 下多扣的所得税过了年会退，PRSI 不退）；还做不到时 PRSI 躲不开，多出来的全放在这一期，只有一期扣 PRSI，扣得最少。
+  // · 到了截止那一期的一定报；本期已经报了一部分的课程，剩下的本期报。其余按截止早的、日期早的先放，放不下的跳过。
   function plan(ctx) {
     const { job, periods } = ctx;
     const p = ctx.period;
     const k = periods.findIndex(x => x.from === p.from);
-    // 本期里的都算（还没到日子的也一定会有），以后几期的不算
-    const inScope = e => e.date <= p.to;
+    const last = periods.length - 1;
+    const cut = cutoffs();
     const mine = A.between('1900-01-01', '9999-12-31').filter(e => job.types.includes(e.type));
 
     let already = 0, alreadyN = 0, ytd = priorGross(job, p.year);
     const yearStart = `${p.year}-01-01`;
     const startedNow = new Set();         // 这一期已经报了一部分的课程（剩下的也要这一期报）
+    const items = [];
     for (const e of mine) {
-      if (!A.isClaimed(e)) continue;
-      const d = claimDay(e);
-      if (d >= p.from && d <= p.to) {
-        already += grossOf(job, e);
-        alreadyN++;
-        if (courseKey(e)) startedNow.add(courseKey(e));
-      } else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
+      if (A.isClaimed(e)) {
+        const d = claimDay(e);
+        if (d >= p.from && d <= p.to) {
+          already += grossOf(job, e);
+          alreadyN++;
+          if (courseKey(e)) startedNow.add(courseKey(e));
+        } else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
+        continue;
+      }
+      const at = idxOf(periods, e.date);
+      if (at > last) continue;            // 比结算期列表还远的以后再说
+      const cd = cutoffOf(e.date, cut);
+      const dl = Math.min(last, idxOf(periods, cd));
+      items.push({ e, id: e.id, gross: grossOf(job, e), r: Math.max(k, at), dl: Math.max(k, dl), cd, overdue: dl < k });
     }
     already = round2(already);
-    const cands = mine.filter(e => !A.isClaimed(e) && inScope(e))
-      .map(e => ({ e, id: e.id, gross: grossOf(job, e) }));
 
     const lim = limitsOf(job, p, ytd);
     const room = Math.max(0, round2(lim.L - already));
+    const cands = items.filter(x => x.r === k);          // 现在就能报的（本期和之前几期留下的）
+    const future = items.filter(x => x.r > k);           // 日历里以后几期已经记下的
     const total = round2(cands.reduce((s, c) => s + c.gross, 0));
-    const res = { job, p, lim, already, alreadyN, room, cands, total };
+    const res = { job, p, lim, already, alreadyN, room, cands, total, future, cut };
     if (!cands.length) return res;
-    // 之前几期留下没报的（工作日期在本期以前）：也都算在里面，界面上写明
     res.earlier = cands.filter(c => c.e.date < p.from);
+    res.overdue = cands.filter(c => c.overdue);
 
-    // 一组一组地放：同一课程号的 demonstration 是一组（要报就这一期全部报），其他每条自己一组。
-    // 这一期已经报了一部分的课程，剩下的不管上限，这一期都要报（不然一门课就拆到两期了）
-    const units = unitsOf(cands);
-    const forced = units.filter(u => u.code && startedNow.has(u.code));
-    const free = units.filter(u => !forced.includes(u));
-    const forcedSum = round2(forced.reduce((s, u) => s + u.gross, 0));
-    const got = pick(free, Math.max(0, room - forcedSum), lim.L, already === 0 && !forced.length);
-    const nowUnits = [...forced, ...got.out];
-    const restUnits = free.filter(u => !got.out.includes(u));
+    // 排计划
+    const remaining = new Set(items);
+    const sched = [];
+    let yr = p.year, y = ytd;
+    for (let t = k; t <= last && remaining.size; t++) {
+      const q = periods[t];
+      if (q.year !== yr) { yr = q.year; y = priorGross(job, yr); }
+      const base = t === k ? already : 0;
+      const L = limitsOf(job, q, y);
+      const rem = [...remaining];
+      const dls = [...new Set(rem.map(x => x.dl))].sort((a, b) => a - b);
+      const need = C => {
+        let worst = 0;
+        for (const d of dls) {
+          const w = rem.reduce((s, x) => (x.dl <= d ? s + x.gross : s), 0);
+          worst = Math.max(worst, w - C * (d - t));
+        }
+        return worst;
+      };
+      const roomP = Math.max(0, L.L - base), roomR = Math.max(0, L.prsi - base);
+      const a = need(job.basis === 'week1' ? L.L : L.prsi), b = need(L.prsi);
+      const target = a <= roomP + 0.005 ? roomP : b <= roomR + 0.005 ? Math.min(roomR, Math.max(a, roomP)) : b;
+
+      const units = unitsOf(rem.filter(x => x.r <= t)).map(u => ({
+        ...u, dl: Math.min(...u.items.map(x => x.dl)),
+      }));
+      const must = units.filter(u => u.dl <= t || (t === k && u.code && startedNow.has(u.code)));
+      const rest = units.filter(u => !must.includes(u)).sort((u, v) => u.dl - v.dl);   // sort 是稳定的：同一截止的按日期
+      const mustSum = round2(must.reduce((s, u) => s + u.gross, 0));
+      let picked;
+      if (b > roomR + 0.005) {
+        // PRSI 躲不开：只让这一期扣。之后几期按 PRSI 的门槛还放得下的（每组不超过门槛、截止来得及）留到以后，
+        // 从截止最晚、日期最新的开始留；其余全在这一期报
+        const fut = rem.filter(x => x.r > t);
+        const keep = [];
+        const later = rest.filter(u => u.gross <= L.prsi + 0.005)
+          .sort((u, v) => v.dl - u.dl || v.items[v.items.length - 1].e.date.localeCompare(u.items[u.items.length - 1].e.date));
+        for (const u of later) {
+          const trial = [...keep, u];
+          const fits = dls.filter(d => d > t).every(d =>
+            fut.reduce((s2, x) => (x.dl <= d ? s2 + x.gross : s2), 0) + trial.reduce((s2, v) => (v.dl <= d ? s2 + v.gross : s2), 0)
+              <= L.prsi * (d - t) + 0.005);
+          if (fits) keep.push(u);
+        }
+        picked = [...must, ...rest.filter(u => !keep.includes(u))];
+      } else {
+        picked = [...must, ...pick(rest, Math.max(0, target - mustSum), Infinity, false).out];
+      }
+      const sum = round2(picked.reduce((s2, u) => s2 + u.gross, 0));
+      sched.push({ t, q, units: picked, sum, n: picked.reduce((s, u) => s + u.items.length, 0), ded: extra(job, q, base, sum, y) });
+      if (t === k) res.forced = must.filter(u => u.code && startedNow.has(u.code)).map(u => ({ code: u.code, n: u.items.length }));
+      y += base + sum;
+      for (const u of picked) for (const x of u.items) remaining.delete(x);
+    }
+
     const flat = list => list.flatMap(u => u.items).sort((a, b) => a.e.date.localeCompare(b.e.date));
-    const now = { sum: round2(forcedSum + got.sum) };
-    const rest = restUnits;
+    const first = sched[0];
+    const nowUnits = first.units;
     res.now = flat(nowUnits);
-    res.nowSum = now.sum;
-    res.rest = flat(restUnits);
-    res.restSum = round2(total - now.sum);
-    res.big = already === 0 && !forced.length && free.length > 0 && free[0].gross > lim.L && got.out[0] === free[0];
-    res.bigCode = res.big ? free[0].code : '';
-    res.groups = units.filter(u => u.code && u.items.length > 1).length;
-    res.forced = forced.filter(u => u.items.length).map(u => ({ code: u.code, n: u.items.length }));
+    res.nowSum = first.sum;
+    const nowIds = new Set(res.now.map(c => c.id));
+    res.rest = cands.filter(c => !nowIds.has(c.id));
+    res.restSum = round2(total - first.sum);
+    res.forced = res.forced || [];
+    res.groups = unitsOf(cands).filter(u => u.code && u.items.length > 1).length;
+    // 这期报的只有一组，而且它自己就超过上限
+    res.big = nowUnits.length === 1 && nowUnits[0].gross > lim.L + 0.005;
+    res.bigCode = res.big ? nowUnits[0].code : '';
+    res.sched = sched.filter(x => x.sum > 0);
+    res.doneBy = res.sched.length ? res.sched[res.sched.length - 1].q.to : p.to;
+    // 现在待报的里，按计划要到下一年才发的（算那一年的收入）
+    const later = sched.filter(x => x.q.year > p.year).flatMap(x => flat(x.units)).filter(c => c.r === k);
+    res.nextYear = later.length ? { n: later.length, year: sched.find(x => x.q.year > p.year).q.year } : null;
 
-    // 三种报法，只算这些待报的工作
-    res.all = extra(job, p, already, total, ytd);
-    const recNow = extra(job, p, already, now.sum, ytd);
-    const next = periods[k + 1];
-    res.nextYear = next ? next.year : p.year;
-    if (rest.length && next) {
-      const ytdN = next.year === p.year ? ytd + already + now.sum : priorGross(job, next.year);
-      res.rec = { now: recNow, later: extra(job, next, 0, res.restSum, ytdN) };
-    } else {
-      res.rec = { now: recNow, later: ZERO };
+    // 两种报法：现在全部报（以后几期的在自己那一期报）/ 按计划
+    const allSched = [];
+    yr = p.year; y = ytd;
+    for (let t = k; t <= last; t++) {
+      const q = periods[t];
+      if (q.year !== yr) { yr = q.year; y = priorGross(job, yr); }
+      const base = t === k ? already : 0;
+      const sum = round2(t === k ? total : future.reduce((s, x) => (x.r === t ? s + x.gross : s), 0));
+      if (t > k && !sum) continue;
+      allSched.push({ q, sum, ded: extra(job, q, base, sum, y) });
+      y += base + sum;
     }
-    // 每期都报到上限为止：之后每一期都是空的，照同样的办法放（还是一组一组地放）
-    let left = rest, later = ZERO, n = 0, year = p.year, y = ytd + already + now.sum;
-    for (let j = k + 1; j < periods.length && left.length && n < SPREAD_MAX; j++) {
-      const q = periods[j];
-      if (q.year !== year) { year = q.year; y = priorGross(job, year); }
-      const L = limitsOf(job, q, y).L;
-      const got = pick(left, L, L, true);
-      if (!got.out.length) break;
-      later = addUp(later, extra(job, q, 0, got.sum, y));
-      y += got.sum;
-      const ids = new Set(got.out.map(c => c.id));
-      left = left.filter(c => !ids.has(c.id));
-      n++;
-    }
-    res.spread = { now: recNow, later, n, done: !left.length };
-    res.final = finalOf(ctx, res);       // 有待报的就比一比（都放得下时两种报法一样，也照样列出来）
+    const sumDed = list => list.reduce((acc, x) => addUp(acc, x.ded), ZERO);
+    res.all = { now: allSched[0].ded, later: sumDed(allSched.slice(1)) };
+    res.rec = { now: first.ded, later: sumDed(sched.slice(1)) };
+    res.allSched = allSched;
+    res.final = finalOf(ctx, res);
     return res;
   }
 
   /* ================= 全部退税以后 ================= */
   // 过了年 Revenue 复核完，Week 1 多扣的所得税都退回来：最后真正交的是全年应缴的所得税和 USC，加上不退的 PRSI。
   // 全年收入按日历里那一年的全部工作（所有雇主，和 tax.js 的全年估算一样）加上没记在日历里的；
-  // 这些待报的工作先拿掉，再按每种报法算进发工资的那一年。credits 和 rate band 是设置里各雇主的合计
+  // 计划里的这些工作先拿掉，再按每种报法算进发工资的那一年。credits 和 rate band 是设置里各雇主的合计
   function finalOf(ctx, res) {
     const S = K.settings;
     const credit = S.jobs.reduce((s, j) => s + j.credit, 0);
@@ -215,16 +298,19 @@
     const put = (y, v) => base.set(y, (base.get(y) || 0) + v);
     for (const m of K.compute()) for (const q of m.periods) if (q.gross) put(q.year, q.gross);
     for (const j of S.jobs) for (const [y, pr] of Object.entries(j.prior || {})) put(Number(y), (pr && pr.gross) || 0);
-    // tax.js 把这些待报的算在工作日期那一期结束的那一年
-    for (const c of res.cands) {
+    // tax.js 把这些工作算在工作日期那一期结束的那一年
+    for (const c of [...res.cands, ...res.future]) {
       const q = ctx.periods.find(x => x.from <= c.e.date && c.e.date <= x.to);
       put(q ? q.year : Number(c.e.date.slice(0, 4)), -c.gross);
     }
     const usc = (x, y) => (typeof K.uscOf === 'function' ? K.uscOf(x, K.ratesFor(y)) : 0);
     const owed = (x, y) => ({ it: K.incomeTax(x, band, credit), usc: usc(Math.max(0, x), y) });
     const free = K.taxFreeUpTo(band, credit);      // 全年收入到这里为止不交所得税
-    // 一种报法：adds 是 年 → 这一年多发的工资；prsi 是这种报法扣的 PRSI
-    function way(adds, prsi) {
+    // 一种报法：list 是每一期 { q, sum, ded }，按发工资的那一年加起来
+    function way(list) {
+      const adds = new Map();
+      for (const x of list) adds.set(x.q.year, (adds.get(x.q.year) || 0) + x.sum);
+      const prsi = list.reduce((s, x) => s + x.ded.prsi, 0);
       let it = 0, u = 0, at40 = 0, over = 0;
       const years = [];
       for (const [y, add] of adds) {
@@ -248,14 +334,7 @@
         net: round2(gross - prsi - it - u),
       };
     }
-    const y0 = res.p.year, y1 = res.nextYear;
-    const recAdds = new Map([[y0, res.nowSum]]);
-    recAdds.set(y1, (recAdds.get(y1) || 0) + res.restSum);
-    return {
-      all: way(new Map([[y0, res.total]]), res.all.prsi),
-      rec: way(recAdds, res.rec.now.prsi + res.rec.later.prsi),
-      y0, y1, free, hasUsc: typeof K.uscOf === 'function',
-    };
+    return { all: way(res.allSched), rec: way(res.sched), free, hasUsc: typeof K.uscOf === 'function' };
   }
 
   /* ================= 画出来 ================= */
@@ -297,13 +376,7 @@
         [s.now.net, s.later.net].map(v => `<td class="r num">${v ? esc(money(v)) : '—'}</td>`).join('') +
         `<td class="r num cp-net">${esc(money(tot.net))}</td></tr>`;
     };
-    const rows = [row(t('cp.rowAll'), { now: res.all, later: ZERO }), row(t('cp.rowRec'), res.rec)];
-    // 剩下的下期一次报不完时，再加一行「每期都报到上限」
-    if (res.spread.n > 1 || !res.spread.done) {
-      // 共几期：之后的几期，加上这期（这期也报了的话）
-      const n = res.spread.n + (res.now.length ? 1 : 0);
-      rows.push(row(res.spread.done ? t('cp.rowSpread', { n }) : t('cp.rowSpreadLong'), res.spread));
-    }
+    const rows = [row(t('cp.rowAll'), res.all), row(t('cp.rowRec'), res.rec)];
     return `<div class="table-wrap cp-table"><table class="table"><thead><tr><th>${esc(t('cp.thWay'))}</th>` +
       `<th class="r">${esc(t('cp.thNow'))}</th><th class="r">${esc(t('cp.thLater'))}</th>` +
       `<th class="r">${esc(t('cp.thNet'))}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -323,7 +396,7 @@
       `</tbody><tfoot><tr class="cp-final"><th scope="row">${esc(t('cp.rowFinal'))}</th>${nums(a.net, r.net)}</tr></tfoot></table></div>`;
 
     const diff = round2(r.net - a.net);
-    const verdict = !res.rest.length ? t('cp.finalSameAll') : Math.abs(diff) < 0.005 ? t('cp.finalSame')
+    const verdict = !res.rest.length && Math.abs(diff) < 0.005 ? t('cp.finalSameAll') : Math.abs(diff) < 0.005 ? t('cp.finalSame')
       : diff > 0 ? t('cp.finalMore', { diff: money(diff) }) : t('cp.finalLess', { diff: money(-diff) });
 
     // 差在哪里：只写两种报法不一样的那几样
@@ -346,12 +419,55 @@
         if (yr) why.push(t('cp.rUsc', { way, year: yr.y, free: money(yr.free) }));
       }
     }
-    if (res.rest.length && F.y1 !== F.y0) why.push(t('cp.rYear', { n: res.rest.length, year: F.y1 }));
+    if (res.nextYear) why.push(t('cp.rYear', { n: res.nextYear.n, year: res.nextYear.year }));
     why.push(t('cp.finalNote'));
 
     return `<div class="cp-final-box"><h5>${esc(t('cp.finalHead'))}</h5>${table}` +
       `<p class="cp-verdict${diff > 0.004 ? ' is-ok' : diff < -0.004 ? ' is-bad' : ''}">${esc(verdict)}</p>` +
       `<ul class="cp-notes">${why.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  }
+
+  // 一期的名字：整个自然月写月份，其他写起止日期（跨年或不是今年时带上年份）
+  function periodName(q) {
+    const thisYear = String(today().getFullYear());
+    const wholeMonth = q.from.slice(8) === '01' && q.to === ymd(new Date(Number(q.from.slice(0, 4)), Number(q.from.slice(5, 7)), 0));
+    if (wholeMonth) {
+      return new Intl.DateTimeFormat(A.locale, q.from.slice(0, 4) === thisYear ? { month: 'long' } : { year: 'numeric', month: 'long' })
+        .format(parseYmd(q.from));
+    }
+    const withYear = q.from.slice(0, 4) !== thisYear || q.to.slice(0, 4) !== thisYear;
+    const f = new Intl.DateTimeFormat(A.locale, withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+    return `${f.format(parseYmd(q.from))} – ${f.format(parseYmd(q.to))}`;
+  }
+  const longDate = d => new Intl.DateTimeFormat(A.locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(parseYmd(d));
+  const monthName = m => new Intl.DateTimeFormat(A.locale, { month: 'long' }).format(new Date(2026, m - 1, 1));
+
+  // 按建议的申报计划：每一期报多少（几条）、扣多少；到截止前全部报完
+  function schedHtml(res, i) {
+    const w1 = res.job.basis === 'week1';
+    const rows = res.sched.map(x => {
+      const cut = [
+        x.ded.paye > 0.004 ? `${t(w1 ? 'cp.thTaxW1' : 'cp.thTaxCum')} ${money(x.ded.paye)}` : '',
+        x.ded.prsi > 0.004 ? `${t('cp.thPrsi')} ${money(x.ded.prsi)}` : '',
+      ].filter(Boolean).join(' · ');
+      return `<tr><th scope="row">${esc(periodName(x.q))}<small class="${cut ? 'cp-bad' : 'cp-ok'}">${esc(cut || t('cp.cutNone'))}</small></th>` +
+        `<td class="r num">${esc(t('cal.records', { n: x.n }))}</td><td class="r num cp-net">${esc(money(x.sum))}</td></tr>`;
+    }).join('');
+    const head = t('cp.planHead', { n: res.sched.length, date: longDate(res.doneBy) });
+    const note = res.future.length ? `<p class="cp-tip">${esc(t('cp.planFuture', { n: res.future.length }))}</p>` : '';
+    return details(`plan-${i}`, head, `<div class="table-wrap cp-table"><table class="table"><tbody>${rows}</tbody></table></div>${note}`);
+  }
+
+  // 学期截止：每个学期的工作最晚在哪个月报完（三个下拉，改了存进 settings.claimPlan）
+  function cutoffHtml(res, i) {
+    const cut = res.cut;
+    const sel = (sem, label) => `<label class="cp-cut-field"><span>${esc(t(label))}</span>` +
+      `<span class="select-wrap plain"><select data-cp-cut="${sem}">` +
+      SEMS[sem].opts.map(m => `<option value="${m}"${m === cut[sem] ? ' selected' : ''}>${esc(monthName(m))}</option>`).join('') +
+      `</select><svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></span></label>`;
+    const summary = t('cp.dlSum', { autumn: monthName(cut.autumn), spring: monthName(cut.spring), summer: monthName(cut.summer) });
+    return details(`cut-${i}`, summary, `<div class="cp-cuts">${sel('autumn', 'cp.dlAutumn')}${sel('spring', 'cp.dlSpring')}${sel('summer', 'cp.dlSummer')}</div>` +
+      `<p class="cp-tip">${esc(t('cp.dlHint'))}</p>`);
   }
 
   function howHtml(res, i) {
@@ -449,16 +565,17 @@
     }
 
     let rec, cls = 'is-ok';
-    const cut = money(Math.max(0, res.all.paye) + res.all.prsi);
+    const nowCut = Math.max(0, res.rec.now.paye) + res.rec.now.prsi;
+    const cut = money(nowCut);
     const code = res.big ? res.bigCode : '';
-    if (!res.rest.length && res.all.paye <= 0.004 && res.all.prsi <= 0.004) {
+    if (!res.rest.length && nowCut <= 0.004) {
       rec = t('cp.all', { n: res.now.length, amount: money(res.nowSum) });
     } else if (!res.rest.length && res.big) {
       // 只剩一条（或一门课），而且它自己就超过上限
       rec = code ? t('cp.bigOnlyCourse', { code, amount: money(res.nowSum), cut }) : t('cp.bigOnly', { amount: money(res.nowSum), cut });
       cls = 'is-warn';
     } else if (!res.rest.length) {
-      // 全部这期报，但超过了上限（这期已经报了一部分的课程，剩下的也得这期报）
+      // 全部这期报，但超过了上限（到了截止、或者这期已经报了一部分的课程）
       rec = t('cp.allCut', { n: res.now.length, amount: money(res.nowSum), cut });
       cls = 'is-warn';
     } else if (res.big) {
@@ -482,6 +599,13 @@
       ? t('cp.pendingAll', { n: res.cands.length, amount: money(res.total), m: early.length, date: firstFmt })
       : t('cp.pendingNow', { n: res.cands.length, amount: money(res.total) });
     let body = `<p class="cp-status">${esc(pending)}</p><p class="cp-rec ${cls}">${esc(rec)}</p>`;
+    // 已经过了学期截止的：这期一定要报
+    if (res.overdue.length) {
+      const due = res.overdue.reduce((m, c) => (c.cd < m ? c.cd : m), res.overdue[0].cd);
+      body += `<p class="cp-rec is-bad">${esc(t('cp.overdue', { n: res.overdue.length, date: longDate(due) }))}</p>`;
+    }
+    // 这期报了还是会被扣（不是一条 / 一门课自己就超过上限）：到截止为止每期都放满也放不下，多出来的放在一期里扣得最少
+    if (nowCut > 0.004 && !res.big && res.rest.length) body += `<p class="cp-tip">${esc(t('cp.planCut', { cut }))}</p>`;
     // 同一课程号的 demonstration 放在一起；这期已经报了一部分的课程，剩下的也放在这期
     const courseLines = res.forced.map(f => t('cp.courseForced', { code: f.code, n: f.n }));
     if (res.groups) courseLines.push(t('cp.courseNote'));
@@ -489,10 +613,12 @@
     if (res.now.length) {
       body += listHtml(res, i);
     }
+    // 按建议的申报计划（到学期截止）和学期截止的设置
+    body += schedHtml(res, i) + cutoffHtml(res, i);
     // 对比表一直列出来：都放得下时「现在全部报」和「按建议」一样
     body += tableHtml(res);
     if (res.rest.length) {
-      const all = res.all, s = addUp(res.rec.now, res.rec.later);
+      const all = addUp(res.all.now, res.all.later), s = addUp(res.rec.now, res.rec.later);
       const prsi = round2(all.prsi - s.prsi), tax = round2(all.paye - s.paye);
       // 少扣了什么就写什么：两样都有（只有 Week 1 才算所得税）/ 只有所得税 / 只有 PRSI
       const both = w1 && prsi > 0.004 && tax > 0.004;
@@ -520,6 +646,15 @@
     if (!ids.length) return;
     const ok = await A.ask({ title: t('cp.mark', { n: ids.length }), text: t('cp.markAsk'), ok: t('cp.markOk') });
     if (ok) A.setClaimed(ids, true, true);
+  });
+  // 改学期截止：存进 settings.claimPlan（app.js 存好、同步并重画）
+  box.addEventListener('change', ev => {
+    const el = ev.target;
+    const sem = el.dataset && el.dataset.cpCut;
+    if (!sem || !SEMS[sem] || typeof A.saveClaimPlan !== 'function') return;
+    const v = Number(el.value);
+    if (!SEMS[sem].opts.includes(v)) return;
+    A.saveClaimPlan({ ...cutoffs(), [sem]: v });
   });
   box.addEventListener('toggle', ev => {
     const key = ev.target.dataset && ev.target.dataset.cpD;
