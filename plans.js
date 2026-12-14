@@ -145,8 +145,9 @@
     if (!list.length) return '';
     const rows = list.map(e => {
       const time = A.timeLabel(e);
-      return `<button type="button" class="next-row t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
-        `<span class="next-type">${A.TYPES[e.type].label}</span>` +
+      const star = A.isStar && A.isStar(e);     // 加了星标的重要工作：描边 + 一颗星（star.css）
+      return `<button type="button" class="next-row t-${e.type}${star ? ' is-star' : ''}" data-action="edit" data-id="${esc(e.id)}">` +
+        `<span class="next-type">${star ? A.starIcon() : ''}${A.TYPES[e.type].label}</span>` +
         `<span class="next-qty">${A.fmtQty(e.type, A.qtyOf(e))}</span>` +
         `<span class="next-when">${time ? `<bdi>${time}</bdi>` : esc(t('cal.noTime'))}` +
         `${e.note ? ` · <bdi>${esc(e.note)}</bdi>` : ''}</span></button>`;

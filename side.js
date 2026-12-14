@@ -65,6 +65,8 @@
         alerted: typeof n.alerted === 'string' ? n.alerted : '',   // 已经弹过提示的那一次（日期 + 时间）
         // 这一条自己的「开始前提醒」（分钟，0 = 不提醒）；没有这一项的跟随设置里的时间
         ...(ownLead(n.lead) === null ? {} : { lead: n.lead }),
+        // 加了星标的重要通知（卡片描一圈强调色，见 star.css）；没加星的不存这一项
+        ...(n.star === true ? { star: true } : {}),
       });
     }
     // 日历里的工作弹过提示的那一次（工作的 id → 日期 + 开始时间），只属于这台设备
@@ -202,18 +204,21 @@
 
   /* ================= 另一侧：接下来（工作 + 我的通知） ================= */
   const ICON_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+  // 加了星标的：卡片多一个 is-star（描边），名字前一颗星
+  const starCls = x => (x.star === true ? ' is-star' : '');
+  const starIco = x => (x.star === true ? A.starIcon() : '');
 
   function noticeCard({ n, o, s }) {
     const when = o
       ? `<span class="notice-when">${esc(whenLabel(n, o))}${n.weekly ? ` · ${esc(t('entry.repeat'))}` : ''}</span>`
       : '';
-    return `<article class="card notice k-${n.kind} is-${s}">` +
+    return `<article class="card notice k-${n.kind} is-${s}${starCls(n)}">` +
       `<header class="notice-head"><span class="notice-kind">${esc(kindLabel(n))}</span>` +
       `<span class="notice-rel">${esc(relLabel(o))}</span>` +
       `<button type="button" class="notice-x" data-side="remove" data-id="${esc(n.id)}" ` +
       `aria-label="${esc(t('btn.delete'))}" title="${esc(t('btn.delete'))}">${ICON_X}</button></header>` +
       `<button type="button" class="notice-body" data-side="edit" data-id="${esc(n.id)}">` +
-      `<strong class="notice-title">${esc(n.title)}</strong>${when}` +
+      `<strong class="notice-title">${starIco(n)}${esc(n.title)}</strong>${when}` +
       (n.text ? `<span class="notice-text">${esc(n.text)}</span>` : '') + `</button></article>`;
   }
 
@@ -222,12 +227,12 @@
     // <bdi>：从右往左的语言里，「14:00 – 16:00」和备注各自保持自己的方向
     const time = A.timeLabel(e);
     const label = A.TYPES[e.type].label;
-    return `<article class="card notice is-work t-${e.type} is-${s}">` +
+    return `<article class="card notice is-work t-${e.type} is-${s}${starCls(e)}">` +
       `<header class="notice-head"><span class="notice-kind">${label}</span>` +
       `<span class="notice-rel">${esc(relLabel(o))}</span>` +
       `<span class="notice-qty">${A.fmtQty(e.type, A.qtyOf(e))}</span></header>` +
       `<button type="button" class="notice-body" data-action="edit" data-id="${esc(e.id)}">` +
-      `<strong class="notice-title">${e.note ? `<bdi>${esc(e.note)}</bdi>` : label}</strong>` +
+      `<strong class="notice-title">${starIco(e)}${e.note ? `<bdi>${esc(e.note)}</bdi>` : label}</strong>` +
       `<span class="notice-when">${esc(dayLabel(o.day))}${time ? ` <bdi>${time}</bdi>` : ''}</span>` +
       (e.location ? `<span class="notice-text">${esc(e.location)}</span>` : '') + `</button></article>`;
   }
@@ -398,11 +403,11 @@
     if (it.work) {
       const e = it.work;
       const label = A.TYPES[e.type].label;
-      return { cls: `t-${e.type}`, kind: label, title: e.note || label,
+      return { cls: `t-${e.type}${starCls(e)}`, star: starIco(e), kind: label, title: e.note || label,
         when: [dayLabel(it.when), A.timeLabel(e) || e.start, soon].filter(Boolean).join(' · '), text: e.location || '' };
     }
     const n = it.notice;
-    return { cls: `k-${n.kind}`, kind: kindLabel(n), title: n.title,
+    return { cls: `k-${n.kind}${starCls(n)}`, star: starIco(n), kind: kindLabel(n), title: n.title,
       when: [dayLabel(it.when), n.time, soon].filter(Boolean).join(' · '), text: n.text };
   }
 
@@ -413,7 +418,7 @@
       const p = alertParts(it, now);
       // <bdi>：从右往左的语言里，自己写的名称、时间各自保持自己的方向
       return `<li class="alert-item ${p.cls}"><span class="alert-kind">${esc(p.kind)}</span>` +
-        `<strong class="alert-name"><bdi>${esc(p.title)}</bdi></strong>` +
+        `<strong class="alert-name">${p.star}<bdi>${esc(p.title)}</bdi></strong>` +
         `<span class="alert-when"><bdi>${esc(p.when)}</bdi></span>` +
         (p.text ? `<span class="alert-text">${esc(p.text)}</span>` : '') + '</li>';
     }).join('');
@@ -616,6 +621,7 @@
     f.time.value = n ? n.time : '';
     f.weekly.checked = n ? n.weekly : false;
     f.text.value = n ? n.text : '';
+    f.star.checked = !!n && n.star === true;
     leadField(form).set(n ? n.lead : null);
     $('#notice-delete').hidden = !n;
     $('#notice-error').hidden = true;
@@ -650,6 +656,7 @@
       kind: f.kind.value, title, text: f.text.value.trim(), date, time, weekly,
       alerted: prev && prev.date === date && prev.time === time ? prev.alerted : '',
       lead: leadField(form).get(),
+      star: f.star.checked,
     }] }).notices[0];
     // 马上就要开始的不用再弹提示：刚写下来，人就在跟前
     const o = occurrence(next, A.now());

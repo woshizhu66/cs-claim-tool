@@ -1,5 +1,5 @@
 /* 日历上的快捷操作：复制、剪切（挪到别的日期）、粘贴、拖动、快速删除、删除全部重复。
- * · 右键（手机上长按）一条工作：编辑 / 复制 / 剪切 / 标为已申报 / 删除 / 删除全部重复；右键一天：粘贴到这一天 / 添加工作。
+ * · 右键（手机上长按）一条工作：编辑 / 复制 / 剪切 / 标为已申报 / 加星标 / 删除 / 删除全部重复；右键一天：粘贴到这一天 / 添加工作。
  * · 键盘：鼠标指着（或键盘焦点在）一条工作时 Ctrl+C 复制、Ctrl+X 剪切、Delete 删除；指着一天时 Ctrl+V 粘贴（Mac 用 ⌘）。
  * · 复制或剪切以后，日历上面出现一条提示，这时点哪一天就粘贴到哪一天（复制的可以连着粘贴好几天，按 Esc 或「取消」结束）。
  * · 拖动一条工作到别的日期就是挪过去；按住 Ctrl（Mac 上按住 Option）拖就是复制一份。
@@ -53,6 +53,17 @@
     setDate(date);
     toast(t('qk.moved', { date: dayLabel(date) }), undo(() => setDate(from)));
     return true;
+  }
+
+  // 加上 / 去掉星标（重要）：还是原来那一条，只改这一项
+  function toggleStar(cur) {
+    const on = !A.isStar(cur);
+    A.setEntries(A.entries.map(x => {
+      if (x.id !== cur.id) return x;
+      const { star: _s, ...rest } = x;
+      return on ? { ...rest, star: true } : rest;
+    }));
+    toast(t(on ? 'star.marked' : 'star.unmarked'));
   }
 
   // 删掉这几条；「撤销」放回来（这期间别处又有同一条的就不重复放）
@@ -186,7 +197,8 @@
       const n = seriesOf(e).length;
       items.push(['edit', t('qk.edit')], ['copy', t('qk.copy'), `${MOD}C`], ['cut', t('qk.cut'), `${MOD}X`]);
       if (clip) items.push(['paste', t('qk.paste'), `${MOD}V`]);
-      items.push(['claim', t(A.isClaimed(e) ? 'qk.untick' : 'qk.tick')], ['sep'], ['delete', t('btn.delete'), 'Del']);
+      items.push(['claim', t(A.isClaimed(e) ? 'qk.untick' : 'qk.tick')], ['star', t(A.isStar(e) ? 'star.unmark' : 'star.mark')],
+        ['sep'], ['delete', t('btn.delete'), 'Del']);
       if (n > 1) items.push(['delete-series', t('qk.deleteSeries', { n })]);
     } else {
       if (clip) items.push(['paste', t('qk.paste'), `${MOD}V`]);
@@ -213,6 +225,7 @@
       case 'cut': return setClip(e, true);
       case 'paste': return paste(target.date);
       case 'claim': return e && A.setClaimed([e.id], !A.isClaimed(e));
+      case 'star': return e && toggleStar(e);
       case 'delete': return e && remove([e.id], t('toast.deleted'));
       case 'delete-series': return e && removeSeries(e);
       case 'add': return A.openEntry({ date: target.date });

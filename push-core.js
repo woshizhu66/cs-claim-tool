@@ -148,6 +148,7 @@
     const own = v => (Number.isInteger(v) && v >= 0 && v <= LEAD_MAX ? v : null);
     const leadOf = item => { const v = own(item.lead); return v === null ? base : v; };
     const out = [];
+    const star = item => (item.star === true ? '★ ' : '');   // 加了星标的重要事情：通知标题前一颗星
     const push = async (kind, id, date, time, lead, extra) => {
       if (!lead) return;
       const start = zonedToUtc(date, time, tz);
@@ -158,7 +159,7 @@
     };
     for (const e of Array.isArray(doc.entries) ? doc.entries : []) {
       if (!e || !isDate(e.date) || !isTime(e.start)) continue;
-      await push('w', e.id, e.date, e.start, leadOf(e), { title: e.note || TYPE_LABEL[e.type] || '', endAt: isTime(e.end) ? zonedToUtc(e.date, e.end, tz) : 0, text: e.location || '' });
+      await push('w', e.id, e.date, e.start, leadOf(e), { title: star(e) + (e.note || TYPE_LABEL[e.type] || ''), endAt: isTime(e.end) ? zonedToUtc(e.date, e.end, tz) : 0, text: e.location || '' });
     }
     // 通知：没有时间的不提醒；每周重复的从第一次起每 7 天一次。
     // 提醒的时刻在 [from, to] 里的，事情本身最晚在 to 之后再过「用到的最长提前时间」：日期要看到那么远
@@ -175,7 +176,7 @@
         date = addDays(date, Math.floor(days / 7) * 7);
       }
       for (let i = 0; i < 60 && date <= lastDay; i++) {
-        await push('n', n.id, date, n.time, lead, { title: n.title || '', endAt: 0, text: n.text || '' });
+        await push('n', n.id, date, n.time, lead, { title: star(n) + (n.title || ''), endAt: 0, text: n.text || '' });
         if (!n.weekly) break;
         date = addDays(date, 7);
       }

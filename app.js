@@ -326,6 +326,8 @@
           // 批改直接填了 item 总数（不分份数和权重）：存成 count = 总数、weight = 1，再标上 direct。
           // 旧版页面不认识 direct 也照样算出同样的 item 数和工资
           ...(e.direct === true && e.type === 'correction' ? { direct: true } : {}),
+          // 加了星标的重要工作（日历上突出显示，见 star.css）；没加星的不存这一项
+          ...(e.star === true ? { star: true } : {}),
         });
       }
     }
@@ -562,12 +564,17 @@
   const timeLabel = e => (e.start && e.end ? `${e.start} – ${e.end}` : (e.start || e.end || ''));
   const scriptsLabel = e => t('entry.scriptsTimes', { n: fmtNum(e.count), count: e.count, w: fmtNum(e.weight) });
 
+  // 星标：重要的工作和通知前面一颗星（样式在 star.css；side.js、plans.js 也用这一颗）
+  const isStar = x => x.star === true;
+  const starIcon = () => `<svg class="star-ico" viewBox="0 0 16 16" role="img" aria-label="${esc(t('star.label'))}">` +
+    '<path d="M8 1.5l2 4.15 4.55.6-3.33 3.15.85 4.5L8 11.7l-4.07 2.2.85-4.5L1.45 6.25 6 5.65z"/></svg>';
+
   function chip(e) {
     const T = TYPES[e.type];
-    const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), noteLabel(e.note), e.location, isClaimed(e) ? t('clm.done') : '']
-      .filter(Boolean).join(' · ');
-    return `<button type="button" class="chip t-${e.type}${isClaimed(e) ? ' is-claimed' : ''}" draggable="true" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
-      `<span class="chip-name">${T.short}</span><span class="chip-qty">${fmtQty(e.type, qtyOf(e))}</span></button>`;
+    const tip = [isStar(e) ? `★ ${t('star.label')}` : '', timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), noteLabel(e.note), e.location,
+      isClaimed(e) ? t('clm.done') : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="chip t-${e.type}${isClaimed(e) ? ' is-claimed' : ''}${isStar(e) ? ' is-star' : ''}" draggable="true" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
+      `<span class="chip-name">${isStar(e) ? starIcon() : ''}${T.short}</span><span class="chip-qty">${fmtQty(e.type, qtyOf(e))}</span></button>`;
   }
 
   function entryRow(e) {
@@ -577,9 +584,9 @@
     const note = [noteLabel(e.note), e.location].filter(Boolean).join(' · ');
     const done = isClaimed(e);
     // 右边一个勾：点一下标为已申报 / 改回未申报，不用打开编辑
-    return `<div class="entry-wrap"><button type="button" class="entry t-${e.type}" draggable="true" data-action="edit" data-id="${esc(e.id)}">` +
+    return `<div class="entry-wrap"><button type="button" class="entry t-${e.type}${isStar(e) ? ' is-star' : ''}" draggable="true" data-action="edit" data-id="${esc(e.id)}">` +
       `<span class="entry-time${time ? '' : ' is-empty'}">${time || esc(t('cal.noTime'))}</span>` +
-      `<span class="entry-main"><span class="entry-type">${T.label}</span>` +
+      `<span class="entry-main"><span class="entry-type">${isStar(e) ? starIcon() : ''}${T.label}</span>` +
       (note ? `<span class="entry-note">${esc(note)}</span>` : '') + `</span>` +
       `<span class="entry-qty">${fmtQty(e.type, qtyOf(e))}${detail}</span>` +
       `<span class="entry-pay">${esc(fmtMoney(payOf(e)))}</span></button>` +
@@ -629,7 +636,9 @@
       const cls = ['day'];
       if (!sameMonth(d, first)) cls.push('is-out');
       if (key === todayKey) cls.push('is-today');
-      const shown = list.length > 3 ? list.slice(0, 2) : list;
+      // 一天超过 3 条只露出 2 条：加了星标的先露出来，仍按时间先后排
+      const keep = new Set([...list.filter(isStar), ...list].slice(0, 2));
+      const shown = list.length > 3 ? list.filter(e => keep.has(e)) : list;
       const more = list.length - shown.length;
 
       let band = '', hol = '', holName = '';
@@ -1609,6 +1618,7 @@
     f.location.value = e ? e.location : '';
     f.rate.value = e && e.rate !== null ? e.rate : '';
     f.claimed.checked = !!e && isClaimed(e);
+    f.star.checked = !!e && isStar(e);
     if (window.ClaimApp.leadField) window.ClaimApp.leadField(form).set(e ? e.lead : null);   // side.js 建的「开始前提醒」一格
     loadedRate = { type: f.type.value, value: f.rate.value };
     $('#repeat-field').hidden = !!e;
@@ -1748,6 +1758,7 @@
       location: type === 'correction' ? '' : f.location.value.trim(),
       rate: f.rate.value === '' ? null : num(f.rate.value),
       ...(f.claimed.checked ? { claimed: true } : {}),
+      ...(f.star.checked ? { star: true } : {}),      // 重复加出来的那几次也都带着星标
     };
     // 这一项自己的提前提醒（side.js 的那一格）；那一格没建出来时，改的是原来那一项就照旧保留
     const leadUI = window.ClaimApp.leadField ? window.ClaimApp.leadField(form) : null;
@@ -2308,6 +2319,8 @@
     get entries() { return state.entries; },
     setEntries(list) { state.entries = list; save(); refresh(); },
     findOverlap, isClaimed, setClaimed, md, openEntry,
+    // 星标（重要）：是不是加了星、那颗星的图标（side.js、plans.js、quick.js 用）
+    isStar, starIcon,
     get editingId() { return editingId; },
     // 税后估算（tax.js）用：申报统计页选的这段时间 { from, to } 和工作类型筛选；雇主和税务设置（存在数据里，
     // 跟着备份和云同步）；把统计页换成某一期（filter 不是 undefined 时也换掉类型筛选），回到页面顶上

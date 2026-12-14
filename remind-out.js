@@ -86,7 +86,9 @@
         const text = typeof n.text === 'string' ? n.text.trim() : '';
         return {
           id: String(n.id || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 40) || Math.random().toString(36).slice(2, 10),
-          title: `${t(`side.${kind}`)} · ${n.title.trim()}`,
+          // 加了星标的重要通知：标题前一颗星，日历文件里标成高优先级
+          title: `${n.star === true ? '★ ' : ''}${t(`side.${kind}`)} · ${n.title.trim()}`,
+          star: n.star === true,
           text: [fmtTime(n.time), text].filter(Boolean).join(' · '),
           date: n.date, time: n.time, weekly: n.weekly === true,
           lead: leadOf(n),          // 提前几分钟（日历文件和 windows-reminders.ps1 用；0 = 开始时提醒）
@@ -155,13 +157,14 @@
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//cs-claim-tool//Claim reminders//EN',
       'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsText(t('app.name'))}`,
     ];
-    const event = ({ uid, start, minutes, rrule, title, text, before = 0, free = true }) => {
+    const event = ({ uid, start, minutes, rrule, title, text, before = 0, free = true, star = false }) => {
       lines.push('BEGIN:VEVENT', `UID:${uid}@cs-claim-tool`, `DTSTAMP:${stamp}`, `SEQUENCE:${seq}`,
         `DTSTART:${localStamp(start)}`, `DURATION:PT${minutes}M`);
       if (rrule) lines.push(`RRULE:${rrule}`);
       lines.push(`SUMMARY:${icsText(title)}`);
       if (text) lines.push(`DESCRIPTION:${icsText(text)}`);
       if (free) lines.push('TRANSP:TRANSPARENT');
+      if (star) lines.push('PRIORITY:1');
       lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(title)}`,
         `TRIGGER:${before ? `-PT${before}M` : 'PT0M'}`, 'END:VALARM', 'END:VEVENT');
     };
@@ -189,7 +192,7 @@
       let day = parseYmd(n.date);
       if (n.weekly) while (at(day, n.time) <= now) day = addDays(day, 7);   // 从下一次开始重复
       event({ uid: `notice-${n.id}`, start: at(day, n.time), minutes: 30, rrule: n.weekly ? 'FREQ=WEEKLY' : '',
-        title: n.title, text: n.text, before: n.lead, free: false });
+        title: n.title, text: n.text, before: n.lead, free: false, star: n.star });
     }
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n') + '\r\n';

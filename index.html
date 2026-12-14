@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="sync.css">
   <link rel="stylesheet" href="plans.css">
   <link rel="stylesheet" href="quick.css">
+  <link rel="stylesheet" href="star.css">
   <link rel="stylesheet" href="modules.css">
   <link rel="stylesheet" href="tax.css">
 </head>
@@ -505,6 +506,12 @@
     <form id="entry-form" novalidate>
       <header class="dialog-head">
         <h2 id="entry-title"></h2>
+        <!-- 星标：重要的工作在日历上突出显示（star.css；app.js 存成 star: true） -->
+        <label class="star-toggle" data-i18n-title="star.tip">
+          <input type="checkbox" name="star">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.15 4.55.6-3.33 3.15.85 4.5L8 11.7l-4.07 2.2.85-4.5L1.45 6.25 6 5.65z"/></svg>
+          <span data-i18n="star.label"></span>
+        </label>
         <button type="button" class="icon-btn" data-close="cancel" data-i18n-aria="entry.close">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
@@ -677,6 +684,12 @@
     <form id="notice-form" novalidate>
       <header class="dialog-head">
         <h2 id="notice-heading"></h2>
+        <!-- 星标：重要的通知在小窗里突出显示（star.css；side.js 存成 star: true） -->
+        <label class="star-toggle" data-i18n-title="star.tip">
+          <input type="checkbox" name="star">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.15 4.55.6-3.33 3.15.85 4.5L8 11.7l-4.07 2.2.85-4.5L1.45 6.25 6 5.65z"/></svg>
+          <span data-i18n="star.label"></span>
+        </label>
         <button type="button" class="icon-btn" data-close="cancel" data-i18n-aria="entry.close">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
@@ -805,6 +818,8 @@
   <script src="plan-lang.js"></script>
   <!-- 提醒声音：文字排在 app.js 之前；sound.js 排在 push.js 后面（设置里那一行放在「推送提醒」下面） -->
   <script src="sound-lang.js"></script>
+  <!-- 星标（重要）的文字：表单里的开关、右键菜单，同样排在 app.js 之前 -->
+  <script src="star-lang.js"></script>
   <!-- 添加工作时对照 UCD 官网的模块列表（modules.js，排在 app.js 后面）：文字同样排在 app.js 之前 -->
   <script src="modules-lang.js"></script>
   <!-- 日历上按工作类型筛选的文字，同样排在 app.js 之前 -->
