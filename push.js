@@ -88,11 +88,13 @@
     if (!supported) return say(isApple && !installed() ? 'side.pushInstall' : 'side.pushUnsupported');
     if (isApple && !installed()) return say('side.pushInstall');
     const vault = syncOn();
-    const keys = vault ? await P.getKeys() : null;
-    if (!keys || keys.id !== vault) return say('side.pushNeedSync');
-    // 浏览器只在点按之后才肯问「允许通知吗」，所以这一步要在开关的 change 里直接做
+    if (!vault) return say('side.pushNeedSync');
+    // 浏览器只在点按的那一刻才肯问「允许通知吗」：iPhone 上点按和这一步之间只要先等了别的（例如读一下本机数据库），
+    // 就不弹窗、直接当没允许。所以这一步必须是开关的 change 里第一个要等的东西，前面只能有不用等的检查
     const perm = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
     if (perm !== 'granted') return say('side.pushDenied');
+    const keys = await P.getKeys();
+    if (!keys || keys.id !== vault) return say('side.pushNeedSync');
     await subscribe(keys);
     enabled = true;
     return undefined;
