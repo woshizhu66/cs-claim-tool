@@ -140,7 +140,7 @@ I18N.add({"code": "vi", "name": "Tiếng Việt", "locale": "vi-VN", "region": "
   "entry.weightPh": "vd. 2",
   "entry.claimable": "Được kê khai",
   "entry.note": "Môn học",
-  "entry.notePh": "vd. COMP101",
+  "entry.notePh": "vd. COMP10010",
   "entry.location": "Địa điểm",
   "entry.locationPh": "vd. Science West B1.08",
   "entry.rate": "Đơn giá riêng",

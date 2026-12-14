@@ -140,7 +140,7 @@ I18N.add({"code": "ru", "name": "Русский", "locale": "ru-RU", "region": "
   "entry.weightPh": "напр., 2",
   "entry.claimable": "К оплате",
   "entry.note": "Курс",
-  "entry.notePh": "напр., COMP101",
+  "entry.notePh": "напр., COMP10010",
   "entry.location": "Место",
   "entry.locationPh": "напр., Science West B1.08",
   "entry.rate": "Своя ставка",

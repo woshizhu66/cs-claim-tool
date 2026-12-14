@@ -140,7 +140,7 @@ I18N.add({"code": "pl", "name": "Polski", "locale": "pl-PL", "region": "europe"}
   "entry.weightPh": "np. 2",
   "entry.claimable": "Do rozliczenia",
   "entry.note": "Kurs",
-  "entry.notePh": "np. COMP101",
+  "entry.notePh": "np. COMP10010",
   "entry.location": "Miejsce",
   "entry.locationPh": "np. Science West B1.08",
   "entry.rate": "Własna stawka",

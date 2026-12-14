@@ -140,7 +140,7 @@ I18N.add({"code": "it", "name": "Italiano", "locale": "it-IT", "region": "europe
   "entry.weightPh": "es. 2",
   "entry.claimable": "Dichiarabile",
   "entry.note": "Corso",
-  "entry.notePh": "es. COMP101",
+  "entry.notePh": "es. COMP10010",
   "entry.location": "Luogo",
   "entry.locationPh": "es. Science West B1.08",
   "entry.rate": "Tariffa personalizzata",

@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="remind-out.css">
   <link rel="stylesheet" href="sync.css">
   <link rel="stylesheet" href="plans.css">
+  <link rel="stylesheet" href="modules.css">
 </head>
 <body>
 
@@ -746,6 +747,8 @@
   <script src="plan-lang.js"></script>
   <!-- 提醒声音：文字排在 app.js 之前；sound.js 排在 push.js 后面（设置里那一行放在「推送提醒」下面） -->
   <script src="sound-lang.js"></script>
+  <!-- 添加工作时对照 UCD 官网的模块列表（modules.js，排在 app.js 后面）：文字同样排在 app.js 之前 -->
+  <script src="modules-lang.js"></script>
   <!-- 日历上按工作类型筛选的文字，同样排在 app.js 之前 -->
   <script src="filter-lang.js"></script>
   <script src="app.js"></script>
@@ -761,5 +764,7 @@
   <script src="push-core.js"></script>
   <script src="push.js"></script>
   <script src="sound.js"></script>
+  <!-- 「课程」框的模块候选和输错提示；列表由 _worker.js 的 /api/modules 从 UCD 官网代取 -->
+  <script src="modules.js"></script>
 </body>
 </html>

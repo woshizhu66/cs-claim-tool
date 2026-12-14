@@ -140,7 +140,7 @@ I18N.add({"code": "hr", "name": "Hrvatski", "locale": "hr-HR", "region": "europe
   "entry.weightPh": "npr. 2",
   "entry.claimable": "Za obračun",
   "entry.note": "Kolegij",
-  "entry.notePh": "npr. COMP101",
+  "entry.notePh": "npr. COMP10010",
   "entry.location": "Mjesto",
   "entry.locationPh": "npr. Science West B1.08",
   "entry.rate": "Vlastita cijena",

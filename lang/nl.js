@@ -140,7 +140,7 @@ I18N.add({"code": "nl", "name": "Nederlands", "locale": "nl-NL", "region": "euro
   "entry.weightPh": "bijv. 2",
   "entry.claimable": "Declarabel",
   "entry.note": "Vak",
-  "entry.notePh": "bijv. COMP101",
+  "entry.notePh": "bijv. COMP10010",
   "entry.location": "Locatie",
   "entry.locationPh": "bijv. Science West B1.08",
   "entry.rate": "Eigen tarief",

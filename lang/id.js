@@ -140,7 +140,7 @@ I18N.add({"code": "id", "name": "Bahasa Indonesia", "locale": "id-ID", "region":
   "entry.weightPh": "mis. 2",
   "entry.claimable": "Dapat diklaim",
   "entry.note": "Mata kuliah",
-  "entry.notePh": "mis. COMP101",
+  "entry.notePh": "mis. COMP10010",
   "entry.location": "Lokasi",
   "entry.locationPh": "mis. Science West B1.08",
   "entry.rate": "Tarif khusus",

@@ -140,7 +140,7 @@ I18N.add({"code": "hu", "name": "Magyar", "locale": "hu-HU", "region": "europe"}
   "entry.weightPh": "pl. 2",
   "entry.claimable": "Elszámolható",
   "entry.note": "Kurzus",
-  "entry.notePh": "pl. COMP101",
+  "entry.notePh": "pl. COMP10010",
   "entry.location": "Helyszín",
   "entry.locationPh": "pl. Science West B1.08",
   "entry.rate": "Egyedi díjtétel",

@@ -140,7 +140,7 @@ I18N.add({"code": "ta", "name": "தமிழ்", "locale": "ta-IN", "region": 
   "entry.weightPh": "எ.கா. 2",
   "entry.claimable": "கோரக்கூடியது",
   "entry.note": "பாடநெறி",
-  "entry.notePh": "எ.கா. COMP101",
+  "entry.notePh": "எ.கா. COMP10010",
   "entry.location": "இடம்",
   "entry.locationPh": "எ.கா. Science West B1.08",
   "entry.rate": "தனிப்பயன் விகிதம்",

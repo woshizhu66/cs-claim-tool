@@ -140,7 +140,7 @@ I18N.add({"code": "ro", "name": "Română", "locale": "ro-RO", "region": "europe
   "entry.weightPh": "ex. 2",
   "entry.claimable": "Decontabil",
   "entry.note": "Curs",
-  "entry.notePh": "ex. COMP101",
+  "entry.notePh": "ex. COMP10010",
   "entry.location": "Locație",
   "entry.locationPh": "ex. Science West B1.08",
   "entry.rate": "Tarif propriu",

@@ -140,7 +140,7 @@ I18N.add({"code": "tr", "name": "Türkçe", "locale": "tr-TR", "region": "europe
   "entry.weightPh": "örn. 2",
   "entry.claimable": "Beyan edilebilir",
   "entry.note": "Ders",
-  "entry.notePh": "örn. COMP101",
+  "entry.notePh": "örn. COMP10010",
   "entry.location": "Konum",
   "entry.locationPh": "örn. Science West B1.08",
   "entry.rate": "Özel birim ücret",

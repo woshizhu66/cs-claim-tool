@@ -140,7 +140,7 @@ I18N.add({"code": "sv", "name": "Svenska", "locale": "sv-SE", "region": "europe"
   "entry.weightPh": "t.ex. 2",
   "entry.claimable": "Att redovisa",
   "entry.note": "Kurs",
-  "entry.notePh": "t.ex. COMP101",
+  "entry.notePh": "t.ex. COMP10010",
   "entry.location": "Plats",
   "entry.locationPh": "t.ex. Science West B1.08",
   "entry.rate": "Egen taxa",

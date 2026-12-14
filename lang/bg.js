@@ -140,7 +140,7 @@ I18N.add({"code": "bg", "name": "Български", "locale": "bg-BG", "region
   "entry.weightPh": "напр. 2",
   "entry.claimable": "За отчитане",
   "entry.note": "Курс",
-  "entry.notePh": "напр. COMP101",
+  "entry.notePh": "напр. COMP10010",
   "entry.location": "Място",
   "entry.locationPh": "напр. Science West B1.08",
   "entry.rate": "Собствена ставка",

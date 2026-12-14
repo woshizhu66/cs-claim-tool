@@ -14,6 +14,9 @@ http://localhost:8793/ ，另一个开 http://127.0.0.1:8793/ ，两个地址的
 
 调试用：
   GET /__dev/rows        看数据库里存了什么（只有密文）
+  GET /__upstream?url=   替页面里跑的 _worker.js 去取 UCD 官网（hub.ucd.ie）的公开页面：浏览器自己取不了别的网站
+                         （跨域限制）。只认 hub.ucd.ie；取过的留在内存里，重复测试不会一直去官网取
+                         （GET /__upstream?clear 清掉，下次重新取）
   GET /__dev/fail/on     让数据库之后的操作都出错（/__dev/fail/off 恢复）
   POST /__push/<名字>    冒充推送服务：收下推送（_worker.js 发的），GET /__push/<名字> 取回最近收到的那条
                          （body 用 base64，加上请求头），测试推送的加密和 VAPID 签名用
@@ -37,6 +40,26 @@ db.row_factory = sqlite3.Row
 lock = threading.Lock()
 state = {"fail": False}
 pushes = {}   # /__push/<名字> 收到的最近一条推送
+upstream = {}  # /__upstream 取过的官网页面：网址 → (状态, 类型, 内容)
+
+
+def fetch_upstream(url):
+    """取 hub.ucd.ie 上的公开页面，解开 gzip（官网不管请求头怎么写都压缩）"""
+    import gzip
+    import urllib.error
+    import urllib.request
+    if url in upstream:
+        return upstream[url]
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (local test)", "Accept-Encoding": "gzip"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as res:
+            status, ctype, data = res.status, res.headers.get("Content-Type", "text/plain"), res.read()
+            if res.headers.get("Content-Encoding") == "gzip" or data[:2] == b"\x1f\x8b":
+                data = gzip.decompress(data)
+    except urllib.error.HTTPError as err:
+        return err.code, "text/plain", err.read()
+    upstream[url] = (status, ctype, data)
+    return upstream[url]
 
 CONFIG_JS = r"""window.CLAIM_SYNC = { endpoint: '/api/sync' };
 
@@ -61,7 +84,9 @@ CONFIG_JS = r"""window.CLAIM_SYNC = { endpoint: '/api/sync' };
   const dev = window.__syncDev = { down: false, log: [] };
   window.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-    const mine = url.origin === location.origin && /^\/api\/(sync|push)(\/|$)/.test(url.pathname);
+    // _worker.js 去 UCD 官网取模块列表（/api/modules）：转给本地服务代取
+    if (url.hostname === 'hub.ucd.ie') return realFetch('/__upstream?url=' + encodeURIComponent(url.href), init);
+    const mine = url.origin === location.origin && /^\/api\/(sync|push|modules)(\/|$)/.test(url.pathname);
     if (!mine) return realFetch(input, init);
     const method = (init && init.method) || 'GET';
     if (dev.down === 'offline') { dev.log.push(`${method} ${url.pathname} -> (offline)`); throw new TypeError('Failed to fetch (simulated)'); }
@@ -118,6 +143,20 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, rows)
         if path.startswith("/__push/"):
             return self.send_json(200, pushes.get(path[len("/__push/"):]) or {})
+        if path == "/__upstream":
+            from urllib.parse import parse_qs
+            query = urlsplit(self.path).query
+            if query == "clear":
+                upstream.clear()
+                return self.send_json(200, {"cleared": True})
+            url = (parse_qs(query).get("url") or [""])[0]
+            if urlsplit(url).scheme != "https" or urlsplit(url).hostname != "hub.ucd.ie":
+                return self.send_json(400, {"error": "only https://hub.ucd.ie/"})
+            try:
+                status, ctype, data = fetch_upstream(url)
+            except OSError as err:
+                return self.send_json(502, {"error": "upstream: %s" % err})
+            return self.send_body(status, data, ctype)
         if path in ("/__dev/fail/on", "/__dev/fail/off"):
             state["fail"] = path.endswith("on")
             return self.send_json(200, {"fail": state["fail"]})

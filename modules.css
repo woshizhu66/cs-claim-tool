@@ -1,0 +1,12 @@
+/* 「课程」框下面对照 UCD 模块列表的一行提示（modules.js）：紧跟在输入框下面，和时间那一行的错误提示一样 */
+.mod-hint { margin: -8px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.mod-hint .mod-mark { color: var(--ok); font-weight: 700; margin-inline-end: 5px; }
+/* 可能输错了：用橙色提醒，不用红色（不是错误，照样能保存） */
+.mod-hint.warn { color: var(--accent-ink); }
+.mod-picks { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; vertical-align: baseline; }
+.mod-pick {
+  font: inherit; color: var(--text); background: var(--accent-soft); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); padding: 1px 7px; cursor: pointer; text-align: start;
+}
+.mod-pick:hover, .mod-pick:focus-visible { border-color: var(--accent); }
+.mod-pick .mod-code { font-family: var(--mono); font-weight: 600; }

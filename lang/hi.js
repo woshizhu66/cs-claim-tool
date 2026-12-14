@@ -140,7 +140,7 @@ I18N.add({"code": "hi", "name": "हिन्दी", "locale": "hi-IN-u-nu-latn
   "entry.weightPh": "जैसे 2",
   "entry.claimable": "दावा योग्य",
   "entry.note": "पाठ्यक्रम",
-  "entry.notePh": "जैसे COMP101",
+  "entry.notePh": "जैसे COMP10010",
   "entry.location": "स्थान",
   "entry.locationPh": "जैसे Science West B1.08",
   "entry.rate": "कस्टम दर",

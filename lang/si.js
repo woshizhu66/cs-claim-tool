@@ -140,7 +140,7 @@ I18N.add({"code": "si", "name": "සිංහල", "locale": "si-LK", "region": 
   "entry.weightPh": "උදා. 2",
   "entry.claimable": "ඉල්ලිය හැකි",
   "entry.note": "පාඨමාලාව",
-  "entry.notePh": "උදා. COMP101",
+  "entry.notePh": "උදා. COMP10010",
   "entry.location": "ස්ථානය",
   "entry.locationPh": "උදා. Science West B1.08",
   "entry.rate": "අභිරුචි අනුපාතය",

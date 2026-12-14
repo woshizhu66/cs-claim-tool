@@ -140,7 +140,7 @@ I18N.add({"code": "el", "name": "Ελληνικά", "locale": "el-GR", "region":
   "entry.weightPh": "π.χ. 2",
   "entry.claimable": "Προς δήλωση",
   "entry.note": "Μάθημα",
-  "entry.notePh": "π.χ. COMP101",
+  "entry.notePh": "π.χ. COMP10010",
   "entry.location": "Τοποθεσία",
   "entry.locationPh": "π.χ. Science West B1.08",
   "entry.rate": "Ειδική τιμή",

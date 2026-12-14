@@ -140,7 +140,7 @@ I18N.add({"code": "th", "name": "ไทย", "locale": "th-TH-u-ca-gregory", "re
   "entry.weightPh": "เช่น 2",
   "entry.claimable": "เบิกได้",
   "entry.note": "รายวิชา",
-  "entry.notePh": "เช่น COMP101",
+  "entry.notePh": "เช่น COMP10010",
   "entry.location": "สถานที่",
   "entry.locationPh": "เช่น Science West B1.08",
   "entry.rate": "อัตรากำหนดเอง",

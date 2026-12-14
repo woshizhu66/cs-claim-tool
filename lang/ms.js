@@ -140,7 +140,7 @@ I18N.add({"code": "ms", "name": "Bahasa Melayu", "locale": "ms-MY", "region": "a
   "entry.weightPh": "cth. 2",
   "entry.claimable": "Boleh dituntut",
   "entry.note": "Kursus",
-  "entry.notePh": "cth. COMP101",
+  "entry.notePh": "cth. COMP10010",
   "entry.location": "Lokasi",
   "entry.locationPh": "cth. Science West B1.08",
   "entry.rate": "Kadar khas",

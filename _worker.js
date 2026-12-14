@@ -14,6 +14,7 @@
  * 对「方法 + 编号 + 请求体」做 HMAC-SHA256。只知道编号的人读不了也改不了。
  *
  * 另外有一个和同步无关的小接口 GET /api/ucd：替网页把 UCD 官网的公开校历取回来（见下面「UCD 校历」一节）。
+ * GET /api/modules 同样是代取：UCD 官网的模块代码和名称（见下面「UCD 模块列表」一节）。
  * 还有 /api/push：手机、电脑在后台或锁屏时的推送提醒（见下面「推送提醒」一节）。
  *
  * 其余的请求交给静态文件（env.ASSETS），也就是网站本身。
@@ -469,12 +470,102 @@ async function ucd(request, ctx) {
   return res;
 }
 
+/* ================= UCD 模块列表（modules.js：添加工作时「课程」框的候选和输错提示） =================
+ * GET /api/modules?subject=COMP  →  { at, subject, modules: [[代码, 名称], …] }   subject 不填就是 COMP
+ * 官网的模块搜索页（Course Catalogue → Search All Modules）是公开的，不用登录。页面上的表格由一个 JSON 接口填，
+ * 接口地址里带一串官网生成的参数（换学年时会变），所以先取搜索页、从里面找出这个地址，再取数据。
+ * 数据是全校约 6000 个模块（压缩后 0.7 MB，解开 5.5 MB，大部分是简介），每一格都是一段 HTML。不先 JSON.parse
+ * 再逐格拆 HTML，直接在文本里找「MODULE=代码」的链接：每个模块有两个，第一个的文字是代码，第二个是名称。
+ * 没有缓存时这一趟要 15–25 ms 的 CPU（大多花在解压和把 5.5 MB 读成文字上），一天一次；有缓存时约 1 ms。
+ * 全校的「代码 + 名称」（约 300 KB）缓存 24 小时，各科目都从这一份里挑；问什么科目都不会多去官网取一次。
+ * 和 /api/ucd 一样：公开数据，不用密钥，请求里不带、这里也不保存任何和访客有关的东西。用不到数据库。
+ */
+const MOD_API = '/api/modules';
+const MOD_PAGE = 'https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?p_tag=MODULESCURRENT';
+const MOD_SUBJECT = /^[A-Z]{2,5}$/;                                        // 科目：模块代码前面的字母，比如 COMP、STAT
+const MOD_LINK = /MODULE=([A-Z]{2,5}\d[0-9A-Z]{2,6})&[^>]*>([^<]*)<\/a>/g;  // 数据里指向模块页的链接和它的文字
+const MOD_TTL = 24 * 3600;                                                 // 缓存多久（秒）
+const MOD_ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+
+// 链接的文字还在 JSON 字符串里（带着 \" 之类的转义），也可能带 HTML 的 &amp; 之类；大多数两样都没有，就不用处理
+function modText(raw) {
+  let s = raw;
+  if (s.includes('\\')) { try { s = JSON.parse(`"${s}"`); } catch { /* 转义不完整就照原样 */ } }
+  if (s.includes('&')) {
+    s = s.replace(/&(#\d{1,6}|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(Math.min(+e.slice(1), 0x10ffff)) : MOD_ENTITIES[e.toLowerCase()] || m));
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+// 全校模块 → [[代码, 名称], …]，按代码排好。名称找不到的模块，名称是 ''
+function modAllFrom(text) {
+  const found = new Map();
+  for (const m of text.matchAll(MOD_LINK)) {
+    const code = m[1];
+    const label = modText(m[2]);
+    if (!found.has(code)) found.set(code, '');
+    if (label && label.toUpperCase() !== code && !found.get(code)) found.set(code, label.slice(0, 120));
+  }
+  return [...found].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+// 从官网取全校的模块；先在边缘缓存里找
+async function modAll(request, ctx, cache) {
+  const key = new Request(new URL(`${MOD_API}?all`, request.url).href);
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) return hit.json();
+  }
+  const page = await fetch(MOD_PAGE, { headers: { Accept: 'text/html' } });
+  if (!page.ok) throw new Error(`page ${page.status}`);
+  const link = /W_HU_REPORTING\.P_JSON_QUERY\?[^"'<>\s]+/.exec(await page.text());
+  if (!link) throw new Error('no data link');
+  const dataUrl = new URL(link[0].replace(/&amp;/g, '&'), MOD_PAGE);
+  if (dataUrl.origin !== new URL(MOD_PAGE).origin) throw new Error('data link elsewhere');
+  const data = await fetch(dataUrl.href, { headers: { Accept: 'application/json' } });
+  if (!data.ok) throw new Error(`data ${data.status}`);
+  const modules = modAllFrom(await data.text());
+  if (modules.length < 100) throw new Error('too few modules');            // 官网改了格式：不缓存，下次再试
+  const all = { at: new Date().toISOString(), modules };
+  if (cache) {
+    const saving = cache.put(key, new Response(JSON.stringify(all), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${MOD_TTL}` },
+    })).catch(() => { /* 存不进缓存不影响这一次的结果 */ });
+    if (ctx && ctx.waitUntil) ctx.waitUntil(saving); else await saving;
+  }
+  return all;
+}
+
+async function modulesApi(request, url, ctx) {
+  if (request.method !== 'GET') return json(405, { error: 'method' });
+  const subject = (url.searchParams.get('subject') || 'COMP').trim().toUpperCase();
+  if (!MOD_SUBJECT.test(subject)) return json(400, { error: 'subject' });
+  const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  const all = await modAll(request, ctx, cache);
+  const n = subject.length;
+  const modules = all.modules.filter(([code]) => code.startsWith(subject) && code.charCodeAt(n) >= 48 && code.charCodeAt(n) <= 57);
+  return new Response(JSON.stringify({ at: all.at, subject, modules }), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `public, max-age=${MOD_TTL}`,
+      'Access-Control-Allow-Origin': '*',                                 // 公开数据；网站也可以放在别处
+    },
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === UCD_API) {
       try {
         return await ucd(request, ctx);
+      } catch {
+        return json(502, { error: 'upstream' });
+      }
+    }
+    if (url.pathname === MOD_API) {
+      try {
+        return await modulesApi(request, url, ctx);
       } catch {
         return json(502, { error: 'upstream' });
       }

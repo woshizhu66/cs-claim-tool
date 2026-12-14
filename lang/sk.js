@@ -140,7 +140,7 @@ I18N.add({"code": "sk", "name": "Slovenčina", "locale": "sk-SK", "region": "eur
   "entry.weightPh": "napr. 2",
   "entry.claimable": "Na vyúčtovanie",
   "entry.note": "Predmet",
-  "entry.notePh": "napr. COMP101",
+  "entry.notePh": "napr. COMP10010",
   "entry.location": "Miesto",
   "entry.locationPh": "napr. Science West B1.08",
   "entry.rate": "Vlastná sadzba",

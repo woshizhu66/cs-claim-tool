@@ -140,7 +140,7 @@ I18N.add({"code": "nb", "name": "Norsk bokmål", "locale": "nb-NO", "region": "e
   "entry.weightPh": "f.eks. 2",
   "entry.claimable": "Til avregning",
   "entry.note": "Emne",
-  "entry.notePh": "f.eks. COMP101",
+  "entry.notePh": "f.eks. COMP10010",
   "entry.location": "Sted",
   "entry.locationPh": "f.eks. Science West B1.08",
   "entry.rate": "Egen sats",

@@ -140,7 +140,7 @@ I18N.add({"code": "he", "name": "עברית", "locale": "he-IL", "region": "asia
   "entry.weightPh": "למשל 2",
   "entry.claimable": "לדיווח",
   "entry.note": "קורס",
-  "entry.notePh": "למשל COMP101",
+  "entry.notePh": "למשל COMP10010",
   "entry.location": "מיקום",
   "entry.locationPh": "למשל Science West B1.08",
   "entry.rate": "תעריף מותאם",

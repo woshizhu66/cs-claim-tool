@@ -140,7 +140,7 @@ I18N.add({"code": "ar", "name": "العربية", "locale": "ar-u-ca-gregory-nu-
   "entry.weightPh": "مثلًا 2",
   "entry.claimable": "قابل للمطالبة",
   "entry.note": "المقرر",
-  "entry.notePh": "مثلًا COMP101",
+  "entry.notePh": "مثلًا COMP10010",
   "entry.location": "المكان",
   "entry.locationPh": "مثلًا Science West B1.08",
   "entry.rate": "سعر مخصص",

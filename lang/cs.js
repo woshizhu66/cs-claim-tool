@@ -140,7 +140,7 @@ I18N.add({"code": "cs", "name": "Čeština", "locale": "cs-CZ", "region": "europ
   "entry.weightPh": "např. 2",
   "entry.claimable": "K vyúčtování",
   "entry.note": "Předmět",
-  "entry.notePh": "např. COMP101",
+  "entry.notePh": "např. COMP10010",
   "entry.location": "Místo",
   "entry.locationPh": "např. Science West B1.08",
   "entry.rate": "Vlastní sazba",

@@ -140,7 +140,7 @@ I18N.add({"code": "pt", "name": "Português", "locale": "pt-PT", "region": "euro
   "entry.weightPh": "p. ex. 2",
   "entry.claimable": "Declarável",
   "entry.note": "Disciplina",
-  "entry.notePh": "p. ex. COMP101",
+  "entry.notePh": "p. ex. COMP10010",
   "entry.location": "Local",
   "entry.locationPh": "p. ex. Science West B1.08",
   "entry.rate": "Tarifa própria",

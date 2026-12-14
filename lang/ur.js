@@ -140,7 +140,7 @@ I18N.add({"code": "ur", "name": "اردو", "locale": "ur-PK-u-nu-latn", "region
   "entry.weightPh": "مثلاً 2",
   "entry.claimable": "قابلِ دعویٰ",
   "entry.note": "کورس",
-  "entry.notePh": "مثلاً COMP101",
+  "entry.notePh": "مثلاً COMP10010",
   "entry.location": "مقام",
   "entry.locationPh": "مثلاً Science West B1.08",
   "entry.rate": "مخصوص شرح",

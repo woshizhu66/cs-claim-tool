@@ -140,7 +140,7 @@ I18N.add({"code": "fa", "name": "فارسی", "locale": "fa-IR-u-ca-gregory-nu-l
   "entry.weightPh": "مثلاً 2",
   "entry.claimable": "قابل پرداخت",
   "entry.note": "درس",
-  "entry.notePh": "مثلاً COMP101",
+  "entry.notePh": "مثلاً COMP10010",
   "entry.location": "مکان",
   "entry.locationPh": "مثلاً Science West B1.08",
   "entry.rate": "نرخ سفارشی",

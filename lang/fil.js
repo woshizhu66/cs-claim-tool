@@ -140,7 +140,7 @@ I18N.add({"code": "fil", "name": "Filipino", "locale": "fil-PH", "region": "asia
   "entry.weightPh": "hal. 2",
   "entry.claimable": "Puwedeng i-claim",
   "entry.note": "Kurso",
-  "entry.notePh": "hal. COMP101",
+  "entry.notePh": "hal. COMP10010",
   "entry.location": "Lokasyon",
   "entry.locationPh": "hal. Science West B1.08",
   "entry.rate": "Sariling rate",
