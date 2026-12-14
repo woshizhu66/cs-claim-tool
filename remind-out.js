@@ -36,10 +36,13 @@
     try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
   };
   const out = { time: (v => (isTime(v) ? v : DEFAULT_TIME))(readJson(OUT_KEY).time) };
-  // 带时间的通知提前几分钟提醒：和侧边小窗设置里的「开始前提醒」一样（side.js 存的 lead，默认 60）；
-  // 那里选了「不提醒」时，这里就在开始的时候提醒
+  // 带时间的通知提前几分钟提醒：这条通知自己设了就按它的，没设的和侧边小窗设置里的「开始前提醒」一样（side.js 存的 lead，默认 60）；
+  // 选了「不提醒」时，这里就在开始的时候提醒
   // 「开始前提醒」的分钟数（0 = 不提醒，最多 30 天），和 side.js 的规则一样
-  const leadMin = () => { const v = readJson(SIDE_KEY).lead; return Number.isInteger(v) && v >= 0 && v <= 43200 ? v : 60; };
+  const okLead = v => Number.isInteger(v) && v >= 0 && v <= 43200;
+  const leadMin = () => { const v = readJson(SIDE_KEY).lead; return okLead(v) ? v : 60; };
+  // 一条通知自己设了提前多久（添加通知时选的）就按它的，没设的按设置里的
+  const leadOf = n => (okLead(n.lead) ? n.lead : leadMin());
   const saveOut = () => { try { localStorage.setItem(OUT_KEY, JSON.stringify(out)); } catch { /* 忽略 */ } };
 
   // app.js 打开页面时就把整理好的设置存下来了；这里的默认值和它保持一致
@@ -86,6 +89,7 @@
           title: `${t(`side.${kind}`)} · ${n.title.trim()}`,
           text: [fmtTime(n.time), text].filter(Boolean).join(' · '),
           date: n.date, time: n.time, weekly: n.weekly === true,
+          lead: leadOf(n),          // 提前几分钟（日历文件和 windows-reminders.ps1 用；0 = 开始时提醒）
         };
       });
   }
@@ -185,7 +189,7 @@
       let day = parseYmd(n.date);
       if (n.weekly) while (at(day, n.time) <= now) day = addDays(day, 7);   // 从下一次开始重复
       event({ uid: `notice-${n.id}`, start: at(day, n.time), minutes: 30, rrule: n.weekly ? 'FREQ=WEEKLY' : '',
-        title: n.title, text: n.text, before: leadMin(), free: false });
+        title: n.title, text: n.text, before: n.lead, free: false });
     }
     lines.push('END:VCALENDAR');
     return lines.map(fold).join('\r\n') + '\r\n';

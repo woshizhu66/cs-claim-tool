@@ -11,8 +11,9 @@
          - weekly      on the chosen weekday at the reminder time
          - month-end   every day at the reminder time; it only shows a notification
                        in the last N days of the month
-         - notice ...  one per side-panel notice that has a time, 10 minutes before it
-                       starts (weekly notices repeat; one-off tasks delete themselves later)
+         - notice ...  one per side-panel notice that has a time, its lead minutes before
+                       it starts (the notice's own lead, else the page's "before start" time;
+                       weekly notices repeat; one-off tasks delete themselves later)
        Weekly and month-end reminders that were missed while the computer was off or
        asleep run when you are next signed in.
     3. When a task runs, a copy of this script (kept in %LOCALAPPDATA%\cs-claim-tool)
@@ -239,7 +240,9 @@ function Invoke-Setup {
     if (-not $n) { continue }
     $id = ([string]$n.id) -replace '[^0-9A-Za-z_-]', ''
     if (-not $id) { continue }
-    $start = [datetime]::ParseExact(([string]$n.date + ' ' + [string]$n.time), 'yyyy-MM-dd HH:mm', $Inv).AddMinutes(-$lead)
+    $nLead = $lead                                              # this notice's own lead, if the page sent one
+    if ($null -ne $n.lead) { $nLead = [int]$n.lead }
+    $start = [datetime]::ParseExact(([string]$n.date + ' ' + [string]$n.time), 'yyyy-MM-dd HH:mm', $Inv).AddMinutes(-$nLead)
     if ($n.weekly) {
       $trigger = Set-LocalStart (New-ScheduledTaskTrigger -Weekly -DaysOfWeek $start.DayOfWeek -At $start) $start
       $plan += , @("notice $id", $trigger, 'notice', $id, $false, $false)

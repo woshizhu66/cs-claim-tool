@@ -311,6 +311,8 @@
           // 地点（选填）：只有 Invigilation / Demonstration 有；旧数据没有这一项
           location: typeof e.location === 'string' && e.type !== 'correction' ? e.location.trim().slice(0, 120) : '',
           rate: e.rate === null || e.rate === undefined || e.rate === '' ? null : num(e.rate),
+          // 这一项自己的「开始前提醒」（分钟，0 = 不提醒，最多 30 天）；没有这一项的跟随设置里的时间（side.js）
+          ...(Number.isInteger(e.lead) && e.lead >= 0 && e.lead <= 43200 ? { lead: e.lead } : {}),
         });
       }
     }
@@ -1497,6 +1499,7 @@
     f.note.value = e ? e.note : '';
     f.location.value = e ? e.location : '';
     f.rate.value = e && e.rate !== null ? e.rate : '';
+    if (window.ClaimApp.leadField) window.ClaimApp.leadField(form).set(e ? e.lead : null);   // side.js 建的「开始前提醒」一格
     loadedRate = { type: f.type.value, value: f.rate.value };
     $('#repeat-field').hidden = !!e;
     $('#entry-delete').hidden = !e;
@@ -1613,6 +1616,11 @@
       location: type === 'correction' ? '' : f.location.value.trim(),
       rate: f.rate.value === '' ? null : num(f.rate.value),
     };
+    // 这一项自己的提前提醒（side.js 的那一格）；那一格没建出来时，改的是原来那一项就照旧保留
+    const leadUI = window.ClaimApp.leadField ? window.ClaimApp.leadField(form) : null;
+    const prevEntry = editingId ? state.entries.find(x => x.id === editingId) : null;
+    const lead = leadUI ? leadUI.get() : (prevEntry ? prevEntry.lead : undefined);
+    if (Number.isInteger(lead)) entry.lead = lead;
     if (type === 'correction') {
       entry.count = num(f.count.value);
       entry.weight = num(f.weight.value);

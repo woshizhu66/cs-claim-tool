@@ -210,3 +210,9 @@
 .lead-controls { gap: 8px; }
 .lead-num { width: 78px; height: 34px; padding: 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; text-align: end; }
 .lead-num:disabled { opacity: .45; }
+
+/* 添加工作 / 添加通知里的「开始前提醒」一格（side.js 的 leadField）：[数字][单位 ▾]，选「跟随设置」「不提醒」时只有下拉框。
+   没填开始时间时整格变淡 */
+.lead-field .lead-controls { display: flex; gap: 8px; max-width: 340px; }
+.lead-field .lead-num { flex: 0 0 88px; width: 88px; height: 40px; font-size: 14.5px; }
+.lead-field .select-wrap { flex: 1; min-width: 0; }

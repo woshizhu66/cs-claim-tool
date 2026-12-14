@@ -29,6 +29,8 @@
   const LEAD_DEFAULT = 60;
   const LEAD_MAX = 30 * 1440;
   const cleanLead = v => (Number.isInteger(v) && v >= 0 && v <= LEAD_MAX ? v : LEAD_DEFAULT);
+  // 一项工作 / 一条通知自己设的提前时间：合法的分钟数，或者 null（跟随设置）
+  const ownLead = v => (Number.isInteger(v) && v >= 0 && v <= LEAD_MAX ? v : null);
   const GRACE_MIN = 60;   // 开始后一小时内还算「正在进行」，之后才算过去
   const NEXT_MAX = 4;     // 「接下来」里最多列几条工作（通知全都列出来）
 
@@ -61,6 +63,8 @@
         time: date && isTime(n.time) ? n.time : '',
         weekly: !!date && n.weekly === true,
         alerted: typeof n.alerted === 'string' ? n.alerted : '',   // 已经弹过提示的那一次（日期 + 时间）
+        // 这一条自己的「开始前提醒」（分钟，0 = 不提醒）；没有这一项的跟随设置里的时间
+        ...(ownLead(n.lead) === null ? {} : { lead: n.lead }),
       });
     }
     // 日历里的工作弹过提示的那一次（工作的 id → 日期 + 开始时间），只属于这台设备
@@ -289,27 +293,34 @@
   }
 
   /* ================= 开始前弹出提示 ================= */
-  // 填了时间的通知、日历里有开始时间的工作，开始前 side.lead 分钟（设置里选，默认 1 小时）弹出一个提示窗口，
+  // 填了时间的通知、日历里有开始时间的工作，开始前一段时间弹出一个提示窗口：这一项自己设了提前多久就按它的，
+  // 没设的按设置里的 side.lead（默认 1 小时）；0 是不提醒。
   // 点「知道了」才关；同一段时间里有几件事就列在一起。页面不在眼前（后台标签页、最小化、手机锁屏）时看不到这个窗口，
   // 那时由「推送提醒」（push.js、sw.js）发系统通知；没开推送就不另外通知，回到页面时窗口在这里等着。
   // 每件事的每一次只提示一次：通知记在 alerted，工作记在 workAlerted（都只属于这台设备，人在哪台设备前哪台就提示）。
   // 页面关着时弹不出来：开了「推送提醒」的设备收推送通知，也可以用 remind-out.js 交给 Windows 或日历 App 的提醒（用同一个提前时间）。
-  let knownWork = null;    // 上一次检查时今天、明天的工作（id → 日期 + 开始时间）；null 表示页面刚打开
+  const leadOf = item => { const own = ownLead(item.lead); return own === null ? side.lead : own; };
+  let knownWork = null;    // 上一次检查时接下来这些天的工作（id → 日期 + 开始时间 + 自己设的提前时间）；null 表示页面刚打开
 
-  // 提示时段里的工作。刚加上、或者刚把时间改到这个时段里的工作不弹窗（人就在跟前），只记下来；页面刚打开时照常提示
+  // 提示时段里的工作。刚加上、刚把时间改到这个时段里、或者刚把这一项的提前时间改得够到现在的工作不弹窗（人就在跟前），
+  // 只记下来；页面刚打开时照常提示。设置里的提前时间改长了，够到的照常提示
   function workAlerts(now) {
     const td = today();
     const seen = new Map();
     const list = [];
-    for (const e of A.between(ymd(td), ymd(addDays(td, 1)))) {     // 提前最多 2 小时，可能跨过午夜
+    // 提前时间最长 30 天：看到那么远（多一天，可能跨过午夜）
+    for (const e of A.between(ymd(td), ymd(addDays(td, LEAD_MAX / 1440 + 1)))) {
       if (!e.start) continue;
       const key = `${e.date} ${e.start}`;
-      const fresh = !!knownWork && knownWork.get(e.id) !== key;
-      seen.set(e.id, key);
+      const sig = `${key} ${ownLead(e.lead)}`;
+      const fresh = !!knownWork && knownWork.get(e.id) !== sig;
+      seen.set(e.id, sig);
+      const lead = leadOf(e);
+      if (!lead) continue;
       const day = parseYmd(e.date);
       const when = at(day, e.start);
       const min = Math.round((when - now) / 60000);
-      if (min < 0 || min > side.lead || side.workAlerted[e.id] === key) continue;
+      if (min < 0 || min > lead || side.workAlerted[e.id] === key) continue;
       list.push({ e, key, when, quiet: fresh });
     }
     knownWork = seen;
@@ -320,15 +331,16 @@
     const list = [];
     for (const n of side.notices) {
       if (!n.time) continue;
+      const lead = leadOf(n);
+      if (!lead) continue;
       const o = occurrence(n, now);
-      if (o.past || o.min < 0 || o.min > side.lead || n.alerted === o.key) continue;
+      if (o.past || o.min < 0 || o.min > lead || n.alerted === o.key) continue;
       list.push({ n, key: o.key, when: o.when });
     }
     return list;
   }
 
   function checkAlerts(now) {
-    if (!side.lead) { knownWork = null; return; }
     let work = workAlerts(now);
     let notes = noticeAlerts(now);
     if (!work.length && !notes.length) return;
@@ -496,6 +508,99 @@
     leadNum.max = String(LEAD_MAX / unitFactor(unit === 'off' ? 'minute' : unit));
   }
 
+  /* ---------- 表单里的「开始前提醒」：这一项自己的提前时间 ---------- */
+  // 添加工作（app.js 的 #entry-form）和添加通知（#notice-form）里各一格，由这里建，放在时间那一行下面。
+  // 下拉框选「跟随设置（1 小时）」、分钟 / 小时 / 天，或「不提醒」；选了单位才出现数字框。没填开始时间时变灰（没时间就不提醒）。
+  // 读写用 A.leadField(form).set(分钟数或 null) / .get()：存的和设置里一样是分钟数（0 = 不提醒），null 表示跟随设置
+  const leadFields = new Map();
+  // 分钟数写成「1 小时」「90 分钟」「2 天」这样，给「跟随设置（…）」用
+  function leadText(min) {
+    if (!min) return t('side.alertOff');
+    const [n, unit] = leadParts(min);
+    try { return new Intl.NumberFormat(A.locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n); }
+    catch { return `${n} ${unitName(unit)}`; }
+  }
+  function leadField(formEl) {
+    if (leadFields.has(formEl)) return leadFields.get(formEl);
+    const timeInput = formEl.elements.start || formEl.elements.time;
+    const after = $('#time-error', formEl) || timeInput.closest('.field-row') || timeInput.closest('.field');
+    const id = `${formEl.id}-lead`;
+    const box = document.createElement('div');
+    box.className = 'field lead-field';
+    box.innerHTML = `<span class="field-label" id="${id}-label"></span>` +
+      `<div class="lead-controls"><input class="input lead-num" type="number" min="1" step="1" inputmode="numeric" aria-labelledby="${id}-label" hidden>` +
+      `<label class="select-wrap wide"><select class="lead-unit" aria-labelledby="${id}-label"></select>` +
+      '<svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></label></div>';
+    after.insertAdjacentElement('afterend', box);
+    const num = $('.lead-num', box);
+    const unit = $('.lead-unit', box);
+    const custom = () => UNITS.some(([u]) => u === unit.value);
+    let lang = '';
+    let shownDefault = null;
+
+    // 文字跟着界面语言；「跟随设置（…）」里的时间跟着设置
+    function refresh() {
+      if (lang !== A.locale) {
+        lang = A.locale;
+        shownDefault = null;
+        $(`#${id}-label`, box).textContent = t('side.alertLead');
+        const was = unit.value;
+        unit.innerHTML = '<option value="default"></option>' +
+          UNITS.map(([u]) => `<option value="${u}">${esc(unitName(u))}</option>`).join('') +
+          `<option value="off">${esc(t('side.alertOff'))}</option>`;
+        unit.value = was || 'default';
+      }
+      if (shownDefault !== side.lead) {
+        shownDefault = side.lead;
+        unit.options[0].textContent = t('side.leadDefault', { v: leadText(side.lead) });
+      }
+    }
+    function sync() {
+      num.hidden = !custom();
+      if (custom()) num.max = String(LEAD_MAX / unitFactor(unit.value));
+      const noTime = !isTime(timeInput.value);
+      unit.disabled = noTime;
+      num.disabled = noTime;
+    }
+
+    unit.addEventListener('change', () => {
+      // 从「跟随设置」换成某个单位：数字先填设置里的时间换算过来的（除不尽就填 1）
+      if (custom() && !(Number(num.value) >= 1)) {
+        const f = unitFactor(unit.value);
+        num.value = String(side.lead && side.lead % f === 0 ? side.lead / f : 1);
+      }
+      sync();
+    });
+    // 不是正整数就改回 1；超过 30 天按 30 天
+    num.addEventListener('change', () => {
+      const n = Math.round(Number(num.value));
+      num.value = String(n >= 1 ? Math.min(n, LEAD_MAX / unitFactor(unit.value)) : 1);
+    });
+    formEl.addEventListener('input', ev => { if (ev.target === timeInput) sync(); });
+
+    const api = {
+      get() {
+        if (unit.value === 'off') return 0;
+        if (!custom()) return null;
+        const n = Math.round(Number(num.value));
+        return n >= 1 ? Math.min(LEAD_MAX, n * unitFactor(unit.value)) : null;
+      },
+      // 打开表单、填好时间之后调用
+      set(v) {
+        refresh();
+        const own = ownLead(v);
+        const [n, u] = own === null ? [null, 'default'] : leadParts(own);
+        unit.value = u;
+        num.value = n === null ? '' : String(n);
+        sync();
+      },
+      refresh,
+    };
+    leadFields.set(formEl, api);
+    return api;
+  }
+  A.leadField = leadField;
+
   /* ================= 添加 / 编辑通知 ================= */
   let editingId = null;
 
@@ -511,6 +616,7 @@
     f.time.value = n ? n.time : '';
     f.weekly.checked = n ? n.weekly : false;
     f.text.value = n ? n.text : '';
+    leadField(form).set(n ? n.lead : null);
     $('#notice-delete').hidden = !n;
     $('#notice-error').hidden = true;
     dialogText();
@@ -543,10 +649,12 @@
       id: editingId || uid(),
       kind: f.kind.value, title, text: f.text.value.trim(), date, time, weekly,
       alerted: prev && prev.date === date && prev.time === time ? prev.alerted : '',
+      lead: leadField(form).get(),
     }] }).notices[0];
     // 马上就要开始的不用再弹提示：刚写下来，人就在跟前
     const o = occurrence(next, A.now());
-    if (o && o.when && !o.past && side.lead && o.min <= side.lead) next.alerted = o.key;
+    const lead = leadOf(next);
+    if (o && o.when && !o.past && lead && o.min <= lead) next.alerted = o.key;
 
     if (prev) side.notices[side.notices.indexOf(prev)] = next;
     else side.notices.push(next);
@@ -598,6 +706,7 @@
       alignTop();
       render();
       if (dlg.open) dialogText();
+      for (const f of leadFields.values()) f.refresh();   // 换了语言、改了设置里的提前时间
     });
   };
   document.addEventListener('claim:update', redraw);

@@ -142,10 +142,14 @@
   // doc：{ entries, notes, alert }（同步数据的样子）。返回 [{ at, ref, start, id, … }]，at 在 [from, to] 之间。
   // withText 为 true 时（后台脚本显示通知用）再带上标题、正文
   async function alertsFrom(doc, k, { tz = '', from, to, withText = false, lang = 'en', now = Date.now() } = {}) {
-    const lead = cleanLead(doc && doc.alert && doc.alert.lead);
-    if (!lead || !doc) return [];
+    if (!doc) return [];
+    // 每一项自己设了提前多久（lead，分钟，0 = 不提醒）就按它的，没设的按设置里的（doc.alert.lead）
+    const base = cleanLead(doc.alert && doc.alert.lead);
+    const own = v => (Number.isInteger(v) && v >= 0 && v <= LEAD_MAX ? v : null);
+    const leadOf = item => { const v = own(item.lead); return v === null ? base : v; };
     const out = [];
-    const push = async (kind, id, date, time, extra) => {
+    const push = async (kind, id, date, time, lead, extra) => {
+      if (!lead) return;
       const start = zonedToUtc(date, time, tz);
       const at = start - lead * 60000;
       if (at < from || at > to) return;
@@ -154,21 +158,24 @@
     };
     for (const e of Array.isArray(doc.entries) ? doc.entries : []) {
       if (!e || !isDate(e.date) || !isTime(e.start)) continue;
-      await push('w', e.id, e.date, e.start, { title: e.note || TYPE_LABEL[e.type] || '', endAt: isTime(e.end) ? zonedToUtc(e.date, e.end, tz) : 0, text: e.location || '' });
+      await push('w', e.id, e.date, e.start, leadOf(e), { title: e.note || TYPE_LABEL[e.type] || '', endAt: isTime(e.end) ? zonedToUtc(e.date, e.end, tz) : 0, text: e.location || '' });
     }
     // 通知：没有时间的不提醒；每周重复的从第一次起每 7 天一次。
-    // 提醒的时刻在 [from, to] 里的，事情本身最晚在 to 之后再过 lead 分钟：日期要看到那么远
-    const lastDay = new Date(to + lead * 60000 + 86400000).toISOString().slice(0, 10);
+    // 提醒的时刻在 [from, to] 里的，事情本身最晚在 to 之后再过「用到的最长提前时间」：日期要看到那么远
+    const notes = (Array.isArray(doc.notes) ? doc.notes : []).filter(n => n && isDate(n.date) && isTime(n.time));
+    const longest = Math.max(base, ...notes.map(leadOf));
+    const lastDay = new Date(to + longest * 60000 + 86400000).toISOString().slice(0, 10);
     const firstDay = new Date(from - 2 * 86400000).toISOString().slice(0, 10);
-    for (const n of Array.isArray(doc.notes) ? doc.notes : []) {
-      if (!n || !isDate(n.date) || !isTime(n.time)) continue;
+    for (const n of notes) {
+      const lead = leadOf(n);
+      if (!lead) continue;
       let date = n.date;
       if (n.weekly && date < firstDay) {
         const days = Math.floor((Date.parse(firstDay) - Date.parse(date)) / 86400000);
         date = addDays(date, Math.floor(days / 7) * 7);
       }
       for (let i = 0; i < 60 && date <= lastDay; i++) {
-        await push('n', n.id, date, n.time, { title: n.title || '', endAt: 0, text: n.text || '' });
+        await push('n', n.id, date, n.time, lead, { title: n.title || '', endAt: 0, text: n.text || '' });
         if (!n.weekly) break;
         date = addDays(date, 7);
       }
