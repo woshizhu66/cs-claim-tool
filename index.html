@@ -714,6 +714,8 @@
   <script src="repeat-lang.js"></script>
   <!-- 计划（每天的待办清单）：文字排在 app.js 之前，plans.js 用 app.js 的接口，排在它后面 -->
   <script src="plan-lang.js"></script>
+  <!-- 提醒声音：文字排在 app.js 之前；sound.js 排在 push.js 后面（设置里那一行放在「推送提醒」下面） -->
+  <script src="sound-lang.js"></script>
   <script src="app.js"></script>
   <script src="side.js"></script>
   <script src="plans.js"></script>
@@ -726,5 +728,6 @@
   <!-- 推送提醒：页面关着、手机锁屏时也提醒（后台脚本是 sw.js） -->
   <script src="push-core.js"></script>
   <script src="push.js"></script>
+  <script src="sound.js"></script>
 </body>
 </html>

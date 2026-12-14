@@ -998,6 +998,9 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .field-label em.req { color: var(--accent-ink); font-weight: 600; }
 .select-wrap:has(select:disabled) { opacity: .45; }
 .select-wrap select:disabled { cursor: not-allowed; }
+/* 提醒声音（sound.js）：「试听」和旁边的下拉框一样高；选了「不响」时变淡 */
+.snd-controls .btn { height: 34px; }
+.snd-controls .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* 开关 */
 .switch { position: relative; display: inline-flex; flex: none; cursor: pointer; }
