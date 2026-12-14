@@ -138,6 +138,10 @@
         <button type="button" class="pill t-correction" data-filter="correction" aria-pressed="false" data-i18n-title="type.correction">
           <span class="dot"></span><span class="flt-long">Correction</span><span class="flt-short">Corr.</span><span class="flt-n" data-flt-n="correction"></span>
         </button>
+        <!-- 只看加了星标的（重要）：按一下打开、再按一下关掉，可以和类型、申报状态一起用（app.js 的 renderFilters；样式在 star.css） -->
+        <button type="button" class="pill star-pill" data-star-view aria-pressed="false" data-i18n-title="star.only">
+          <svg class="star-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.15 4.55.6-3.33 3.15.85 4.5L8 11.7l-4.07 2.2.85-4.5L1.45 6.25 6 5.65z"/></svg><span data-i18n="star.label"></span><span class="flt-n"></span>
+        </button>
         <!-- 申报状态：和申报统计页的是同一个筛选（app.js 的 renderFilters） -->
         <div class="segmented claim-seg" role="group" data-i18n-aria="clm.aria">
           <button type="button" data-claim-view="all" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n"></span></button>
@@ -223,6 +227,9 @@
           </button>
           <button type="button" class="pill t-correction" data-filter="correction" aria-pressed="false" data-i18n-title="type.correction">
             <span class="dot"></span><span class="flt-long">Correction</span><span class="flt-short">Corr.</span><span class="flt-n" data-flt-n="correction"></span>
+          </button>
+          <button type="button" class="pill star-pill" data-star-view aria-pressed="false" data-i18n-title="star.only">
+            <svg class="star-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.15 4.55.6-3.33 3.15.85 4.5L8 11.7l-4.07 2.2.85-4.5L1.45 6.25 6 5.65z"/></svg><span data-i18n="star.label"></span><span class="flt-n"></span>
           </button>
           <div class="segmented claim-seg" role="group" data-i18n-aria="clm.aria">
             <button type="button" data-claim-view="all" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n"></span></button>

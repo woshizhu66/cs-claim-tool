@@ -35,6 +35,18 @@
 .alert-item.is-star { outline: 1px solid var(--accent); outline-offset: -1px; }
 .alert-name .star-ico { width: 13px; height: 13px; margin-inline-end: 6px; vertical-align: -1.5px; }
 
+/* 筛选栏里的「重要」按钮（只看加了星标的）：没按下时是空心星，按下了变实心 */
+.star-pill .star-ico {
+  width: 13px; height: 13px; margin: 0;
+  fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linejoin: round;
+}
+.star-pill[aria-pressed="true"] .star-ico { fill: var(--accent); }
+/* 手机上：「重要」不撑满一行；申报状态放得下就和它排在同一行，放不下（文字长的语言）就换到下一行 */
+@media (max-width: 640px) {
+  .type-filter .star-pill { flex: none; }
+  .type-filter .claim-seg { flex: 1 1 auto; }
+}
+
 /* 表单抬头的「重要」开关：里面是一个真的勾选框（看不见），勾上时星星变实心。
  * 靠右、挨着关闭按钮；标题长（换行）时和标题之间也留出空 */
 #entry-dialog .dialog-head, #notice-dialog .dialog-head { column-gap: 8px; }

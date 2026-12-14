@@ -399,6 +399,7 @@
     // 只看哪一些（all 全部 | open 未申报 | done 已申报）
     filter: '',
     claim: 'all',
+    star: false,        // 只看加了星标的（重要），可以和上面两个一起用
   };
 
   /* ================= 计算与格式 ================= */
@@ -526,27 +527,37 @@
   // 按工作类型、申报状态筛选（日历和申报统计页共用）：三种工作在不同的网页申报，筛出一种来对着填。
   // 格子、周视图、右边的工资合计、统计卡片和表格都只算筛出来的
   const byType = list => (ui.filter ? list.filter(e => e.type === ui.filter) : list);
-  const onlyShown = list => byClaim(byType(list));
+  // 星标：加了星的重要工作（日历上突出显示，见 star.css）；筛选栏里的「重要」按下时只看这些
+  const isStar = x => x.star === true;
+  const byStar = list => (ui.star ? list.filter(isStar) : list);
+  const onlyShown = list => byStar(byClaim(byType(list)));
   // 筛选时合计卡片的标题后面带上筛的是什么，免得看成全部的工资
-  const filterTitle = title => [title, ui.filter ? TYPES[ui.filter].label : '', ui.claim === 'all' ? '' : t(`clm.${ui.claim}`)]
-    .filter(Boolean).join(' · ');
+  const filterTitle = title => [title, ui.filter ? TYPES[ui.filter].label : '', ui.claim === 'all' ? '' : t(`clm.${ui.claim}`),
+    ui.star ? `★ ${t('star.label')}` : ''].filter(Boolean).join(' · ');
 
   // 筛选按钮（page 是日历或申报统计页）：哪个按下了，以及这段时间（list）里各有几条。
   // 类型按钮的数字按现在选的申报状态数，申报状态按钮的数字按现在选的类型数
   function renderFilters(page, list) {
-    const claimed = byClaim(list);
+    const claimed = byStar(byClaim(list));
     const n = { '': claimed.length };
     for (const k of TYPE_KEYS) n[k] = 0;
     for (const e of claimed) n[e.type]++;
     for (const b of $$('[data-filter]', page)) b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter));
     for (const el of $$('[data-flt-n]', page)) el.textContent = n[el.dataset.fltN] ? String(n[el.dataset.fltN]) : '';
-    const typed = byType(list);
+    const typed = byStar(byType(list));
     const done = typed.filter(isClaimed).length;
     const c = { all: typed.length, open: typed.length - done, done };
     for (const b of $$('[data-claim-view]', page)) {
       b.setAttribute('aria-pressed', String(b.dataset.claimView === ui.claim));
       const el = $('.flt-n', b);
       if (el) el.textContent = c[b.dataset.claimView] ? String(c[b.dataset.claimView]) : '';
+    }
+    // 「重要」按钮：按下了没有，以及按现在选的类型和申报状态，这段时间里有几条加了星
+    const starred = byClaim(byType(list)).filter(isStar).length;
+    for (const b of $$('[data-star-view]', page)) {
+      b.setAttribute('aria-pressed', String(ui.star));
+      const el = $('.flt-n', b);
+      if (el) el.textContent = starred ? String(starred) : '';
     }
   }
 
@@ -565,7 +576,6 @@
   const scriptsLabel = e => t('entry.scriptsTimes', { n: fmtNum(e.count), count: e.count, w: fmtNum(e.weight) });
 
   // 星标：重要的工作和通知前面一颗星（样式在 star.css；side.js、plans.js 也用这一颗）
-  const isStar = x => x.star === true;
   const starIcon = () => `<svg class="star-ico" viewBox="0 0 16 16" role="img" aria-label="${esc(t('star.label'))}">` +
     '<path d="M8 1.5l2 4.15 4.55.6-3.33 3.15.85 4.5L8 11.7l-4.07 2.2.85-4.5L1.45 6.25 6 5.65z"/></svg>';
 
@@ -1817,6 +1827,7 @@
     // 存的这一条被筛选藏起来了：改回显示全部，免得以为没存上
     if (ui.filter && ui.filter !== type) ui.filter = '';
     if (ui.claim !== 'all' && (ui.claim === 'done') !== isClaimed(entry)) ui.claim = 'all';
+    if (ui.star && !isStar(entry)) ui.star = false;
     save();
 
     // 保存的日期不在当前画面里时，把日历翻过去
@@ -1898,13 +1909,14 @@
   }
 
   document.addEventListener('click', ev => {
-    const el = ev.target.closest('[data-action], [data-tab], [data-view], [data-filter], [data-claim-view], [data-preset], [data-group], [data-theme-set], [data-close]');
+    const el = ev.target.closest('[data-action], [data-tab], [data-view], [data-filter], [data-claim-view], [data-star-view], [data-preset], [data-group], [data-theme-set], [data-close]');
     if (!el) return;
     const d = el.dataset;
     if (d.tab) return setTab(d.tab);
     if (d.view) return setView(d.view);
     if (d.filter !== undefined) return setFilter(d.filter);
     if (d.claimView) { ui.claim = d.claimView; return refresh(); }
+    if (d.starView !== undefined) { ui.star = !ui.star; return refresh(); }
     if (d.preset) { ui.range = preset(d.preset); syncRangeInputs(); return renderStats(); }
     if (d.group) { ui.group = d.group; return renderStats(); }
     if (d.themeSet) return setTheme(d.themeSet);
