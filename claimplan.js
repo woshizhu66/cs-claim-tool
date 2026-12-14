@@ -54,11 +54,15 @@
     const f = factor(job);
     return gross > 0 ? f * K.prsiWeek(gross / f, K.prsiRate(day)) : 0;
   };
+  // 这一期用的 tax credits 和 rate band：按这一期结束那天生效的分配（tax.js 的 allocAt，和它自己的算法一样；
+  // 分配可以从某天起改，以前的期照旧、以后的期按改了以后的）。没有 allocAt 时用设置里现在的
+  const allocOf = (job, p) => (typeof K.allocAt === 'function' ? K.allocAt(job, p.to) : job);
   // 一期的所得税。Week 1：这一期单独算。Cumulative：到这一期为止累计的额度，ytd 是今年这一期之前已经发的
   function payeOf(job, p, gross, ytd) {
     const P = K.PER[job.freq];
-    if (job.basis === 'week1') return K.incomeTax(gross, job.band / P, job.credit / P);
-    return K.incomeTax(ytd + gross, (job.band * p.idx) / P, (job.credit * p.idx) / P);
+    const al = allocOf(job, p);
+    if (job.basis === 'week1') return K.incomeTax(gross, al.band / P, al.credit / P);
+    return K.incomeTax(ytd + gross, (al.band * p.idx) / P, (al.credit * p.idx) / P);
   }
   // 在这一期已经发的 base 上再加 g：多扣多少（所得税、PRSI），到手多少
   function extra(job, p, base, g, ytd) {
@@ -75,13 +79,14 @@
   function limitsOf(job, p, ytd) {
     const P = K.PER[job.freq];
     const prsi = floor2(K.PRSI_FREE * factor(job));
+    const al = allocOf(job, p);
     let paye = Infinity;
     if (job.basis === 'week1') {
-      const free = K.taxFreeUpTo(job.band / P, job.credit / P);
-      const band = job.band / P;
+      const free = K.taxFreeUpTo(al.band / P, al.credit / P);
+      const band = al.band / P;
       paye = free > 0 ? floor2(free) : band > 0 ? floor2(band) : Infinity;
     } else {
-      const room = K.taxFreeUpTo((job.band * p.idx) / P, (job.credit * p.idx) / P) - ytd;
+      const room = K.taxFreeUpTo((al.band * p.idx) / P, (al.credit * p.idx) / P) - ytd;
       if (room > 0) paye = floor2(room);
     }
     return { prsi, paye, L: Math.min(prsi, paye) };
@@ -147,8 +152,9 @@
   /* ================= 本期：申报计划 ================= */
   // 把还没报的工作（之前几期留下的、本期的、日历里以后几期已经记下的）排到从本期到学期截止的各期里：
   // · 每条最早在它自己那一期（以前的在本期）报，最晚在它学期截止那一期报；同一课程号的 demonstration 同一期一起报。
-  // · 一期一期往后排，每期先算「这一期至少要报多少」：之后每期按某个上限 C 放，到每个截止期还放不下的，这一期就得报
-  //   need(C) = max over 截止期 d [截止在 d 以前的全部 − C × (d − 这一期)]。
+  // · 一期一期往后排，每期先算「这一期至少要报多少」：之后每期 s 按它自己的上限 C(s) 放，到每个截止期还放不下的，这一期就得报
+  //   need(C) = max over 截止期 d [截止在 d 以前的全部 − (C(这一期+1) + … + C(d))]。
+  //   每期的上限按那一期结束那天生效的 tax credits 和 rate band 算（tax.js 里分配可以从某天起改），所以以后几期可以和本期不一样。
   // · 先求每期都不扣（C = 不扣所得税和 PRSI 的上限 L）；做不到时退一步只求不扣 PRSI（C = PRSI 的门槛），这期多报一点
   //   （Week 1 下多扣的所得税过了年会退，PRSI 不退）；还做不到时 PRSI 躲不开，多出来的全放在这一期，只有一期扣 PRSI，扣得最少。
   // · 到了截止那一期的一定报；本期已经报了一部分的课程，剩下的本期报。其余按截止早的、日期早的先放，放不下的跳过。
@@ -193,6 +199,17 @@
     res.overdue = cands.filter(c => c.overdue);
 
     // 排计划
+    // 以后每期能放多少：Week 1 按那一期自己的 L（和之前报了多少无关）；Cumulative 的所得税额度跟着前面报多少变，只按 PRSI 的门槛。
+    // pre*[s] 是从本期到第 s 期的合计，第 t+1 期到第 d 期的合计 = pre[d] − pre[t]
+    const preL = [], preR = [];
+    for (let s = k, sl = 0, sr = 0; s <= last; s++) {
+      const Ls = limitsOf(job, periods[s], 0);
+      sl += job.basis === 'week1' ? Ls.L : Ls.prsi;
+      sr += Ls.prsi;
+      preL[s] = sl;
+      preR[s] = sr;
+    }
+    const capTo = (pre, t, d) => (d > t ? pre[d] - pre[t] : 0);
     const remaining = new Set(items);
     const sched = [];
     let yr = p.year, y = ytd;
@@ -203,16 +220,16 @@
       const L = limitsOf(job, q, y);
       const rem = [...remaining];
       const dls = [...new Set(rem.map(x => x.dl))].sort((a, b) => a - b);
-      const need = C => {
+      const need = pre => {
         let worst = 0;
         for (const d of dls) {
           const w = rem.reduce((s, x) => (x.dl <= d ? s + x.gross : s), 0);
-          worst = Math.max(worst, w - C * (d - t));
+          worst = Math.max(worst, w - capTo(pre, t, d));
         }
         return worst;
       };
       const roomP = Math.max(0, L.L - base), roomR = Math.max(0, L.prsi - base);
-      const a = need(job.basis === 'week1' ? L.L : L.prsi), b = need(L.prsi);
+      const a = need(preL), b = need(preR);
       const target = a <= roomP + 0.005 ? roomP : b <= roomR + 0.005 ? Math.min(roomR, Math.max(a, roomP)) : b;
 
       const units = unitsOf(rem.filter(x => x.r <= t)).map(u => ({
@@ -233,7 +250,7 @@
           const trial = [...keep, u];
           const fits = dls.filter(d => d > t).every(d =>
             fut.reduce((s2, x) => (x.dl <= d ? s2 + x.gross : s2), 0) + trial.reduce((s2, v) => (v.dl <= d ? s2 + v.gross : s2), 0)
-              <= L.prsi * (d - t) + 0.005);
+              <= capTo(preR, t, d) + 0.005);
           if (fits) keep.push(u);
         }
         picked = [...must, ...rest.filter(u => !keep.includes(u))];
@@ -289,11 +306,15 @@
   /* ================= 全部退税以后 ================= */
   // 过了年 Revenue 复核完，Week 1 多扣的所得税都退回来：最后真正交的是全年应缴的所得税和 USC，加上不退的 PRSI。
   // 全年收入按日历里那一年的全部工作（所有雇主，和 tax.js 的全年估算一样）加上没记在日历里的；
-  // 计划里的这些工作先拿掉，再按每种报法算进发工资的那一年。credits 和 rate band 是设置里各雇主的合计
+  // 计划里的这些工作先拿掉，再按每种报法算进发工资的那一年。credits 和 rate band 是那一年各雇主的合计
+  // （和 tax.js 一样取每个雇主那年 12 月 31 日的分配；一年里改分配只是在雇主之间挪，合计不变）
   function finalOf(ctx, res) {
     const S = K.settings;
-    const credit = S.jobs.reduce((s, j) => s + j.credit, 0);
-    const band = S.jobs.reduce((s, j) => s + j.band, 0);
+    const yearAlloc = y => S.jobs.reduce((a, j) => {
+      const al = typeof K.allocAt === 'function' ? K.allocAt(j, `${y}-12-31`) : j;
+      return { credit: a.credit + al.credit, band: a.band + al.band };
+    }, { credit: 0, band: 0 });
+    const { credit, band } = yearAlloc(Number(res.p.to.slice(0, 4)));
     const base = new Map();
     const put = (y, v) => base.set(y, (base.get(y) || 0) + v);
     for (const m of K.compute()) for (const q of m.periods) if (q.gross) put(q.year, q.gross);
@@ -304,8 +325,8 @@
       put(q ? q.year : Number(c.e.date.slice(0, 4)), -c.gross);
     }
     const usc = (x, y) => (typeof K.uscOf === 'function' ? K.uscOf(x, K.ratesFor(y)) : 0);
-    const owed = (x, y) => ({ it: K.incomeTax(x, band, credit), usc: usc(Math.max(0, x), y) });
-    const free = K.taxFreeUpTo(band, credit);      // 全年收入到这里为止不交所得税
+    const owed = (x, y) => { const a = yearAlloc(y); return { it: K.incomeTax(x, a.band, a.credit), usc: usc(Math.max(0, x), y) }; };
+    const free = K.taxFreeUpTo(band, credit);      // 这一年的全年收入到这里为止不交所得税
     // 一种报法：list 是每一期 { q, sum, ded }，按发工资的那一年加起来
     function way(list) {
       const adds = new Map();
@@ -316,6 +337,7 @@
       for (const [y, add] of adds) {
         if (!(add > 0)) continue;
         const b = Math.max(0, base.get(y) || 0), tot = b + add;
+        const { credit, band } = yearAlloc(y), free = K.taxFreeUpTo(band, credit);
         const before = owed(b, y), after = owed(tot, y);
         it += after.it - before.it;
         u += after.usc - before.usc;
