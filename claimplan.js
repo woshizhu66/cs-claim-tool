@@ -1,6 +1,7 @@
 /* 申报建议：在税后估算（tax.js）每个雇主的卡片里，本期那一期下面，建议这期报哪几条、其余下期再报，
  * 让每一次发的工资尽量不被扣：
- * · 候选：这个雇主发的、还没打勾申报的、日期不晚于本期最后一天的记录（本期还没到日子的也算，一定会有），从最早的开始，一条不拆。
+ * · 候选：这个雇主发的、还没打勾申报的、日期不晚于本期最后一天的记录：之前几期留下没报的全部算上（界面上写明有几条、最早哪天），
+ *   本期还没到日子的也算（一定会有）；从最早的开始，一条不拆。
  * · 这期已经报了多少：打勾的那天（claimedOn，app.js 记下）落在本期的；以前打的勾没有日期，工作日期在本期的才算。
  *   工资算在申报那天所在的那一期发（过了雇主的截止时间会晚一期，这里不管）。结算期用 tax.js 的（包括照工资单调整过的）。
  * · 每期不扣的上限 L：
@@ -148,6 +149,8 @@
     const total = round2(cands.reduce((s, c) => s + c.gross, 0));
     const res = { job, p, lim, already, alreadyN, room, cands, total };
     if (!cands.length) return res;
+    // 之前几期留下没报的（工作日期在本期以前）：也都算在里面，界面上写明
+    res.earlier = cands.filter(c => c.e.date < p.from);
 
     // 一组一组地放：同一课程号的 demonstration 是一组（要报就这一期全部报），其他每条自己一组。
     // 这一期已经报了一部分的课程，剩下的不管上限，这一期都要报（不然一门课就拆到两期了）
@@ -470,7 +473,15 @@
       rec = t('cp.some', { n: res.now.length, amount: money(res.nowSum), m: res.rest.length, rest: money(res.restSum) });
     }
 
-    let body = `<p class="cp-rec ${cls}">${esc(rec)}</p>`;
+    // 待报的一共多少：写明之前几期没报的也算在里面
+    const early = res.earlier;
+    const first = early.length ? early.reduce((m, c) => (c.e.date < m ? c.e.date : m), early[0].e.date) : '';
+    const firstFmt = first ? new Intl.DateTimeFormat(A.locale, first.slice(0, 4) === res.p.to.slice(0, 4)
+      ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }).format(parseYmd(first)) : '';
+    const pending = early.length
+      ? t('cp.pendingAll', { n: res.cands.length, amount: money(res.total), m: early.length, date: firstFmt })
+      : t('cp.pendingNow', { n: res.cands.length, amount: money(res.total) });
+    let body = `<p class="cp-status">${esc(pending)}</p><p class="cp-rec ${cls}">${esc(rec)}</p>`;
     // 同一课程号的 demonstration 放在一起；这期已经报了一部分的课程，剩下的也放在这期
     const courseLines = res.forced.map(f => t('cp.courseForced', { code: f.code, n: f.n }));
     if (res.groups) courseLines.push(t('cp.courseNote'));

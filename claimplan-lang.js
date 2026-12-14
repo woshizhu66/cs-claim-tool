@@ -21,6 +21,7 @@
  * finalSame / finalMore / finalLess   最后一样多 / 按建议多拿 {diff} / 少拿 {diff}
  * r40 / rTaxed / rCredit / rUsc / rYear   差在哪里（{way} 是报法的名字）：40% 那一档；超过 credits 能抵的 {free}、按 20%；credits 没用上；超过 USC 免缴线 {free}；其余的算到 {year} 年
  * finalNote          这一块怎么算的
+ * pendingAll / pendingNow   待报的一共 {n} 条 {amount}：其中 {m} 条是之前几期没报的（最早 {date}，已经按语言写好的日期）/ 都是本期的
  * bigCourse / bigOnlyCourse   一门课（{code}）的 demonstration 合起来 {amount} 就超过上限：这期只报这门课、其余 {n} 条 {rest} 下期 / 只剩这门课，会被扣约 {cut}
  * allCut             全部这期报，但超过上限（这期已经报了一部分的课程剩下的也要这期报），会被扣约 {cut}
  * courseNote / courseForced   同一课程号的 demonstration 放在一起，不拆到两期 / {code} 这期已经报了一部分，剩下的 {n} 条也这期报
@@ -124,6 +125,11 @@
       one: 'Part of {code} is already claimed in this pay period, so its other entry goes in this period too.',
       other: 'Part of {code} is already claimed in this pay period, so its other {n} go in this period too.',
     },
+    pendingAll: {
+      one: 'Waiting to be claimed: {n} entry, {amount}, left over from an earlier pay period ({date}).',
+      other: 'Waiting to be claimed: {n} entries, {amount} in all, including {m} left over from earlier pay periods (the oldest from {date}).',
+    },
+    pendingNow: { one: 'Waiting to be claimed: {n} entry, {amount}, from this pay period.', other: 'Waiting to be claimed: {n} entries, {amount} in all, all from this pay period.' },
   });
 
   add('zh-CN', {
@@ -194,6 +200,8 @@
     allCut: '这期全部报：{n} 条，共 {amount}，超过上限，会被扣约 {cut}。',
     courseNote: '同一课程号的 demonstration 放在一起：一门课的要么这一期全部报，要么全部放到下一期，不拆开。',
     courseForced: '{code} 这一期已经报了一部分，剩下的 {n} 条也放在这一期一起报。',
+    pendingAll: '待报的一共 {n} 条，共 {amount}，其中 {m} 条是之前几期没报的（最早是 {date} 的）。',
+    pendingNow: '待报的一共 {n} 条，共 {amount}，都是本期的。',
   });
 
   add('zh-TW', {
@@ -264,6 +272,8 @@
     allCut: '這期全部報：{n} 筆，共 {amount}，超過上限，會被扣約 {cut}。',
     courseNote: '同一課程號的 demonstration 放在一起：一門課的要麼這一期全部報，要麼全部放到下一期，不拆開。',
     courseForced: '{code} 這一期已經報了一部分，剩下的 {n} 筆也放在這一期一起報。',
+    pendingAll: '待報的一共 {n} 筆，共 {amount}，其中 {m} 筆是之前幾期沒報的（最早是 {date} 的）。',
+    pendingNow: '待報的一共 {n} 筆，共 {amount}，都是本期的。',
   });
 
   add('ja', {
@@ -334,6 +344,8 @@
     allCut: '今回まとめて申請：{n} 件、{amount}。上限を超えるため、約 {cut} 引かれます。',
     courseNote: '同じコース番号の demonstration はまとめて扱います。1 つのコースの分は同じ給与期間に申請し、2 つの期間に分けません。',
     courseForced: '{code} はこの給与期間にすでに一部を申請済みなので、残りの {n} 件もこの期間に申請します。',
+    pendingAll: '申請待ち：{n} 件、合計 {amount}。うち {m} 件は前の給与期間からの残りです（最も古いもの：{date}）。',
+    pendingNow: '申請待ち：{n} 件、合計 {amount}。すべてこの給与期間の分です。',
   });
 
   add('ko', {
@@ -404,6 +416,8 @@
     allCut: '지금 모두 신청하세요: {n}건, {amount}. 한도를 넘어서 약 {cut} 정도 공제됩니다.',
     courseNote: '같은 과목 코드의 demonstration은 함께 묶습니다. 한 과목은 같은 급여 기간에 모두 신청하고, 두 기간으로 나누지 않습니다.',
     courseForced: '이번 급여 기간에 {code} 일부를 이미 신청했으므로, 나머지 {n}건도 이번 기간에 신청합니다.',
+    pendingAll: '신청 대기: {n}건, 합계 {amount}. 이 중 {m}건은 이전 급여 기간에서 남은 것입니다(가장 오래된 것: {date}).',
+    pendingNow: '신청 대기: {n}건, 합계 {amount}. 모두 이번 급여 기간 것입니다.',
   });
 
   add('vi', {
@@ -474,6 +488,8 @@
     allCut: 'Kê khai ngay bây giờ: {n} mục, {amount}. Như vậy là vượt mức giới hạn, nên bị trừ khoảng {cut}.',
     courseNote: 'Các demonstration cùng mã môn được giữ chung: cả môn kê khai trong cùng một kỳ lương, không bao giờ tách ra hai kỳ.',
     courseForced: '{code} đã được kê khai một phần trong kỳ lương này, nên {n} mục còn lại cũng kê khai trong kỳ này.',
+    pendingAll: 'Đang chờ kê khai: {n} mục, tổng {amount}, trong đó {m} mục còn sót từ các kỳ lương trước (cũ nhất: {date}).',
+    pendingNow: 'Đang chờ kê khai: {n} mục, tổng {amount}, tất cả thuộc kỳ lương này.',
   });
 
   add('th', {
@@ -544,6 +560,8 @@
     allCut: 'เบิกตอนนี้ทั้งหมด: {n} รายการ {amount} ซึ่งเกินเพดาน จึงถูกหักประมาณ {cut}',
     courseNote: 'demonstration ที่มีรหัสวิชาเดียวกันต้องอยู่ด้วยกัน: เบิกทั้งวิชาในงวดค่าจ้างเดียวกัน ไม่แยกเป็นสองงวด',
     courseForced: '{code} เบิกไปแล้วบางส่วนในงวดค่าจ้างนี้ อีก {n} รายการที่เหลือจึงต้องเบิกในงวดนี้ด้วย',
+    pendingAll: 'รอเบิก: {n} รายการ รวม {amount} ในจำนวนนี้ {m} รายการค้างมาจากงวดก่อน ๆ (เก่าสุด: {date})',
+    pendingNow: 'รอเบิก: {n} รายการ รวม {amount} ทั้งหมดเป็นของงวดค่าจ้างนี้',
   });
 
   add('id', {
@@ -614,6 +632,8 @@
     allCut: 'Klaim sekarang: {n} entri, {amount}. Itu melewati batas, jadi sekitar {cut} terpotong.',
     courseNote: 'Demonstration dengan kode mata kuliah yang sama tetap bersama: satu mata kuliah diklaim dalam periode gaji yang sama, tidak pernah dipecah ke dua periode.',
     courseForced: 'Sebagian {code} sudah diklaim di periode gaji ini, jadi {n} entri sisanya juga masuk periode ini.',
+    pendingAll: 'Menunggu diklaim: {n} entri, total {amount}, termasuk {m} yang tersisa dari periode gaji sebelumnya (paling lama: {date}).',
+    pendingNow: 'Menunggu diklaim: {n} entri, total {amount}, semuanya dari periode gaji ini.',
   });
 
   add('ms', {
@@ -684,6 +704,8 @@
     allCut: 'Tuntut sekarang: {n} entri, {amount}. Ini melebihi had, jadi kira-kira {cut} dipotong.',
     courseNote: 'Demonstration dengan kod kursus yang sama kekal bersama: satu kursus dituntut dalam tempoh gaji yang sama, tidak pernah dipecahkan kepada dua tempoh.',
     courseForced: 'Sebahagian {code} sudah dituntut dalam tempoh gaji ini, jadi {n} entri yang selebihnya juga dalam tempoh ini.',
+    pendingAll: 'Menunggu untuk dituntut: {n} entri, jumlah {amount}, termasuk {m} yang tertinggal dari tempoh gaji sebelumnya (paling lama: {date}).',
+    pendingNow: 'Menunggu untuk dituntut: {n} entri, jumlah {amount}, semuanya dari tempoh gaji ini.',
   });
 
   add('fil', {
@@ -754,6 +776,8 @@
     allCut: 'I-claim na ngayon: {n} entry, {amount}. Lampas ito sa limit, kaya mga {cut} ang makakaltas.',
     courseNote: 'Magkakasama ang mga demonstration na may parehong course code: nasa iisang pay period ang buong kurso, hindi hinahati sa dalawa.',
     courseForced: 'May bahagi ng {code} na na-claim na sa pay period na ito, kaya ang natitirang {n} ay sa period na ito rin.',
+    pendingAll: 'Naghihintay ma-claim: {n} entry, kabuuang {amount}, kasama ang {m} na naiwan mula sa mga naunang pay period (pinakaluma: {date}).',
+    pendingNow: 'Naghihintay ma-claim: {n} entry, kabuuang {amount}, lahat mula sa pay period na ito.',
   });
 
   add('hi', {
@@ -842,6 +866,11 @@
       one: '{code} का कुछ हिस्सा इस वेतन अवधि में पहले ही दावा हो चुका है, इसलिए उसकी दूसरी प्रविष्टि भी इसी अवधि में जाती है।',
       other: '{code} का कुछ हिस्सा इस वेतन अवधि में पहले ही दावा हो चुका है, इसलिए उसकी बाकी {n} प्रविष्टियाँ भी इसी अवधि में जाती हैं।',
     },
+    pendingAll: {
+      one: 'दावे का इंतज़ार: {n} प्रविष्टि, {amount}, जो पिछली वेतन अवधि से बची है ({date})।',
+      other: 'दावे का इंतज़ार: {n} प्रविष्टियाँ, कुल {amount}; इनमें {m} पिछली वेतन अवधियों से बाकी (सबसे पुरानी: {date})।',
+    },
+    pendingNow: { one: 'दावे का इंतज़ार: {n} प्रविष्टि, {amount}, इसी वेतन अवधि की।', other: 'दावे का इंतज़ार: {n} प्रविष्टियाँ, कुल {amount}, सभी इसी वेतन अवधि की।' },
   });
 
   add('bn', {
@@ -930,6 +959,11 @@
       one: '{code} কোর্সের একটি অংশ এই বেতন-পর্বে আগেই দাবি করা হয়েছে, তাই তার অন্য এন্ট্রিটিও এই পর্বে যাবে।',
       other: '{code} কোর্সের একটি অংশ এই বেতন-পর্বে আগেই দাবি করা হয়েছে, তাই তার বাকি {n}টি এন্ট্রিও এই পর্বে যাবে।',
     },
+    pendingAll: {
+      one: 'দাবির অপেক্ষায়: {n}টি এন্ট্রি, {amount}, আগের একটি বেতন-পর্ব থেকে বাকি ({date})।',
+      other: 'দাবির অপেক্ষায়: {n}টি এন্ট্রি, মোট {amount}; এর মধ্যে {m}টি আগের বেতন-পর্বগুলো থেকে বাকি (সবচেয়ে পুরোনো: {date})।',
+    },
+    pendingNow: { one: 'দাবির অপেক্ষায়: {n}টি এন্ট্রি, {amount}, এই বেতন-পর্বের।', other: 'দাবির অপেক্ষায়: {n}টি এন্ট্রি, মোট {amount}, সবই এই বেতন-পর্বের।' },
   });
 
   add('ta', {
@@ -1018,6 +1052,11 @@
       one: '{code} பாடத்தின் ஒரு பகுதி இந்தச் சம்பளக் காலத்தில் ஏற்கெனவே கோரப்பட்டுவிட்டதால், அதன் மற்றொரு பதிவும் இந்தக் காலத்திலேயே போகும்.',
       other: '{code} பாடத்தின் ஒரு பகுதி இந்தச் சம்பளக் காலத்தில் ஏற்கெனவே கோரப்பட்டுவிட்டதால், அதன் மீதமுள்ள {n} பதிவுகளும் இந்தக் காலத்திலேயே போகும்.',
     },
+    pendingAll: {
+      one: 'கோரக் காத்திருப்பவை: {n} பதிவு, {amount}, முந்தைய சம்பளக் காலத்திலிருந்து மீதமுள்ளது ({date}).',
+      other: 'கோரக் காத்திருப்பவை: {n} பதிவுகள், மொத்தம் {amount}; இவற்றில் முந்தைய சம்பளக் காலங்களிலிருந்து மீதமுள்ளவை: {m} (மிகப் பழையது: {date}).',
+    },
+    pendingNow: { one: 'கோரக் காத்திருப்பவை: {n} பதிவு, {amount}, இந்தச் சம்பளக் காலத்தைச் சேர்ந்தது.', other: 'கோரக் காத்திருப்பவை: {n} பதிவுகள், மொத்தம் {amount}, எல்லாம் இந்தச் சம்பளக் காலத்தைச் சேர்ந்தவை.' },
   });
 
   add('si', {
@@ -1106,6 +1145,11 @@
       one: '{code} පාඨමාලාවෙන් කොටසක් මෙම වැටුප් කාලයේ දැනටමත් ඉල්ලා ඇති බැවින්, එහි අනෙක් සටහනත් මෙම කාලයටම යයි.',
       other: '{code} පාඨමාලාවෙන් කොටසක් මෙම වැටුප් කාලයේ දැනටමත් ඉල්ලා ඇති බැවින්, එහි ඉතිරි සටහන් {n} ද මෙම කාලයටම යයි.',
     },
+    pendingAll: {
+      one: 'ඉල්ලීමට බලා සිටින: සටහන් {n}, {amount}, පෙර වැටුප් කාලයකින් ඉතිරි වූ ({date}).',
+      other: 'ඉල්ලීමට බලා සිටින: සටහන් {n}, මුළු {amount}; ඉන් පෙර වැටුප් කාලවලින් ඉතිරි වූ ඒවා: {m} (පැරණිම: {date}).',
+    },
+    pendingNow: { one: 'ඉල්ලීමට බලා සිටින: සටහන් {n}, {amount}, මෙම වැටුප් කාලයේ.', other: 'ඉල්ලීමට බලා සිටින: සටහන් {n}, මුළු {amount}, සියල්ල මෙම වැටුප් කාලයේ.' },
   });
 
   add('ar', {
@@ -1267,6 +1311,22 @@
       many: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا تدخل سجلاته الباقية ({n}) في هذه الفترة أيضًا.',
       other: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا تدخل سجلاته الباقية ({n}) في هذه الفترة أيضًا.',
     },
+    pendingAll: {
+      zero: 'بانتظار المطالبة: {n} سجل، {amount} إجمالًا، منها من فترات دفع سابقة: {m} (الأقدم: {date}).',
+      one: 'بانتظار المطالبة: سجل واحد، {amount}، متبقٍّ من فترة دفع سابقة ({date}).',
+      two: 'بانتظار المطالبة: سجلان، {amount} إجمالًا، منها من فترات دفع سابقة: {m} (الأقدم: {date}).',
+      few: 'بانتظار المطالبة: {n} سجلات، {amount} إجمالًا، منها من فترات دفع سابقة: {m} (الأقدم: {date}).',
+      many: 'بانتظار المطالبة: {n} سجلًا، {amount} إجمالًا، منها من فترات دفع سابقة: {m} (الأقدم: {date}).',
+      other: 'بانتظار المطالبة: {n} سجل، {amount} إجمالًا، منها من فترات دفع سابقة: {m} (الأقدم: {date}).',
+    },
+    pendingNow: {
+      zero: 'بانتظار المطالبة: {n} سجل، {amount} إجمالًا، كلها من فترة الدفع هذه.',
+      one: 'بانتظار المطالبة: سجل واحد، {amount}، من فترة الدفع هذه.',
+      two: 'بانتظار المطالبة: سجلان، {amount} إجمالًا، كلاهما من فترة الدفع هذه.',
+      few: 'بانتظار المطالبة: {n} سجلات، {amount} إجمالًا، كلها من فترة الدفع هذه.',
+      many: 'بانتظار المطالبة: {n} سجلًا، {amount} إجمالًا، كلها من فترة الدفع هذه.',
+      other: 'بانتظار المطالبة: {n} سجل، {amount} إجمالًا، كلها من فترة الدفع هذه.',
+    },
   });
 
   add('he', {
@@ -1373,6 +1433,16 @@
       two: 'חלק מהקורס {code} כבר דווח בתקופת השכר הזאת, ולכן גם שתי הרשומות האחרות שלו נכנסות לתקופה הזאת.',
       other: 'חלק מהקורס {code} כבר דווח בתקופת השכר הזאת, ולכן גם {n} הרשומות האחרות שלו נכנסות לתקופה הזאת.',
     },
+    pendingAll: {
+      one: 'ממתינה לדיווח: רשומה אחת, {amount}, שנשארה מתקופת שכר קודמת ({date}).',
+      two: 'ממתינות לדיווח: שתי רשומות, {amount} בסך הכול; מתוכן מתקופות שכר קודמות: {m} (הישנה ביותר: {date}).',
+      other: 'ממתינות לדיווח: {n} רשומות, {amount} בסך הכול; מתוכן מתקופות שכר קודמות: {m} (הישנה ביותר: {date}).',
+    },
+    pendingNow: {
+      one: 'ממתינה לדיווח: רשומה אחת, {amount}, מתקופת השכר הזאת.',
+      two: 'ממתינות לדיווח: שתי רשומות, {amount} בסך הכול, שתיהן מתקופת השכר הזאת.',
+      other: 'ממתינות לדיווח: {n} רשומות, {amount} בסך הכול, כולן מתקופת השכר הזאת.',
+    },
   });
 
   add('fa', {
@@ -1461,6 +1531,11 @@
       one: 'بخشی از درس {code} در این دورهٔ حقوق قبلاً درخواست شده، پس مورد دیگرش هم در همین دوره می‌آید.',
       other: 'بخشی از درس {code} در این دورهٔ حقوق قبلاً درخواست شده، پس {n} مورد دیگرش هم در همین دوره می‌آیند.',
     },
+    pendingAll: {
+      one: 'در انتظار درخواست: {n} مورد، {amount}، باقی‌مانده از یک دورهٔ حقوق قبلی ({date}).',
+      other: 'در انتظار درخواست: {n} مورد، جمعاً {amount}، که {m} مورد از آن‌ها از دوره‌های حقوق قبلی مانده است (قدیمی‌ترین: {date}).',
+    },
+    pendingNow: { one: 'در انتظار درخواست: {n} مورد، {amount}، از همین دورهٔ حقوق.', other: 'در انتظار درخواست: {n} مورد، جمعاً {amount}، همه از همین دورهٔ حقوق.' },
   });
 
   add('ur', {
@@ -1549,6 +1624,11 @@
       one: 'کورس {code} کا کچھ حصہ اس تنخواہ کی مدت میں پہلے ہی دعویٰ ہو چکا ہے، اس لیے اس کا دوسرا اندراج بھی اسی مدت میں جاتا ہے۔',
       other: 'کورس {code} کا کچھ حصہ اس تنخواہ کی مدت میں پہلے ہی دعویٰ ہو چکا ہے، اس لیے اس کے باقی {n} اندراجات بھی اسی مدت میں جاتے ہیں۔',
     },
+    pendingAll: {
+      one: 'دعوے کے انتظار میں: {n} اندراج، {amount}، جو پچھلی تنخواہ کی مدت سے باقی ہے ({date})۔',
+      other: 'دعوے کے انتظار میں: {n} اندراجات، کل {amount}؛ ان میں سے پچھلی تنخواہ کی مدتوں سے باقی: {m} (سب سے پرانا: {date})۔',
+    },
+    pendingNow: { one: 'دعوے کے انتظار میں: {n} اندراج، {amount}، اسی تنخواہ کی مدت کا۔', other: 'دعوے کے انتظار میں: {n} اندراجات، کل {amount}، سب اسی تنخواہ کی مدت کے۔' },
   });
 
   add('fr', {
@@ -1637,6 +1717,11 @@
       one: 'Une partie du cours {code} est déjà déclarée sur cette période de paie, donc son autre entrée y va aussi.',
       other: 'Une partie du cours {code} est déjà déclarée sur cette période de paie, donc ses {n} autres entrées y vont aussi.',
     },
+    pendingAll: {
+      one: 'En attente de déclaration : {n} entrée, {amount}, restée d’une période de paie précédente ({date}).',
+      other: 'En attente de déclaration : {n} entrées, {amount} au total, dont {m} restant de périodes de paie précédentes (la plus ancienne : {date}).',
+    },
+    pendingNow: { one: 'En attente de déclaration : {n} entrée, {amount}, de cette période de paie.', other: 'En attente de déclaration : {n} entrées, {amount} au total, toutes de cette période de paie.' },
   });
 
   add('de', {
@@ -1725,6 +1810,11 @@
       one: 'Ein Teil von {code} ist in diesem Lohnzeitraum schon abgerechnet, daher kommt auch der andere Eintrag in diesen Zeitraum.',
       other: 'Ein Teil von {code} ist in diesem Lohnzeitraum schon abgerechnet, daher kommen auch die übrigen {n} in diesen Zeitraum.',
     },
+    pendingAll: {
+      one: 'Noch abzurechnen: {n} Eintrag, {amount}, übrig aus einem früheren Lohnzeitraum ({date}).',
+      other: 'Noch abzurechnen: {n} Einträge, insgesamt {amount}, davon {m} übrig aus früheren Lohnzeiträumen (der älteste: {date}).',
+    },
+    pendingNow: { one: 'Noch abzurechnen: {n} Eintrag, {amount}, aus diesem Lohnzeitraum.', other: 'Noch abzurechnen: {n} Einträge, insgesamt {amount}, alle aus diesem Lohnzeitraum.' },
   });
 
   add('es', {
@@ -1813,6 +1903,11 @@
       one: 'Parte de {code} ya está declarada en este periodo de pago, así que su otro registro también va en este periodo.',
       other: 'Parte de {code} ya está declarada en este periodo de pago, así que sus otros {n} también van en este periodo.',
     },
+    pendingAll: {
+      one: 'Pendiente de declarar: {n} registro, {amount}, que quedó de un periodo de pago anterior ({date}).',
+      other: 'Pendiente de declarar: {n} registros, {amount} en total; de periodos de pago anteriores: {m} (el más antiguo: {date}).',
+    },
+    pendingNow: { one: 'Pendiente de declarar: {n} registro, {amount}, de este periodo de pago.', other: 'Pendiente de declarar: {n} registros, {amount} en total, todos de este periodo de pago.' },
   });
 
   add('it', {
@@ -1901,6 +1996,11 @@
       one: 'Una parte di {code} è già dichiarata in questo periodo di paga, quindi anche la sua altra voce va in questo periodo.',
       other: 'Una parte di {code} è già dichiarata in questo periodo di paga, quindi anche le sue altre {n} voci vanno in questo periodo.',
     },
+    pendingAll: {
+      one: 'Da dichiarare: {n} voce, {amount}, rimasta da un periodo di paga precedente ({date}).',
+      other: 'Da dichiarare: {n} voci, {amount} in tutto; da periodi di paga precedenti: {m} (la più vecchia: {date}).',
+    },
+    pendingNow: { one: 'Da dichiarare: {n} voce, {amount}, di questo periodo di paga.', other: 'Da dichiarare: {n} voci, {amount} in tutto, tutte di questo periodo di paga.' },
   });
 
   add('pt', {
@@ -1989,6 +2089,11 @@
       one: 'Parte de {code} já está declarada neste período de pagamento, por isso o outro registo também fica neste período.',
       other: 'Parte de {code} já está declarada neste período de pagamento, por isso os outros {n} também ficam neste período.',
     },
+    pendingAll: {
+      one: 'Por declarar: {n} registo, {amount}, que ficou de um período de pagamento anterior ({date}).',
+      other: 'Por declarar: {n} registos, {amount} no total; de períodos de pagamento anteriores: {m} (o mais antigo: {date}).',
+    },
+    pendingNow: { one: 'Por declarar: {n} registo, {amount}, deste período de pagamento.', other: 'Por declarar: {n} registos, {amount} no total, todos deste período de pagamento.' },
   });
 
   add('nl', {
@@ -2077,6 +2182,11 @@
       one: 'Een deel van {code} is in deze loonperiode al gedeclareerd, dus de andere registratie gaat ook in deze periode.',
       other: 'Een deel van {code} is in deze loonperiode al gedeclareerd, dus de andere {n} gaan ook in deze periode.',
     },
+    pendingAll: {
+      one: 'Nog te declareren: {n} registratie, {amount}, blijven liggen uit een eerdere loonperiode ({date}).',
+      other: 'Nog te declareren: {n} registraties, in totaal {amount}, waarvan {m} uit eerdere loonperiodes (de oudste: {date}).',
+    },
+    pendingNow: { one: 'Nog te declareren: {n} registratie, {amount}, uit deze loonperiode.', other: 'Nog te declareren: {n} registraties, in totaal {amount}, allemaal uit deze loonperiode.' },
   });
 
   add('sv', {
@@ -2165,6 +2275,11 @@
       one: 'En del av {code} är redan rapporterad den här löneperioden, så den andra posten hamnar också i den här perioden.',
       other: 'En del av {code} är redan rapporterad den här löneperioden, så de andra {n} hamnar också i den här perioden.',
     },
+    pendingAll: {
+      one: 'Väntar på rapportering: {n} post, {amount}, kvar från en tidigare löneperiod ({date}).',
+      other: 'Väntar på rapportering: {n} poster, totalt {amount}, varav {m} kvar från tidigare löneperioder (den äldsta: {date}).',
+    },
+    pendingNow: { one: 'Väntar på rapportering: {n} post, {amount}, från den här löneperioden.', other: 'Väntar på rapportering: {n} poster, totalt {amount}, alla från den här löneperioden.' },
   });
 
   add('da', {
@@ -2253,6 +2368,11 @@
       one: 'En del af {code} er allerede indberettet i denne lønperiode, så den anden registrering kommer også i denne periode.',
       other: 'En del af {code} er allerede indberettet i denne lønperiode, så de andre {n} kommer også i denne periode.',
     },
+    pendingAll: {
+      one: 'Venter på indberetning: {n} registrering, {amount}, tilbage fra en tidligere lønperiode ({date}).',
+      other: 'Venter på indberetning: {n} registreringer, i alt {amount}, heraf {m} tilbage fra tidligere lønperioder (den ældste: {date}).',
+    },
+    pendingNow: { one: 'Venter på indberetning: {n} registrering, {amount}, fra denne lønperiode.', other: 'Venter på indberetning: {n} registreringer, i alt {amount}, alle fra denne lønperiode.' },
   });
 
   add('nb', {
@@ -2341,6 +2461,11 @@
       one: 'En del av {code} er allerede rapportert i denne lønnsperioden, så den andre registreringen kommer også i denne perioden.',
       other: 'En del av {code} er allerede rapportert i denne lønnsperioden, så de andre {n} kommer også i denne perioden.',
     },
+    pendingAll: {
+      one: 'Venter på rapportering: {n} registrering, {amount}, igjen fra en tidligere lønnsperiode ({date}).',
+      other: 'Venter på rapportering: {n} registreringer, totalt {amount}, hvorav {m} igjen fra tidligere lønnsperioder (den eldste: {date}).',
+    },
+    pendingNow: { one: 'Venter på rapportering: {n} registrering, {amount}, fra denne lønnsperioden.', other: 'Venter på rapportering: {n} registreringer, totalt {amount}, alle fra denne lønnsperioden.' },
   });
 
   add('fi', {
@@ -2429,6 +2554,11 @@
       one: 'Osa kurssista {code} on jo ilmoitettu tällä palkkakaudella, joten sen toinen merkintä menee myös tälle kaudelle.',
       other: 'Osa kurssista {code} on jo ilmoitettu tällä palkkakaudella, joten sen muut {n} merkintää menevät myös tälle kaudelle.',
     },
+    pendingAll: {
+      one: 'Odottaa ilmoittamista: {n} merkintä, {amount}, jäänyt aiemmalta palkkakaudelta ({date}).',
+      other: 'Odottaa ilmoittamista: {n} merkintää, yhteensä {amount}; aiemmilta palkkakausilta jääneitä: {m} (vanhin: {date}).',
+    },
+    pendingNow: { one: 'Odottaa ilmoittamista: {n} merkintä, {amount}, tältä palkkakaudelta.', other: 'Odottaa ilmoittamista: {n} merkintää, yhteensä {amount}, kaikki tältä palkkakaudelta.' },
   });
 
   add('pl', {
@@ -2564,6 +2694,18 @@
       many: 'Część kursu {code} jest już rozliczona w tym okresie wypłaty, więc jego pozostałych {n} wpisów też idzie do tego okresu.',
       other: 'Część kursu {code} jest już rozliczona w tym okresie wypłaty, więc jego pozostałe wpisy ({n}) też idą do tego okresu.',
     },
+    pendingAll: {
+      one: 'Czeka na rozliczenie: {n} wpis, {amount}, pozostały z wcześniejszego okresu wypłaty ({date}).',
+      few: 'Czekają na rozliczenie: {n} wpisy, łącznie {amount}; z wcześniejszych okresów wypłaty: {m} (najstarszy: {date}).',
+      many: 'Czeka na rozliczenie: {n} wpisów, łącznie {amount}; z wcześniejszych okresów wypłaty: {m} (najstarszy: {date}).',
+      other: 'Czeka na rozliczenie: wpisy ({n}), łącznie {amount}; z wcześniejszych okresów wypłaty: {m} (najstarszy: {date}).',
+    },
+    pendingNow: {
+      one: 'Czeka na rozliczenie: {n} wpis, {amount}, z tego okresu wypłaty.',
+      few: 'Czekają na rozliczenie: {n} wpisy, łącznie {amount}, wszystkie z tego okresu wypłaty.',
+      many: 'Czeka na rozliczenie: {n} wpisów, łącznie {amount}, wszystkie z tego okresu wypłaty.',
+      other: 'Czeka na rozliczenie: wpisy ({n}), łącznie {amount}, wszystkie z tego okresu wypłaty.',
+    },
   });
 
   add('cs', {
@@ -2677,6 +2819,16 @@
       one: 'Část kurzu {code} je už v tomto výplatním období vykázaná, takže i jeho druhý záznam patří do tohoto období.',
       few: 'Část kurzu {code} je už v tomto výplatním období vykázaná, takže i jeho zbylé {n} záznamy patří do tohoto období.',
       other: 'Část kurzu {code} je už v tomto výplatním období vykázaná, takže i jeho zbylých {n} záznamů patří do tohoto období.',
+    },
+    pendingAll: {
+      one: 'Čeká na vykázání: {n} záznam, {amount}, zbylý z dřívějšího výplatního období ({date}).',
+      few: 'Čekají na vykázání: {n} záznamy, celkem {amount}; z dřívějších výplatních období: {m} (nejstarší: {date}).',
+      other: 'Čeká na vykázání: {n} záznamů, celkem {amount}; z dřívějších výplatních období: {m} (nejstarší: {date}).',
+    },
+    pendingNow: {
+      one: 'Čeká na vykázání: {n} záznam, {amount}, z tohoto výplatního období.',
+      few: 'Čekají na vykázání: {n} záznamy, celkem {amount}, všechny z tohoto výplatního období.',
+      other: 'Čeká na vykázání: {n} záznamů, celkem {amount}, všechny z tohoto výplatního období.',
     },
   });
 
@@ -2792,6 +2944,16 @@
       few: 'Časť kurzu {code} je už v tomto výplatnom období vykázaná, takže aj jeho zvyšné {n} záznamy patria do tohto obdobia.',
       other: 'Časť kurzu {code} je už v tomto výplatnom období vykázaná, takže aj jeho zvyšných {n} záznamov patrí do tohto obdobia.',
     },
+    pendingAll: {
+      one: 'Čaká na vykázanie: {n} záznam, {amount}, ktorý zostal z predchádzajúceho výplatného obdobia ({date}).',
+      few: 'Čakajú na vykázanie: {n} záznamy, spolu {amount}; z predchádzajúcich výplatných období: {m} (najstarší: {date}).',
+      other: 'Čaká na vykázanie: {n} záznamov, spolu {amount}; z predchádzajúcich výplatných období: {m} (najstarší: {date}).',
+    },
+    pendingNow: {
+      one: 'Čaká na vykázanie: {n} záznam, {amount}, z tohto výplatného obdobia.',
+      few: 'Čakajú na vykázanie: {n} záznamy, spolu {amount}, všetky z tohto výplatného obdobia.',
+      other: 'Čaká na vykázanie: {n} záznamov, spolu {amount}, všetky z tohto výplatného obdobia.',
+    },
   });
 
   add('hu', {
@@ -2880,6 +3042,11 @@
       one: 'A kurzus ({code}) egy részét már elszámolta ebben a fizetési időszakban, így a másik bejegyzése is ebbe az időszakba kerül.',
       other: 'A kurzus ({code}) egy részét már elszámolta ebben a fizetési időszakban, így a többi {n} bejegyzése is ebbe az időszakba kerül.',
     },
+    pendingAll: {
+      one: 'Elszámolásra vár: {n} bejegyzés, {amount}, egy korábbi fizetési időszakból maradt ({date}).',
+      other: 'Elszámolásra vár: {n} bejegyzés, összesen {amount}; korábbi fizetési időszakokból maradt: {m} (a legrégebbi: {date}).',
+    },
+    pendingNow: { one: 'Elszámolásra vár: {n} bejegyzés, {amount}, ebből a fizetési időszakból.', other: 'Elszámolásra vár: {n} bejegyzés, összesen {amount}, mind ebből a fizetési időszakból.' },
   });
 
   add('ro', {
@@ -2997,6 +3164,16 @@
       one: 'O parte din cursul {code} este deja raportată în această perioadă de plată, așa că și cealaltă înregistrare a lui merge în această perioadă.',
       few: 'O parte din cursul {code} este deja raportată în această perioadă de plată, așa că și celelalte {n} înregistrări ale lui merg în această perioadă.',
       other: 'O parte din cursul {code} este deja raportată în această perioadă de plată, așa că și celelalte {n} de înregistrări ale lui merg în această perioadă.',
+    },
+    pendingAll: {
+      one: 'Așteaptă raportarea: {n} înregistrare, {amount}, rămasă dintr-o perioadă de plată anterioară ({date}).',
+      few: 'Așteaptă raportarea: {n} înregistrări, în total {amount}; din perioade de plată anterioare: {m} (cea mai veche: {date}).',
+      other: 'Așteaptă raportarea: {n} de înregistrări, în total {amount}; din perioade de plată anterioare: {m} (cea mai veche: {date}).',
+    },
+    pendingNow: {
+      one: 'Așteaptă raportarea: {n} înregistrare, {amount}, din această perioadă de plată.',
+      few: 'Așteaptă raportarea: {n} înregistrări, în total {amount}, toate din această perioadă de plată.',
+      other: 'Așteaptă raportarea: {n} de înregistrări, în total {amount}, toate din această perioadă de plată.',
     },
   });
 
@@ -3133,6 +3310,18 @@
       many: 'Часть курса {code} уже заявлена в этом расчётном периоде, поэтому оставшиеся {n} записей тоже идут в этот период.',
       other: 'Часть курса {code} уже заявлена в этом расчётном периоде, поэтому остальные записи ({n}) тоже идут в этот период.',
     },
+    pendingAll: {
+      one: 'К заявке: {n} запись, {amount}; из них с прошлых расчётных периодов: {m} (самая ранняя — {date}).',
+      few: 'К заявке: {n} записи, всего {amount}; из них с прошлых расчётных периодов: {m} (самая ранняя — {date}).',
+      many: 'К заявке: {n} записей, всего {amount}; из них с прошлых расчётных периодов: {m} (самая ранняя — {date}).',
+      other: 'К заявке: записей — {n}, всего {amount}; из них с прошлых расчётных периодов: {m} (самая ранняя — {date}).',
+    },
+    pendingNow: {
+      one: 'К заявке: {n} запись, {amount}, из этого расчётного периода.',
+      few: 'К заявке: {n} записи, всего {amount}, все из этого расчётного периода.',
+      many: 'К заявке: {n} записей, всего {amount}, все из этого расчётного периода.',
+      other: 'К заявке: записей — {n}, всего {amount}, все из этого расчётного периода.',
+    },
   });
 
   add('uk', {
@@ -3268,6 +3457,18 @@
       many: 'Частину курсу {code} уже заявлено в цьому розрахунковому періоді, тож ще {n} записів теж ідуть у цей період.',
       other: 'Частину курсу {code} уже заявлено в цьому розрахунковому періоді, тож решта записів ({n}) теж іде в цей період.',
     },
+    pendingAll: {
+      one: 'До заявки: {n} запис, {amount}; з них із попередніх розрахункових періодів: {m} (найдавніший — {date}).',
+      few: 'До заявки: {n} записи, усього {amount}; з них із попередніх розрахункових періодів: {m} (найдавніший — {date}).',
+      many: 'До заявки: {n} записів, усього {amount}; з них із попередніх розрахункових періодів: {m} (найдавніший — {date}).',
+      other: 'До заявки: записів — {n}, усього {amount}; з них із попередніх розрахункових періодів: {m} (найдавніший — {date}).',
+    },
+    pendingNow: {
+      one: 'До заявки: {n} запис, {amount}, з цього розрахункового періоду.',
+      few: 'До заявки: {n} записи, усього {amount}, усі з цього розрахункового періоду.',
+      many: 'До заявки: {n} записів, усього {amount}, усі з цього розрахункового періоду.',
+      other: 'До заявки: записів — {n}, усього {amount}, усі з цього розрахункового періоду.',
+    },
   });
 
   add('bg', {
@@ -3356,6 +3557,11 @@
       one: 'Част от курса {code} вече е отчетена в този период на заплащане, затова и другият му запис отива в този период.',
       other: 'Част от курса {code} вече е отчетена в този период на заплащане, затова и останалите му {n} записа отиват в този период.',
     },
+    pendingAll: {
+      one: 'Чака отчитане: {n} запис, {amount}, останал от предишен период на заплащане ({date}).',
+      other: 'Чакат отчитане: {n} записа, общо {amount}; от предишни периоди на заплащане: {m} (най-старият: {date}).',
+    },
+    pendingNow: { one: 'Чака отчитане: {n} запис, {amount}, от този период на заплащане.', other: 'Чакат отчитане: {n} записа, общо {amount}, всички от този период на заплащане.' },
   });
 
   add('hr', {
@@ -3470,6 +3676,16 @@
       few: 'Dio kolegija {code} već je prijavljen u ovom obračunskom razdoblju, pa i preostala {n} unosa idu u ovo razdoblje.',
       other: 'Dio kolegija {code} već je prijavljen u ovom obračunskom razdoblju, pa i preostalih {n} unosa ide u ovo razdoblje.',
     },
+    pendingAll: {
+      one: 'Za prijavu: {n} unos, {amount}; od toga iz ranijih obračunskih razdoblja: {m} (najstariji: {date}).',
+      few: 'Za prijavu: {n} unosa, ukupno {amount}; od toga iz ranijih obračunskih razdoblja: {m} (najstariji: {date}).',
+      other: 'Za prijavu: {n} unosa, ukupno {amount}; od toga iz ranijih obračunskih razdoblja: {m} (najstariji: {date}).',
+    },
+    pendingNow: {
+      one: 'Za prijavu: {n} unos, {amount}, iz ovog obračunskog razdoblja.',
+      few: 'Za prijavu: {n} unosa, ukupno {amount}, svi iz ovog obračunskog razdoblja.',
+      other: 'Za prijavu: {n} unosa, ukupno {amount}, svi iz ovog obračunskog razdoblja.',
+    },
   });
 
   add('el', {
@@ -3558,6 +3774,11 @@
       one: 'Μέρος του μαθήματος {code} έχει ήδη δηλωθεί σε αυτή την περίοδο μισθοδοσίας, οπότε και η άλλη καταχώρισή του μπαίνει σε αυτή την περίοδο.',
       other: 'Μέρος του μαθήματος {code} έχει ήδη δηλωθεί σε αυτή την περίοδο μισθοδοσίας, οπότε και οι άλλες {n} καταχωρίσεις του μπαίνουν σε αυτή την περίοδο.',
     },
+    pendingAll: {
+      one: 'Σε αναμονή δήλωσης: {n} καταχώριση, {amount}, που έμεινε από προηγούμενη περίοδο μισθοδοσίας ({date}).',
+      other: 'Σε αναμονή δήλωσης: {n} καταχωρίσεις, συνολικά {amount}· από προηγούμενες περιόδους μισθοδοσίας: {m} (η παλαιότερη: {date}).',
+    },
+    pendingNow: { one: 'Σε αναμονή δήλωσης: {n} καταχώριση, {amount}, από αυτή την περίοδο μισθοδοσίας.', other: 'Σε αναμονή δήλωσης: {n} καταχωρίσεις, συνολικά {amount}, όλες από αυτή την περίοδο μισθοδοσίας.' },
   });
 
   add('tr', {
@@ -3646,5 +3867,10 @@
       one: '{code} dersinin bir kısmı bu ödeme döneminde zaten bildirildi, bu yüzden diğer kaydı da bu döneme girer.',
       other: '{code} dersinin bir kısmı bu ödeme döneminde zaten bildirildi, bu yüzden kalan {n} kaydı da bu döneme girer.',
     },
+    pendingAll: {
+      one: 'Bildirilmeyi bekleyen: {n} kayıt, {amount}, önceki bir ödeme döneminden kalan ({date}).',
+      other: 'Bildirilmeyi bekleyen: {n} kayıt, toplam {amount}; önceki ödeme dönemlerinden kalan: {m} (en eskisi: {date}).',
+    },
+    pendingNow: { one: 'Bildirilmeyi bekleyen: {n} kayıt, {amount}, bu ödeme döneminden.', other: 'Bildirilmeyi bekleyen: {n} kayıt, toplam {amount}, hepsi bu ödeme döneminden.' },
   });
 })();
