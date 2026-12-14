@@ -23,6 +23,8 @@
  * finalNote          这一块怎么算的
  * notNow             卡片看的不是本期时：申报建议只看本期，点「{now}」（tax.js 的「本期」按钮）回去
  * finalSameAll       都放得下、建议就是全部现在报时：两种报法一样
+ * pastTitle … pastList   过去的一期：那一期报的（{n} 条 {amount}）会不会多扣；没超过上限 {limit} / 超过 {over}、扣所得税 {tax}、PRSI {prsi}、到手 {net}；
+ *                    Week 1 的所得税过了年退（{whole} 是税后估算里「全年」那一块的名字）/ Cumulative 之后调回；PRSI 不退；只报到上限就不会扣；展开看那几条
  */
 (() => {
   'use strict';
@@ -39,7 +41,7 @@
     hours: ' (≈ {n} h)',
     status: 'Claimed in this pay period so far: {already}. Up to {limit}, no income tax or PRSI comes off, so {room}{hours} more fits.',
     statusOver: 'Claimed in this pay period so far: {already}, already over the {limit} that comes with no income tax or PRSI.',
-    none: 'Nothing waiting: all finished work is ticked as claimed.',
+    none: 'Nothing waiting: all work up to the end of this pay period is ticked as claimed.',
     all: { one: 'Claim it now: {amount}, within the limit.', other: 'Claim all {n} now: {amount}, within the limit.' },
     bigOnly: 'This one ({amount}) is over the limit on its own, so about {cut} comes off whenever you claim it. Claim it on its own.',
     big: {
@@ -95,6 +97,19 @@
     finalNote: 'Counts only the pay waiting to be claimed. Income tax and USC are worked out for the whole year from all work in the calendar (every employer) and the tax credits and rate band in your settings. Later years only count work already in the calendar. Income tax over-deducted on Week 1 all comes back after the year ends; PRSI does not.',
     notNow: 'The claim suggestion is for the current pay period: press "{now}" to go back to it.',
     finalSameAll: 'The suggestion is to claim it all now, so both come out the same.',
+    pastTitle: 'Will what you claimed in this pay period be over-taxed?',
+    pastNone: 'Nothing was claimed in this pay period (going by the day each entry was ticked).',
+    pastClaimed: {
+      one: 'You claimed {n} entry in this pay period: {amount} (going by the day you ticked it; it is paid in this period).',
+      other: 'You claimed {n} entries in this pay period: {amount} in all (going by the day you ticked them; they are paid in this period).',
+    },
+    pastOk: 'Within the {limit} limit for a pay period: no income tax or PRSI comes off, so nothing is over-deducted.',
+    pastOver: '{over} over the {limit} limit for a pay period: {tax} income tax and {prsi} PRSI come off, leaving {net}.',
+    pastTaxW1: 'The {tax} income tax is held back on Week 1. After the year ends, Revenue works out what you really owe for the year and refunds the rest: see the estimate under "{whole}" below.',
+    pastTaxCum: 'Income tax is cumulative, so the {tax} taken here is evened out in later pay this year.',
+    pastPrsi: 'The {prsi} PRSI is not refunded.',
+    pastBetter: 'Had you claimed only up to {limit} in this pay period and the rest in the next, nothing would have come off this pay.',
+    pastList: { one: 'Show the entry claimed in this pay period', other: 'Show the {n} entries claimed in this pay period' },
   });
 
   add('zh-CN', {
@@ -103,7 +118,7 @@
     hours: '（约 {n} 小时）',
     status: '本期已报 {already}。每期 {limit} 以内不扣所得税和 PRSI，还能报 {room}{hours}。',
     statusOver: '本期已报 {already}，已经超过不扣所得税和 PRSI 的 {limit}。',
-    none: '没有待报的：做完的工作都已经打勾申报了。',
+    none: '没有待报的：到本期结束为止的工作都已经打勾申报了。',
     all: { one: '这期就报：1 条，{amount}，在上限以内。', other: '这期全部报：{n} 条，共 {amount}，在上限以内。' },
     bigOnly: '这一条（{amount}）单独就超过上限，什么时候报都会被扣约 {cut}。建议单独报它。',
     big: '最早的那条（{amount}）单独就超过上限，什么时候报都会被扣一些。建议这期只报它，其余 {n} 条（{rest}）下期再报。',
@@ -150,6 +165,16 @@
     finalNote: '只算这些待报的工资。全年的所得税和 USC 按日历里那一年的全部工作（包括其他雇主）和设置里的 tax credits、rate band 算，以后的年份只算日历里已经记下的工作；Week 1 下多扣的所得税过了年都会退回，PRSI 不退。',
     notNow: '申报建议只看本期：点「{now}」回到今天所在的那一期。',
     finalSameAll: '建议就是这期全部报，所以两种报法一样。',
+    pastTitle: '这一期报的，会不会多扣',
+    pastNone: '按打勾的日子算，这一期没有报过。',
+    pastClaimed: '这一期报了 {n} 条，共 {amount}（按打勾的日子算，工资在这一期发）。',
+    pastOk: '在每期 {limit} 的上限以内：不扣所得税和 PRSI，没有多扣。',
+    pastOver: '超过每期 {limit} 的上限 {over}：会被扣所得税 {tax}、PRSI {prsi}，到手 {net}。',
+    pastTaxW1: '所得税 {tax} 是 Week 1 下的预扣：过了年 Revenue 按全年实际要交的算，多扣的会退回（见下面「{whole}」的估算）。',
+    pastTaxCum: '所得税按全年累计，这一期多扣的 {tax} 会在今年后面的工资里调回。',
+    pastPrsi: 'PRSI {prsi} 扣了不退。',
+    pastBetter: '如果这一期只报到 {limit}，其余放到下一期，这一期就不会被扣。',
+    pastList: '看看这一期报的 {n} 条',
   });
 
   add('zh-TW', {
@@ -158,7 +183,7 @@
     hours: '（約 {n} 小時）',
     status: '本期已報 {already}。每期 {limit} 以內不扣所得稅和 PRSI，還能報 {room}{hours}。',
     statusOver: '本期已報 {already}，已經超過不扣所得稅和 PRSI 的 {limit}。',
-    none: '沒有待報的：做完的工作都已經打勾申報了。',
+    none: '沒有待報的：到本期結束為止的工作都已經打勾申報了。',
     all: { one: '這期就報：1 筆，{amount}，在上限以內。', other: '這期全部報：{n} 筆，共 {amount}，在上限以內。' },
     bigOnly: '這一筆（{amount}）單獨就超過上限，什麼時候報都會被扣約 {cut}。建議單獨報它。',
     big: '最早的那筆（{amount}）單獨就超過上限，什麼時候報都會被扣一些。建議這期只報它，其餘 {n} 筆（{rest}）下期再報。',
@@ -205,6 +230,16 @@
     finalNote: '只算這些待報的薪資。全年的所得稅和 USC 按日曆裡那一年的全部工作（包括其他雇主）和設定裡的 tax credits、rate band 算，以後的年份只算日曆裡已經記下的工作；Week 1 下多扣的所得稅過了年都會退回，PRSI 不退。',
     notNow: '申報建議只看本期：點「{now}」回到今天所在的那一期。',
     finalSameAll: '建議就是這期全部報，所以兩種報法一樣。',
+    pastTitle: '這一期報的，會不會多扣',
+    pastNone: '按打勾的日子算，這一期沒有報過。',
+    pastClaimed: '這一期報了 {n} 筆，共 {amount}（按打勾的日子算，薪資在這一期發）。',
+    pastOk: '在每期 {limit} 的上限以內：不扣所得稅和 PRSI，沒有多扣。',
+    pastOver: '超過每期 {limit} 的上限 {over}：會被扣所得稅 {tax}、PRSI {prsi}，到手 {net}。',
+    pastTaxW1: '所得稅 {tax} 是 Week 1 下的預扣：過了年 Revenue 按全年實際要繳的算，多扣的會退回（見下面「{whole}」的估算）。',
+    pastTaxCum: '所得稅按全年累計，這一期多扣的 {tax} 會在今年後面的薪資裡調回。',
+    pastPrsi: 'PRSI {prsi} 扣了不退。',
+    pastBetter: '如果這一期只報到 {limit}，其餘放到下一期，這一期就不會被扣。',
+    pastList: '看看這一期報的 {n} 筆',
   });
 
   add('ja', {

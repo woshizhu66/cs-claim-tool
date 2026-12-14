@@ -1,6 +1,6 @@
 /* 申报建议：在税后估算（tax.js）每个雇主的卡片里，本期那一期下面，建议这期报哪几条、其余下期再报，
  * 让每一次发的工资尽量不被扣：
- * · 候选：这个雇主发的、已经做完（日期不晚于今天）、还没打勾申报的记录，从最早的开始，一条不拆。
+ * · 候选：这个雇主发的、还没打勾申报的、日期不晚于本期最后一天的记录（本期还没到日子的也算，一定会有），从最早的开始，一条不拆。
  * · 这期已经报了多少：打勾的那天（claimedOn，app.js 记下）落在本期的；以前打的勾没有日期，工作日期在本期的才算。
  *   工资算在申报那天所在的那一期发（过了雇主的截止时间会晚一期，这里不管）。结算期用 tax.js 的（包括照工资单调整过的）。
  * · 每期不扣的上限 L：
@@ -25,6 +25,7 @@
  * · 建议：这期还能报 L − 已报；从最早的开始放，放不下的跳过、看后面小一点的能不能放下。
  *   最早的那条一条就超过 L（什么时候报都会被扣一些）：这期还没报过时建议单独报它，否则下期单独报。
  * · 对比三种报法，只算这些待报的工作带来的到手：现在全部报；按建议这期报、其余下期一次报完；每期都报到 L 为止（要几期）。
+ * · 过去的一期：那一期报的（打勾的日子在那一期）有没有超过上限、会扣多少所得税和 PRSI、哪些能退。以后的一期只提示回到本期。
  * 只给建议，不自动改数据：用户点「标为已申报」并确认后，才把建议的那几条打勾（记今天的日期）。
  * 文字在 claimplan-lang.js（cp. 开头的词条），样式在 claimplan.css。
  */
@@ -106,11 +107,8 @@
     const { job, periods } = ctx;
     const p = ctx.period;
     const k = periods.findIndex(x => x.from === p.from);
-    const td = ymd(today());
-    const clock = A.now();
-    const nowMin = clock.getHours() * 60 + clock.getMinutes();
-    // 做完了才能报：今天的那几条要过了结束时间（没填时间的当作做完了）
-    const done = e => e.date < td || (e.date === td && !(A.isTime(e.end) && A.toMin(e.end) > nowMin));
+    // 本期里的都算（还没到日子的也一定会有），以后几期的不算
+    const inScope = e => e.date <= p.to;
     const mine = A.between('1900-01-01', '9999-12-31').filter(e => job.types.includes(e.type));
 
     let already = 0, alreadyN = 0, ytd = priorGross(job, p.year);
@@ -122,7 +120,7 @@
       else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
     }
     already = round2(already);
-    const cands = mine.filter(e => !A.isClaimed(e) && done(e))
+    const cands = mine.filter(e => !A.isClaimed(e) && inScope(e))
       .map(e => ({ e, id: e.id, gross: grossOf(job, e) }));
 
     const lim = limitsOf(job, p, ytd);
@@ -335,10 +333,67 @@
     return details(`how-${i}`, t('cp.how'), `<ul class="cp-notes">${lines.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`);
   }
 
+  /* ================= 过去的一期：那一期报的会不会多扣 ================= */
+  // 那一期发的工资 = 打勾的日子落在那一期的（以前的勾没有日期，按工作日期）；
+  // 和本期一样算上限、所得税（Week 1 / Cumulative）和 PRSI，看有没有超过、扣了多少、哪些能退
+  function pastPlan(ctx) {
+    const { job } = ctx;
+    const p = ctx.period;
+    const yearStart = `${p.year}-01-01`;
+    let ytd = priorGross(job, p.year);
+    const got = [];
+    for (const e of A.between('1900-01-01', '9999-12-31')) {
+      if (!job.types.includes(e.type) || !A.isClaimed(e)) continue;
+      const d = claimDay(e);
+      if (d >= p.from && d <= p.to) got.push({ e, gross: grossOf(job, e) });
+      else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
+    }
+    const sum = round2(got.reduce((s, c) => s + c.gross, 0));
+    const lim = limitsOf(job, p, ytd);
+    return { job, p, lim, got, sum, x: extra(job, p, 0, sum, ytd) };
+  }
+
+  function pastHtml(ctx) {
+    const i = ctx.index;
+    const res = pastPlan(ctx);
+    const { job, lim, got, sum, x } = res;
+    const head = `<div class="cp-head"><h4>${esc(t('cp.pastTitle'))}</h4><span class="cp-tag">${esc(t('cp.tag'))}</span></div>`;
+    if (!got.length) {
+      return `<div class="cp" data-cp-emp="${i}">${head}<p class="cp-status">${esc(t('cp.pastNone'))}</p>${howHtml(res, i)}</div>`;
+    }
+    let body = `<p class="cp-status">${esc(t('cp.pastClaimed', { n: got.length, amount: money(sum) }))}</p>`;
+    if (x.paye <= 0.004 && x.prsi <= 0.004) {
+      body += `<p class="cp-rec is-ok">${esc(t('cp.pastOk', { limit: money(lim.L) }))}</p>`;
+    } else {
+      body += `<p class="cp-rec is-warn">${esc(t('cp.pastOver', {
+        over: money(Math.max(0, sum - lim.L)), limit: money(lim.L), tax: money(Math.max(0, x.paye)), prsi: money(x.prsi), net: money(x.net),
+      }))}</p>`;
+      const notes = [];
+      if (x.paye > 0.004) {
+        notes.push(job.basis === 'week1'
+          ? t('cp.pastTaxW1', { tax: money(x.paye), whole: t('tax.yearLabel') })
+          : t('cp.pastTaxCum', { tax: money(x.paye) }));
+      }
+      if (x.prsi > 0.004) notes.push(t('cp.pastPrsi', { prsi: money(x.prsi) }));
+      notes.push(t('cp.pastBetter', { limit: money(lim.L) }));
+      body += `<ul class="cp-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+    }
+    const items = got.slice(0, LIST_MAX).map(({ e, gross }) =>
+      `<li><span class="num">${esc(dFmt().format(parseYmd(e.date)))}</span>` +
+      `<span class="t-${e.type}"><span class="dot"></span>${esc(TYPES[e.type].label)}</span>` +
+      `<span class="num">${esc(A.fmtQty(e.type, A.qtyOf(e)))}</span><span class="num cp-amt">${esc(money(gross))}</span></li>`).join('');
+    const more = got.length > LIST_MAX ? `<li class="cp-muted">${esc(t('cp.moreN', { n: got.length - LIST_MAX }))}</li>` : '';
+    body += details(`past-${i}`, t('cp.pastList', { n: got.length }), `<ul class="cp-list">${items}${more}</ul>`);
+    return `<div class="cp" data-cp-emp="${i}">${head}${body}${howHtml(res, i)}</div>`;
+  }
+
   function render(ctx) {
     if (!ctx || !ctx.job || !ctx.period) return '';
-    // 看的不是本期：申报建议只给本期，提示点「本期」回去
-    if (!ctx.current) return `<p class="cp-away">${esc(t('cp.notNow', { now: t('tax.nowP') }))}</p>`;
+    // 过去的一期：看那一期报的会不会多扣；以后的一期：申报建议只给本期，提示点「本期」回去
+    if (!ctx.current) {
+      if (ctx.period.to < ymd(today())) return pastHtml(ctx);
+      return `<p class="cp-away">${esc(t('cp.notNow', { now: t('tax.nowP') }))}</p>`;
+    }
     const i = ctx.index;
     const res = plan(ctx);
     const { job, lim } = res;
