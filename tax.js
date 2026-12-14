@@ -333,14 +333,19 @@
   const chev = '<svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>';
 
   /* ================= 雇主卡片 ================= */
-  // 下拉：有工作的每一期，加上本期和选中的那一期；新的在前，按年分组
+  // 下拉列哪几期：近一年里（结束在一年以内的），按月发的每一期都列，按周发的只列有记录的那几周；
+  // 以后的期有记录也列；本期和选中的那一期总在里面。新的在前，按年分组；有记录的写上税前多少
   function options(m, sel, cur) {
+    const td = today();
+    const since = ymd(new Date(td.getFullYear() - 1, td.getMonth(), td.getDate()));
     const groups = new Map();
     for (let k = m.periods.length - 1; k >= 0; k--) {
       const p = m.periods[k];
-      if (!(p.gross > 0 || k === cur || k === sel)) continue;
+      const listed = k === cur || k === sel ||
+        (k < cur ? p.to >= since && (m.job.freq === 'month' || p.n > 0) : p.n > 0);
+      if (!listed) continue;
       if (!groups.has(p.year)) groups.set(p.year, []);
-      const label = [periodLabel(p), p.gross > 0 ? money(p.gross) : '', k === cur ? t('tax.nowP') : ''].filter(Boolean).join(' · ');
+      const label = [periodLabel(p), p.n ? money(p.gross) : '', k === cur ? t('tax.nowP') : ''].filter(Boolean).join(' · ');
       groups.get(p.year).push(`<option value="${p.from}"${k === sel ? ' selected' : ''}>${esc(label)}</option>`);
     }
     return [...groups].map(([y, opts]) => `<optgroup label="${y}">${opts.join('')}</optgroup>`).join('');
