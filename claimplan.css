@@ -1,13 +1,33 @@
 /* 申报建议（claimplan.js）：税后估算每个雇主卡片里本期下面的那一块。颜色用 style.css 的变量，深浅主题自动跟着变；用逻辑属性，从右往左的语言自动镜像。 */
 
 .cp {
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  display: block; min-width: 0;
   padding: 10px 12px 12px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
   border-inline-start: 3px solid var(--accent);
 }
+.cp-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-top: 8px; }
 .cp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+/* 标题行是开关：前面一个小箭头（展开时朝下），收起时下面留一句结论 */
+summary.cp-head { list-style: none; cursor: pointer; }
+summary.cp-head::-webkit-details-marker { display: none; }
+summary.cp-head::before {
+  content: "";
+  align-self: center;
+  width: 6px; height: 6px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  color: var(--muted);
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+[dir="rtl"] summary.cp-head::before { transform: rotate(135deg); }
+.cp[open] > summary.cp-head::before { transform: rotate(45deg); }
+summary.cp-head:hover h4 { color: var(--accent-ink); }
+.cp-brief { flex: 1 1 100%; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--muted); }
+.cp-brief.is-ok { color: var(--ok); }
+.cp-brief.is-warn { color: var(--accent-ink); }
+.cp[open] .cp-brief { display: none; }
 .cp-head h4 { font-size: 13.5px; font-weight: 700; }
 .cp-tag { padding: 1px 7px; font-size: 11.5px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .cp-status { font-size: 12.5px; line-height: 1.5; color: var(--muted); }

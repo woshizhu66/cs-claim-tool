@@ -339,12 +339,31 @@
 
   /* ================= 画出来 ================= */
   const ui = { open: {} };               // 收起来的那几块展开着没有（卡片每次重画都会换掉）
+  // 每个雇主的整块申报建议收起来没有：记在这台设备上（不跟着备份和同步），刷新后还是那样
+  const OPEN_KEY = 'cs-claim-tool:claimplan-open';
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY) || '{}');
+    for (const [k, v] of Object.entries(saved)) if (/^card-\d+$/.test(k) && typeof v === 'boolean') ui.open[k] = v;
+  } catch (e) { /* 忽略 */ }
+  const saveOpen = () => {
+    const out = {};
+    for (const [k, v] of Object.entries(ui.open)) if (/^card-\d+$/.test(k)) out[k] = v;
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify(out)); } catch (e) { /* 忽略 */ }
+  };
   const lastPick = {};                   // 每张卡片现在建议的那几条（点「标为已申报」时用）
 
   const dFmt = () => new Intl.DateTimeFormat(A.locale, { day: 'numeric', month: 'short' });
   const hoursOf = (job, amount) => {
     const h = K.hourly(job);
     return h > 0 && amount > 0 ? t('cp.hours', { n: A.F.num.format(Math.floor((amount / h) * 10) / 10) }) : '';
+  };
+  // 一个雇主的整块：标题行是开关（默认展开）；收起时标题下面留一句结论
+  const card = (i, title, brief, cls, inner) => {
+    const key = `card-${i}`;
+    return `<details class="cp" data-cp-emp="${i}" data-cp-d="${key}"${ui.open[key] !== false ? ' open' : ''}>` +
+      `<summary class="cp-head"><h4>${esc(title)}</h4><span class="cp-tag">${esc(t('cp.tag'))}</span>` +
+      (brief ? `<span class="cp-brief ${cls}">${esc(brief)}</span>` : '') +
+      `</summary><div class="cp-body">${inner}</div></details>`;
   };
   const details = (key, summary, body, cls = '') =>
     `<details class="cp-more${cls}" data-cp-d="${key}"${ui.open[key] ? ' open' : ''}><summary>${esc(summary)}</summary>${body}</details>`;
@@ -513,17 +532,23 @@
     const i = ctx.index;
     const res = pastPlan(ctx);
     const { job, lim, got, sum, x } = res;
-    const head = `<div class="cp-head"><h4>${esc(t('cp.pastTitle'))}</h4><span class="cp-tag">${esc(t('cp.tag'))}</span></div>`;
+    const title = t('cp.pastTitle');
     if (!got.length) {
-      return `<div class="cp" data-cp-emp="${i}">${head}<p class="cp-status">${esc(t('cp.pastNone'))}</p>${howHtml(res, i)}</div>`;
+      const none = t('cp.pastNone');
+      return card(i, title, none, '', `<p class="cp-status">${esc(none)}</p>${howHtml(res, i)}`);
     }
     let body = `<p class="cp-status">${esc(t('cp.pastClaimed', { n: got.length, amount: money(sum) }))}</p>`;
+    let brief, bcls;
     if (x.paye <= 0.004 && x.prsi <= 0.004) {
-      body += `<p class="cp-rec is-ok">${esc(t('cp.pastOk', { limit: money(lim.L) }))}</p>`;
+      brief = t('cp.pastOk', { limit: money(lim.L) });
+      bcls = 'is-ok';
+      body += `<p class="cp-rec is-ok">${esc(brief)}</p>`;
     } else {
-      body += `<p class="cp-rec is-warn">${esc(t('cp.pastOver', {
+      brief = t('cp.pastOver', {
         over: money(Math.max(0, sum - lim.L)), limit: money(lim.L), tax: money(Math.max(0, x.paye)), prsi: money(x.prsi), net: money(x.net),
-      }))}</p>`;
+      });
+      bcls = 'is-warn';
+      body += `<p class="cp-rec is-warn">${esc(brief)}</p>`;
       const notes = [];
       if (x.paye > 0.004) {
         notes.push(job.basis === 'week1'
@@ -537,7 +562,7 @@
     const items = got.slice(0, LIST_MAX).map(entryLi).join('');
     const more = got.length > LIST_MAX ? `<li class="cp-muted">${esc(t('cp.moreN', { n: got.length - LIST_MAX }))}</li>` : '';
     body += details(`past-${i}`, t('cp.pastList', { n: got.length }), `<ul class="cp-list">${items}${more}</ul>`);
-    return `<div class="cp" data-cp-emp="${i}">${head}${body}${howHtml(res, i)}</div>`;
+    return card(i, title, brief, bcls, `${body}${howHtml(res, i)}`);
   }
 
   function render(ctx) {
@@ -551,7 +576,7 @@
     const res = plan(ctx);
     const { job, lim } = res;
     lastPick[i] = res.now ? res.now.map(c => c.id) : [];
-    const head = `<div class="cp-head"><h4>${esc(t('cp.title'))}</h4><span class="cp-tag">${esc(t('cp.tag'))}</span></div>`;
+    const title = t('cp.title');
 
     const over = res.already >= lim.L - 0.005;
     const w1 = job.basis === 'week1';
@@ -560,8 +585,8 @@
       : t('cp.status', { already: money(res.already), limit: money(lim.L), room: money(res.room), hours: hoursOf(job, res.room) });
 
     if (!res.cands.length) {
-      return `<div class="cp" data-cp-emp="${i}">${head}<p class="cp-status">${esc(status)}</p>` +
-        `<p class="cp-rec is-ok">${esc(t('cp.none'))}</p></div>`;
+      const none = t('cp.none');
+      return card(i, title, none, 'is-ok', `<p class="cp-status">${esc(status)}</p><p class="cp-rec is-ok">${esc(none)}</p>`);
     }
 
     let rec, cls = 'is-ok';
@@ -632,7 +657,7 @@
     const actions = res.now.length
       ? `<div class="cp-actions"><button type="button" class="btn btn-sm" data-cp="mark" data-cp-emp="${i}">${esc(t('cp.mark', { n: res.now.length }))}</button></div>`
       : '';
-    return `<div class="cp" data-cp-emp="${i}">${head}<p class="cp-status">${esc(status)}</p>${body}${actions}${howHtml(res, i)}</div>`;
+    return card(i, title, rec, cls, `<p class="cp-status">${esc(status)}</p>${body}${actions}${howHtml(res, i)}`);
   }
 
   K.cardExtra = render;
@@ -658,7 +683,9 @@
   });
   box.addEventListener('toggle', ev => {
     const key = ev.target.dataset && ev.target.dataset.cpD;
-    if (key) ui.open[key] = ev.target.open;
+    if (!key) return;
+    ui.open[key] = ev.target.open;
+    if (key.startsWith('card-')) saveOpen();
   }, true);
 
   // tax.js 可能比这里先画完：补画一次
