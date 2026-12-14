@@ -27,6 +27,8 @@
 .ctx-menu button.is-danger:hover, .ctx-menu button.is-danger:focus-visible { background: var(--danger-soft); color: var(--danger); }
 .ctx-menu kbd { font: 500 11px var(--mono); color: var(--muted); }
 .ctx-menu hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--line); }
+/* 右键的是周末或公共假日：不能加，这一行说为什么 */
+.ctx-note { margin: 0; padding: 4px 10px 6px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 
 /* 复制 / 剪切以后：日历上面的提示条，这时点哪一天就粘贴到哪一天 */
 .paste-bar {

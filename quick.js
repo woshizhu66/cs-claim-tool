@@ -5,6 +5,7 @@
  * · 拖动一条工作到别的日期就是挪过去；按住 Ctrl（Mac 上按住 Option）拖就是复制一份。
  * 复制出来的是新的一条：开始、结束时间和其他内容都一样，但还没申报，也不算在原来那一组重复里。
  * 删除、粘贴、挪动以后提示条里有「撤销」。和别的工作时间重叠时不粘贴，提示是哪一条。
+ * 公共假日什么都不能粘贴、拖过去，右键那一天也没有「粘贴 / 添加工作」，只说为什么；周末只能放监考（app.js 的 offDay）。
  * 「删除全部重复」：一次「重复」加出来的几条共用一个 series（app.js 添加时写上）；以前加的没有 series，
  * 就找内容完全一样、而且同一个星期几或同一个几号的那些。会先问一下，列出条数和日期范围。
  * 文字在 quick-lang.js（qk. 开头的词条）；要用 app.js 提供的接口（window.ClaimApp），排在它后面。
@@ -34,8 +35,18 @@
     return true;
   }
 
+  // 公共假日什么都不能加，周末只能加监考（app.js 的 offDay）：这种工作不能放的日子不粘贴、不挪过去，提示为什么
+  const isOff = (date, type) => !!(A.offDay && A.offDay(date, type));
+  const isHoliday = date => !!(A.holidayAt && A.holidayAt(date));
+  function blocked(date, type) {
+    if (!isOff(date, type)) return false;
+    toast(A.offText(date, type));
+    return true;
+  }
+
   // 复制一份到 date：新的一条，还没申报，不算在原来那一组重复里
   function copyTo(src, date) {
+    if (blocked(date, src.type)) return false;
     const { claimed: _c, claimedOn: _o, series: _s, ...rest } = src;
     const e = { ...rest, id: uid(), date };
     if (clashes(e, date)) return false;
@@ -47,7 +58,7 @@
   // 挪到 date：还是原来那一条（申报状态、所属的重复都不变）
   function moveTo(cur, date) {
     if (cur.date === date) return true;
-    if (clashes(cur, date)) return false;
+    if (blocked(date, cur.type) || clashes(cur, date)) return false;
     const from = cur.date;
     const setDate = d => A.setEntries(A.entries.map(x => (x.id === cur.id ? { ...x, date: d } : x)));
     setDate(date);
@@ -193,6 +204,7 @@
   function openMenu(x, y, target) {
     const e = target.id ? byId(target.id) : null;
     const items = [];
+    let why = '';   // 右键的这一天为什么不能粘贴 / 添加
     if (e) {
       const n = seriesOf(e).length;
       items.push(['edit', t('qk.edit')], ['copy', t('qk.copy'), `${MOD}C`], ['cut', t('qk.cut'), `${MOD}X`]);
@@ -200,11 +212,16 @@
       items.push(['claim', t(A.isClaimed(e) ? 'qk.untick' : 'qk.tick')], ['star', t(A.isStar(e) ? 'star.unmark' : 'star.mark')],
         ['sep'], ['delete', t('btn.delete'), 'Del']);
       if (n > 1) items.push(['delete-series', t('qk.deleteSeries', { n })]);
+    } else if (isHoliday(target.date)) {
+      why = A.offText(target.date);              // 公共假日：不给「粘贴 / 添加工作」，只说为什么
     } else {
-      if (clip) items.push(['paste', t('qk.paste'), `${MOD}V`]);
+      // 周末：复制下来的不是监考就不给「粘贴」，说为什么；「添加工作」照旧（默认是监考）
+      if (clip && isOff(target.date, clip.e.type)) why = A.offText(target.date, clip.e.type);
+      else if (clip) items.push(['paste', t('qk.paste'), `${MOD}V`]);
       items.push(['add', t('cal.add')]);
     }
-    menu.innerHTML = `<div class="ctx-head">${esc(e ? label(e) : dayLabel(target.date))}</div>` + items.map(([k, text, key]) => (k === 'sep' ? '<hr>'
+    const note = why ? `<p class="ctx-note">${esc(why)}</p>` : '';
+    menu.innerHTML = `<div class="ctx-head">${esc(e ? label(e) : dayLabel(target.date))}</div>` + note + items.map(([k, text, key]) => (k === 'sep' ? '<hr>'
       : `<button type="button" role="menuitem" data-qk="${k}"${k.startsWith('delete') ? ' class="is-danger"' : ''}>` +
         `<span>${esc(text)}</span>${key ? `<kbd>${esc(key)}</kbd>` : ''}</button>`)).join('');
     menuFor = target;
@@ -350,7 +367,9 @@
   });
   page.addEventListener('dragover', ev => {
     if (!dragId) return;
-    const day = ev.target.closest(DAY);
+    const found = ev.target.closest(DAY);
+    const dragged = byId(dragId);
+    const day = found && dragged && !isOff(found.dataset.date, dragged.type) ? found : null;   // 放不下的日子（鼠标显示禁止）
     markDrop(day);
     if (!day) return;
     ev.preventDefault();

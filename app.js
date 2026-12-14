@@ -479,6 +479,28 @@
   const holidayTag = h => t(h.type === 'public' ? 'ucd.bankHoliday' : 'ucd.closed');
   const rangeLabel = (from, to) => (from === to ? md(parseYmd(from)) : spanLabel(parseYmd(from), parseYmd(to)));
 
+  // 不能加工作的日子：爱尔兰公共假日（含 UCD 放假的 Good Friday，规则在 ucd.js）什么工作都不能加；
+  // 周六、周日只能加 WEEKEND_TYPES 里的（UCD 考试周六也考，监考要能记）。和设置里「UCD 校历」开不开没关系。
+  // 已经存在这些日子上的工作不动（同步、导入照旧），只是不能新加、不能复制或挪过去（quick.js 也用它）
+  const WEEKEND_TYPES = new Set(['invigilation']);
+  const isWeekend = date => isDate(date) && [0, 6].includes(parseYmd(date).getDay());
+  // 这一天是不是公共假日：{ date, name, type } 或 null
+  const holidayAt = date => (UCD && isDate(date) ? UCD.holidaysOf(+date.slice(0, 4)).find(x => x.date === date) || null : null);
+  // 这一天能不能加 type 这种工作：不能时返回 { holiday } 或 { weekend: true }，能加返回 null。不给 type 时按周末都不能加算
+  function offDay(date, type = '') {
+    const h = holidayAt(date);
+    if (h) return { holiday: h };
+    return isWeekend(date) && !WEEKEND_TYPES.has(type) ? { weekend: true } : null;
+  }
+  // 为什么不能加，例如「12月26日周六 是公众假日（St Stephen's Day），不能添加工作」「12月19日周六 是周末，只能添加 Invigilation」
+  const weekendTypes = () => [...WEEKEND_TYPES].map(k => TYPES[k].label).join(' / ');
+  function offText(date, type = '') {
+    const o = offDay(date, type);
+    if (!o) return '';
+    const d = F.day.format(parseYmd(date));
+    return o.holiday ? t('off.holiday', { date: d, name: o.holiday.name }) : t('off.weekend', { date: d, type: weekendTypes() });
+  }
+
   // 卡片：这段日期里的教学周、考试、假期和公共假日。
   // 有两种样子：日历旁边的那一张，和左边小窗里的那一张（side = true，side.js 通过 ClaimApp.ucdSide 取）。
   // 两张都画，同一时间只显示一张：小窗排在两侧时显示小窗里的，否则显示日历旁边的（规则在 side.css）。
@@ -660,9 +682,13 @@
       const shown = list.length > 3 ? list.filter(e => keep.has(e)) : list;
       const more = list.length - shown.length;
 
-      let band = '', hol = '', holName = '';
+      let band = '', hol = '';
+      // 公共假日什么都不能加：格子灰一点，点它只提示为什么；周末底色淡一点，点它加的默认是监考
+      const h = holidayAt(key);
+      if (h) cls.push('is-off');
+      else if (isWeekend(key)) cls.push('is-weekend');
       if (ucd) {
-        const { period: p, holiday: h } = ucd[i];
+        const { period: p } = ucd[i];
         if (p) {
           const col = i % 7, tip = `${ucdLabel(p)} · ${rangeLabel(p.from, p.to)}`;
           const head = col === 0 || runKey(i - 1) !== p.key;   // 这一行里这一段的第一格
@@ -673,15 +699,16 @@
         } else {
           band = '<span class="day-band"></span>';
         }
-        if (h) {
-          cls.push('is-holiday');
-          holName = ` (${h.name})`;
-          hol = `<span class="day-hol" title="${esc(`${h.name} · ${holidayTag(h)}`)}">${esc(h.name)}</span>`;
-        }
       }
+      // 假日的名字：关了「UCD 校历」也照样标出来，不然不知道这一天为什么不能加
+      if (h) {
+        cls.push('is-holiday');
+        hol = `<span class="day-hol" title="${esc(`${h.name} · ${holidayTag(h)}`)}">${esc(h.name)}</span>`;
+      }
+      const addLabel = h ? offText(key) : t('cal.addOn', { date: md(d) }) + (isWeekend(key) ? ` (${t('off.only', { type: weekendTypes() })})` : '');
 
       cells += `<div class="${cls.join(' ')}" data-action="add" data-date="${key}">` + band +
-        `<button type="button" class="day-num" data-action="add" data-date="${key}" aria-label="${esc(t('cal.addOn', { date: md(d) }) + holName)}">${d.getDate()}</button>` +
+        `<button type="button" class="day-num" data-action="add" data-date="${key}" aria-label="${esc(addLabel)}">${d.getDate()}</button>` +
         hol + shown.map(chip).join('') +
         (more ? `<button type="button" class="chip-more" data-action="open-week" data-date="${key}" title="${esc(t('cal.moreTitle'))}">${esc(t('cal.more', { n: more }))}</button>` : '') +
         `</div>`;
@@ -721,19 +748,23 @@
     for (let i = 0; i < 7; i++) {
       const d = addDays(mon, i), key = ymd(d), items = byDate.get(key) || [];
       const isToday = key === todayKey;
-      // UCD 校历：这一天处在哪个阶段、是不是假日
+      // UCD 校历：这一天处在哪个阶段；假日关了校历也照样标出来（这一天不能加工作）
+      const h = holidayAt(key), weekend = !h && isWeekend(key);
       let tags = '';
       if (ucdOn()) {
-        const { period: p, holiday: h } = UCD.day(key);
+        const { period: p } = UCD.day(key);
         if (p) tags += `<span class="ucd-tag p-${p.kind}" title="${esc(rangeLabel(p.from, p.to))}">${esc(ucdLabel(p))}</span>`;
-        if (h) tags += `<span class="ucd-tag p-hol" title="${esc(holidayTag(h))}">${esc(h.name)}</span>`;
-        if (tags) tags = `<span class="wday-tags">${tags}</span>`;
       }
-      rows += `<div class="wday${isToday ? ' is-today' : ''}" data-date="${key}">` +
+      if (h) tags += `<span class="ucd-tag p-hol" title="${esc(holidayTag(h))}">${esc(h.name)}</span>`;
+      if (tags) tags = `<span class="wday-tags">${tags}</span>`;
+      // 假日：「+ 添加」换成「不能添加工作」；周末：按钮后面注明只能加监考
+      const add = h ? `<span class="add-off" title="${esc(offText(key))}">${esc(t('off.none'))}</span>`
+        : `<button type="button" class="add-inline" data-action="add" data-date="${key}">+ ${esc(t('cal.addInline'))}` +
+          (weekend ? ` · ${esc(t('off.only', { type: weekendTypes() }))}` : '') + `</button>`;
+      rows += `<div class="wday${isToday ? ' is-today' : ''}${h ? ' is-off' : weekend ? ' is-weekend' : ''}" data-date="${key}">` +
         `<div class="wday-date"><span class="wday-name">${esc(WEEKDAYS[i])}${isToday ? `<i>${esc(t('cal.today'))}</i>` : ''}</span>` +
         `<span class="wday-num">${esc(md(d))}</span>${tags}</div>` +
-        `<div class="wday-body">${items.map(entryRow).join('')}` +
-        `<button type="button" class="add-inline" data-action="add" data-date="${key}">+ ${esc(t('cal.addInline'))}</button></div></div>`;
+        `<div class="wday-body">${items.map(entryRow).join('')}${add}</div></div>`;
     }
     $('#cal-main').innerHTML = `<div class="week">${rows}</div>`;
 
@@ -1617,6 +1648,8 @@
   }
 
   function openEntry({ id = null, date = null } = {}) {
+    // 点的是公共假日：不打开，提示为什么（日历上点那一天、右键「添加工作」都走这里）
+    if (!id && date && holidayAt(date)) { toast(offText(date)); return; }
     const e = id ? state.entries.find(x => x.id === id) : null;
     if (id && !e) return;
     editingId = e ? e.id : null;
@@ -1626,6 +1659,8 @@
     form.reset();
     f.type.value = e ? e.type : (ui.filter || ui.lastType);   // 筛选着某一种时，新加的默认就是这一种
     f.date.value = e ? e.date : (date || ymd(defaultAddDate()));
+    // 新加在周末：默认换成周末能加的那种（监考）
+    if (!e && isWeekend(f.date.value) && !WEEKEND_TYPES.has(f.type.value)) f.type.value = [...WEEKEND_TYPES][0];
     f.start.value = e ? e.start : '';
     f.end.value = e ? e.end : '';
     f.hours.value = e && e.type !== 'correction' ? e.hours : '';
@@ -1682,9 +1717,21 @@
     $('#repeat-more').hidden = !repeating;
     if (repeating) {
       const n = Math.min(52, Math.floor(num(f.repeat.value)));
-      const dates = isDate(f.date.value) && n > 0 ? repeatDates(f.date.value, every, n) : [];
-      $('#repeat-last').textContent = dates.length ? t('rep.last', { date: F.day.format(parseYmd(dates[dates.length - 1])) }) : '';
+      const planned = isDate(f.date.value) && n > 0 ? repeatDates(f.date.value, every, n) : [];
+      const dates = planned.filter(d => !offDay(d, type));   // 碰上公共假日（监考以外的还有周末）的那几次不加
+      const skipped = planned.length - dates.length;
+      $('#repeat-last').textContent = [
+        dates.length ? t('rep.last', { date: F.day.format(parseYmd(dates[dates.length - 1])) }) : '',
+        skipped ? t('off.skipped', { n: skipped }) : '',
+      ].filter(Boolean).join(' · ');
     }
+
+    // 日期是公共假日，或者在周末却不是监考：日期下面提示，保存不了（换了类型也马上更新）
+    const off = dateBlocked();
+    const dateNote = $('#date-off');
+    dateNote.hidden = !off;
+    dateNote.textContent = off ? offText(f.date.value, type) : '';
+    if (off) f.date.setAttribute('aria-invalid', 'true'); else f.date.removeAttribute('aria-invalid');
 
     const def = state.settings.rates[type];
     f.rate.placeholder = t('entry.rateDefault', { v: F.money.format(def) });
@@ -1701,6 +1748,15 @@
       ? `<span>${esc(t('prev.claimable'))}<strong>${fmtQty(type, qty)}</strong></span>` +
         `<span>${esc(t('prev.pay'))}<strong>${esc(fmtMoney(qty * rate))}</strong></span>`
       : `<span>${esc(t(isItem ? 'prev.hintItems' : 'prev.hintHours'))}</span>`;
+  }
+
+  // 表单里的日期不能用：公共假日不能新加工作，周末只能加监考；也不能把已有的一条改到那一天、改成那一天不能加的类型。
+  // 原来就在那一天、就是这个类型的（以前加的、同步来的）照旧能改别的内容
+  function dateBlocked() {
+    const { date, type } = form.elements;
+    if (!offDay(date.value, type.value)) return false;
+    const prev = editingId ? state.entries.find(x => x.id === editingId) : null;
+    return !prev || prev.date !== date.value || prev.type !== type.value;
   }
 
   // 结束时间要晚于开始时间。离开起止时间框时就检查（打字打到一半不提示），不对就把结束时间框标红、下面提示一句；
@@ -1764,6 +1820,7 @@
 
     if (!TYPES[type]) return fail('err.type');
     if (!isDate(f.date.value)) return fail('err.date');
+    if (dateBlocked()) { syncForm(); f.date.focus(); return undefined; }   // 提示在日期下面（syncForm 写的）
     const start = isTime(f.start.value) ? f.start.value : '';
     const end = isTime(f.end.value) ? f.end.value : '';
     // 提示就在时间那一行下面，不在表单底部重复
@@ -1815,7 +1872,10 @@
     if (!every) { f.repeatEvery.focus(); return fail('err.repeat'); }
     const count = every === 'none' ? 0 : Math.min(52, Math.floor(num(f.repeat.value)));
     if (every !== 'none' && count < 1) { f.repeat.focus(); return fail('err.repeatCount'); }
-    const more = repeatDates(entry.date, every, count);
+    // 碰上公共假日（监考以外的还有周末）的那几次跳过（不往后补），保存后提示跳过了几次
+    const planned = repeatDates(entry.date, every, count);
+    const more = planned.filter(d => !offDay(d, type));
+    const skipped = planned.length - more.length;
 
     // 同一天的工作时间不能重叠（每一次重复都要检查）
     const clash = findOverlap(entry, [entry.date, ...more]);
@@ -1852,7 +1912,8 @@
     }
     dlg.close();
     refresh();
-    toast(added > 1 ? t('toast.addedN', { n: added }) : added ? t('toast.added') : t('toast.updated'));
+    toast([added > 1 ? t('toast.addedN', { n: added }) : added ? t('toast.added') : t('toast.updated'),
+      skipped ? t('off.skipped', { n: skipped }) : ''].filter(Boolean).join(' · '));
   });
 
   async function deleteEditing() {
@@ -2345,6 +2406,9 @@
     get entries() { return state.entries; },
     setEntries(list) { state.entries = list; save(); refresh(); },
     findOverlap, isClaimed, setClaimed, md, openEntry,
+    // 公共假日什么都不能加，周末只能加监考：offDay(date, type) 不是 null 就不能把这种工作粘贴、挪过去；
+    // offText(date, type) 是给用户看的原因；holidayAt(date) 是这一天的公共假日（什么都不能加），不是假日时为 null
+    offDay, offText, holidayAt,
     // 备注里的课程代码（COURSE_RE，统一大写、去掉空格），没有时是 ''：申报建议（claimplan.js）把同一门课的 demonstration 放在一起
     courseCode: note => { const m = COURSE_RE.exec(note || ''); return m ? (m[1] + m[2]).toUpperCase() : ''; },
     // 星标（重要）：是不是加了星、那颗星的图标（side.js、plans.js、quick.js 用）

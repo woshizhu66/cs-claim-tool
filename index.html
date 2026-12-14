@@ -550,7 +550,7 @@
         <div class="field-row cols-3">
           <label class="field">
             <span class="field-label" data-i18n="entry.date"></span>
-            <input class="input" type="date" name="date">
+            <input class="input" type="date" name="date" aria-describedby="date-off">
           </label>
           <label class="field">
             <span class="field-label"><span data-i18n="entry.start"></span> <em class="time-optional" data-i18n="entry.optional" hidden></em></span>
@@ -563,6 +563,8 @@
         </div>
         <!-- 结束时间不晚于开始时间：离开时间框就提示（app.js 的 timesBad / showTimeError） -->
         <p class="field-error" id="time-error" data-i18n="err.time" role="alert" hidden></p>
+        <!-- 日期是周末或公共假日：不能保存，提示为什么（app.js 的 offDay / dateBlocked，文字在 off-lang.js） -->
+        <p class="field-error" id="date-off" role="alert" hidden></p>
 
         <label class="field">
           <span class="field-label" data-i18n="entry.note"></span>
@@ -838,6 +840,8 @@
   <script src="quick-lang.js"></script>
   <!-- 批改「直接填 item 总数」的文字，同样排在 app.js 之前 -->
   <script src="corr-lang.js"></script>
+  <!-- 周末、公共假日不能添加工作的提示，同样排在 app.js 之前 -->
+  <script src="off-lang.js"></script>
   <!-- 申报统计页「税后估算」的文字，同样排在 app.js 之前 -->
   <script src="tax-lang.js"></script>
   <!-- 「这期建议报多少」的文字，同样排在 app.js 之前 -->

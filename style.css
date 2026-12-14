@@ -861,6 +861,16 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 }
 .add-inline:hover { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 
+/* 公共假日什么工作都不能加（app.js 的 offDay）：底色灰一点，鼠标移上去不出「+」，点它只提示为什么。
+   周末只能加监考：底色淡一点、日期灰一点，照样能点。只改底色，不属于本月的斜线、今天的高亮都还在 */
+.day.is-off { background-color: color-mix(in srgb, var(--surface-2) 65%, transparent); cursor: default; }
+.day.is-off::after { content: none; }
+.day.is-weekend { background-color: color-mix(in srgb, var(--surface-2) 40%, transparent); }
+.day.is-weekend:not(.is-today) .day-num { color: var(--muted); }
+.wday.is-off { background-color: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.wday.is-weekend { background-color: color-mix(in srgb, var(--surface-2) 30%, transparent); }
+.add-off { align-self: flex-start; padding: 4px 0; font-size: 12.5px; color: var(--faint); }
+
 /* ================= 日历：右侧汇总 ================= */
 .sum-card { padding: 16px 18px 10px; }
 .sum-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
