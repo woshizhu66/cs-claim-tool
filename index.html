@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="star.css">
   <link rel="stylesheet" href="modules.css">
   <link rel="stylesheet" href="tax.css">
+  <link rel="stylesheet" href="claimplan.css">
 </head>
 <body>
 
@@ -839,6 +840,8 @@
   <script src="corr-lang.js"></script>
   <!-- 申报统计页「税后估算」的文字，同样排在 app.js 之前 -->
   <script src="tax-lang.js"></script>
+  <!-- 「这期建议报多少」的文字，同样排在 app.js 之前 -->
+  <script src="claimplan-lang.js"></script>
   <script src="app.js"></script>
   <script src="quick.js"></script>
   <script src="side.js"></script>
@@ -857,5 +860,7 @@
   <script src="modules.js"></script>
   <!-- 申报统计页的「税后估算」：按 Revenue 的算法估算扣税、PRSI 和到手 -->
   <script src="tax.js"></script>
+  <!-- 申报建议：在税后估算每个雇主的本期下面，建议这期报哪几条、其余下期再报（要排在 tax.js 后面） -->
+  <script src="claimplan.js"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 
   // 复制一份到 date：新的一条，还没申报，不算在原来那一组重复里
   function copyTo(src, date) {
-    const { claimed: _c, series: _s, ...rest } = src;
+    const { claimed: _c, claimedOn: _o, series: _s, ...rest } = src;
     const e = { ...rest, id: uid(), date };
     if (clashes(e, date)) return false;
     A.setEntries([...A.entries, e]);

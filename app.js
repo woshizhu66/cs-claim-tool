@@ -319,8 +319,9 @@
           rate: e.rate === null || e.rate === undefined || e.rate === '' ? null : num(e.rate),
           // 这一项自己的「开始前提醒」（分钟，0 = 不提醒，最多 30 天）；没有这一项的跟随设置里的时间（side.js）
           ...(Number.isInteger(e.lead) && e.lead >= 0 && e.lead <= 43200 ? { lead: e.lead } : {}),
-          // 已经在申报网页上交过了（申报统计页的表格里打勾）；没打勾的不存这一项
-          ...(e.claimed === true ? { claimed: true } : {}),
+          // 已经在申报网页上交过了（申报统计页的表格里打勾）；没打勾的不存这一项。
+          // claimedOn：打勾的那天（申报建议 claimplan.js 据此算这一期已经报了多少；以前打的勾没有这一项）
+          ...(e.claimed === true ? { claimed: true, ...(isDate(e.claimedOn) ? { claimedOn: e.claimedOn } : {}) } : {}),
           // 一次「重复」加出来的那几条共用一个 series，可以一起删掉（quick.js）；以前加的没有这一项
           ...(typeof e.series === 'string' && /^[a-z0-9]{1,24}$/.test(e.series) ? { series: e.series } : {}),
           // 批改直接填了 item 总数（不分份数和权重）：存成 count = 总数、weight = 1，再标上 direct。
@@ -1030,8 +1031,8 @@
     let n = 0;
     state.entries.forEach((e, i) => {
       if (!want.has(e.id) || isClaimed(e) === on) return;
-      const { claimed, ...rest } = e;
-      state.entries[i] = on ? { ...rest, claimed: true } : rest;
+      const { claimed, claimedOn, ...rest } = e;
+      state.entries[i] = on ? { ...rest, claimed: true, claimedOn: ymd(today()) } : rest;
       n++;
     });
     if (n) save();
@@ -1773,6 +1774,11 @@
     // 这一项自己的提前提醒（side.js 的那一格）；那一格没建出来时，改的是原来那一项就照旧保留
     const leadUI = window.ClaimApp.leadField ? window.ClaimApp.leadField(form) : null;
     const prevEntry = editingId ? state.entries.find(x => x.id === editingId) : null;
+    // 打勾的那天：原来就打了勾的照旧（以前打的没有日期就还是没有），这次才打勾的记今天
+    if (entry.claimed) {
+      if (!prevEntry || !isClaimed(prevEntry)) entry.claimedOn = ymd(today());
+      else if (prevEntry.claimedOn) entry.claimedOn = prevEntry.claimedOn;
+    }
     const lead = leadUI ? leadUI.get() : (prevEntry ? prevEntry.lead : undefined);
     if (Number.isInteger(lead)) entry.lead = lead;
     if (prevEntry && prevEntry.series) entry.series = prevEntry.series;   // 改的是一次重复里的一条：还算在那一组里
@@ -1817,7 +1823,7 @@
       state.entries.push(entry);
       added = 1;
       if (more.length) entry.series = uid();          // 这一次重复加出来的几条共用一个 series，以后可以一起删
-      const { claimed: _done, ...copy } = entry;   // 重复出来的那几次还没申报，不跟着打勾
+      const { claimed: _done, claimedOn: _on, ...copy } = entry;   // 重复出来的那几次还没申报，不跟着打勾
       for (const date of more) {
         state.entries.push({ ...copy, id: uid(), date });
         added++;
