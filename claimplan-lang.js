@@ -329,6 +329,11 @@
     pastPrsi: 'PRSI {prsi} は戻りません。',
     pastBetter: 'この給与期間に {limit} までだけ申請して残りを次の期間にしていれば、この給与からは何も引かれませんでした。',
     pastList: 'この給与期間に申請した {n} 件を表示',
+    bigCourse: '{code} の demonstration は合わせて {amount} で、このコースだけで上限を超えるため、いつ申請しても多少は引かれます。今回はこのコースだけ申請し、残りの {n} 件（{rest}）は次の給与期間に。',
+    bigOnlyCourse: '{code} の demonstration は合わせて {amount} で、このコースだけで上限を超えるため、いつ申請しても約 {cut} 引かれます。このコースはまとめて申請しましょう。',
+    allCut: '今回まとめて申請：{n} 件、{amount}。上限を超えるため、約 {cut} 引かれます。',
+    courseNote: '同じコース番号の demonstration はまとめて扱います。1 つのコースの分は同じ給与期間に申請し、2 つの期間に分けません。',
+    courseForced: '{code} はこの給与期間にすでに一部を申請済みなので、残りの {n} 件もこの期間に申請します。',
   });
 
   add('ko', {
@@ -394,6 +399,11 @@
     pastPrsi: '이 PRSI({prsi})는 환급되지 않습니다.',
     pastBetter: '이 급여 기간에 {limit}까지만 신청하고 나머지를 다음 기간에 했다면, 이번 급여에서는 아무것도 공제되지 않았을 것입니다.',
     pastList: '이 급여 기간에 신청한 {n}건 보기',
+    bigCourse: '{code} 과목의 demonstration은 합계 {amount}, 이 과목만으로도 한도를 넘어서 언제 신청하든 일부가 공제됩니다. 이번에는 이 과목만 신청하고 나머지 {n}건({rest})은 다음 급여 기간에 신청하세요.',
+    bigOnlyCourse: '{code} 과목의 demonstration은 합계 {amount}, 이 과목만으로도 한도를 넘어서 언제 신청하든 약 {cut} 정도 공제됩니다. 이 과목은 한꺼번에 신청하세요.',
+    allCut: '지금 모두 신청하세요: {n}건, {amount}. 한도를 넘어서 약 {cut} 정도 공제됩니다.',
+    courseNote: '같은 과목 코드의 demonstration은 함께 묶습니다. 한 과목은 같은 급여 기간에 모두 신청하고, 두 기간으로 나누지 않습니다.',
+    courseForced: '이번 급여 기간에 {code} 일부를 이미 신청했으므로, 나머지 {n}건도 이번 기간에 신청합니다.',
   });
 
   add('vi', {
@@ -459,6 +469,11 @@
     pastPrsi: '{prsi} PRSI không được hoàn lại.',
     pastBetter: 'Nếu bạn chỉ kê khai đến {limit} trong kỳ lương này và phần còn lại vào kỳ sau, khoản lương này đã không bị trừ gì.',
     pastList: 'Xem {n} mục đã kê khai trong kỳ lương này',
+    bigCourse: 'Các demonstration của {code} cộng lại là {amount}, riêng môn này đã vượt mức giới hạn, nên lúc nào kê khai cũng bị trừ một ít. Kỳ này chỉ kê khai môn đó, còn {n} mục kia ({rest}) để kỳ lương sau.',
+    bigOnlyCourse: 'Các demonstration của {code} cộng lại là {amount}, riêng môn này đã vượt mức giới hạn, nên lúc nào kê khai cũng bị trừ khoảng {cut}. Hãy kê khai cả môn cùng lúc.',
+    allCut: 'Kê khai ngay bây giờ: {n} mục, {amount}. Như vậy là vượt mức giới hạn, nên bị trừ khoảng {cut}.',
+    courseNote: 'Các demonstration cùng mã môn được giữ chung: cả môn kê khai trong cùng một kỳ lương, không bao giờ tách ra hai kỳ.',
+    courseForced: '{code} đã được kê khai một phần trong kỳ lương này, nên {n} mục còn lại cũng kê khai trong kỳ này.',
   });
 
   add('th', {
@@ -524,6 +539,11 @@
     pastPrsi: 'PRSI {prsi} ไม่ได้คืน',
     pastBetter: 'ถ้าเบิกในงวดนี้แค่ถึง {limit} และเบิกที่เหลือในงวดถัดไป ค่าจ้างงวดนี้จะไม่ถูกหักเลย',
     pastList: 'ดู {n} รายการที่เบิกในงวดค่าจ้างนี้',
+    bigCourse: 'demonstration ของ {code} รวมกันเป็น {amount} วิชานี้วิชาเดียวก็เกินเพดาน จึงถูกหักบ้างไม่ว่าจะเบิกเมื่อไร งวดนี้เบิกเฉพาะวิชานี้ ส่วนอีก {n} รายการ ({rest}) เบิกในงวดค่าจ้างหน้า',
+    bigOnlyCourse: 'demonstration ของ {code} รวมกันเป็น {amount} วิชานี้วิชาเดียวก็เกินเพดาน จึงถูกหักประมาณ {cut} ไม่ว่าจะเบิกเมื่อไร ให้เบิกทั้งวิชาพร้อมกัน',
+    allCut: 'เบิกตอนนี้ทั้งหมด: {n} รายการ {amount} ซึ่งเกินเพดาน จึงถูกหักประมาณ {cut}',
+    courseNote: 'demonstration ที่มีรหัสวิชาเดียวกันต้องอยู่ด้วยกัน: เบิกทั้งวิชาในงวดค่าจ้างเดียวกัน ไม่แยกเป็นสองงวด',
+    courseForced: '{code} เบิกไปแล้วบางส่วนในงวดค่าจ้างนี้ อีก {n} รายการที่เหลือจึงต้องเบิกในงวดนี้ด้วย',
   });
 
   add('id', {
@@ -589,6 +609,11 @@
     pastPrsi: 'PRSI {prsi} itu tidak dikembalikan.',
     pastBetter: 'Seandainya Anda hanya mengklaim sampai {limit} di periode gaji ini dan sisanya di periode berikutnya, gaji ini tidak akan dipotong sama sekali.',
     pastList: 'Lihat {n} entri yang diklaim di periode gaji ini',
+    bigCourse: 'Demonstration {code} totalnya {amount}, satu mata kuliah ini saja sudah melewati batas, jadi selalu ada potongan kapan pun diklaim. Klaim mata kuliah itu saja sekarang, dan {n} entri lainnya ({rest}) di periode gaji berikutnya.',
+    bigOnlyCourse: 'Demonstration {code} totalnya {amount}, satu mata kuliah ini saja sudah melewati batas, jadi sekitar {cut} terpotong kapan pun diklaim. Klaim seluruh mata kuliah ini sekaligus.',
+    allCut: 'Klaim sekarang: {n} entri, {amount}. Itu melewati batas, jadi sekitar {cut} terpotong.',
+    courseNote: 'Demonstration dengan kode mata kuliah yang sama tetap bersama: satu mata kuliah diklaim dalam periode gaji yang sama, tidak pernah dipecah ke dua periode.',
+    courseForced: 'Sebagian {code} sudah diklaim di periode gaji ini, jadi {n} entri sisanya juga masuk periode ini.',
   });
 
   add('ms', {
@@ -654,6 +679,11 @@
     pastPrsi: 'PRSI {prsi} itu tidak dipulangkan.',
     pastBetter: 'Jika anda hanya menuntut sehingga {limit} dalam tempoh gaji ini dan selebihnya dalam tempoh seterusnya, tiada apa-apa akan dipotong daripada gaji ini.',
     pastList: 'Tunjukkan {n} entri yang dituntut dalam tempoh gaji ini',
+    bigCourse: 'Demonstration {code} berjumlah {amount}, kursus ini sahaja sudah melebihi had, jadi tetap ada potongan bila-bila masa ia dituntut. Tuntut kursus itu sahaja sekarang, dan {n} entri lagi ({rest}) dalam tempoh gaji seterusnya.',
+    bigOnlyCourse: 'Demonstration {code} berjumlah {amount}, kursus ini sahaja sudah melebihi had, jadi kira-kira {cut} dipotong bila-bila masa ia dituntut. Tuntut seluruh kursus ini sekali gus.',
+    allCut: 'Tuntut sekarang: {n} entri, {amount}. Ini melebihi had, jadi kira-kira {cut} dipotong.',
+    courseNote: 'Demonstration dengan kod kursus yang sama kekal bersama: satu kursus dituntut dalam tempoh gaji yang sama, tidak pernah dipecahkan kepada dua tempoh.',
+    courseForced: 'Sebahagian {code} sudah dituntut dalam tempoh gaji ini, jadi {n} entri yang selebihnya juga dalam tempoh ini.',
   });
 
   add('fil', {
@@ -719,6 +749,11 @@
     pastPrsi: 'Hindi ibinabalik ang {prsi} na PRSI.',
     pastBetter: 'Kung hanggang {limit} lang ang na-claim mo sa pay period na ito at ang iba sa susunod, walang makakaltas sa sahod na ito.',
     pastList: 'Ipakita ang {n} entry na na-claim sa pay period na ito',
+    bigCourse: 'Umaabot sa {amount} ang mga demonstration ng {code}, kaya lampas na sa limit ang kursong ito lang, at may makakaltas kahit kailan ito i-claim. Ang kursong ito lang ang i-claim ngayon, at ang iba pang {n} ({rest}) sa susunod na pay period.',
+    bigOnlyCourse: 'Umaabot sa {amount} ang mga demonstration ng {code}, kaya lampas na sa limit ang kursong ito lang, at mga {cut} ang makakaltas kahit kailan ito i-claim. I-claim nang sabay ang buong kurso.',
+    allCut: 'I-claim na ngayon: {n} entry, {amount}. Lampas ito sa limit, kaya mga {cut} ang makakaltas.',
+    courseNote: 'Magkakasama ang mga demonstration na may parehong course code: nasa iisang pay period ang buong kurso, hindi hinahati sa dalawa.',
+    courseForced: 'May bahagi ng {code} na na-claim na sa pay period na ito, kaya ang natitirang {n} ay sa period na ito rin.',
   });
 
   add('hi', {
@@ -796,6 +831,17 @@
     pastPrsi: '{prsi} PRSI वापस नहीं मिलता।',
     pastBetter: 'अगर आप इस वेतन अवधि में सिर्फ़ {limit} तक दावा करते और बाकी अगली में, तो इस वेतन से कुछ नहीं कटता।',
     pastList: { one: 'इस वेतन अवधि में दावा की गई प्रविष्टि दिखाएँ', other: 'इस वेतन अवधि में दावा की गई {n} प्रविष्टियाँ दिखाएँ' },
+    bigCourse: {
+      one: '{code} के demonstration मिलकर {amount} होते हैं, यानी अकेले यही कोर्स सीमा से ज़्यादा है, इसलिए जब भी दावा करें, कुछ कटेगा। अभी सिर्फ़ यही कोर्स दावा करें और दूसरी प्रविष्टि ({rest}) अगली वेतन अवधि में।',
+      other: '{code} के demonstration मिलकर {amount} होते हैं, यानी अकेले यही कोर्स सीमा से ज़्यादा है, इसलिए जब भी दावा करें, कुछ कटेगा। अभी सिर्फ़ यही कोर्स दावा करें और बाकी {n} ({rest}) अगली वेतन अवधि में।',
+    },
+    bigOnlyCourse: '{code} के demonstration मिलकर {amount} होते हैं, यानी अकेले यही कोर्स सीमा से ज़्यादा है, इसलिए जब भी दावा करें, लगभग {cut} कटेगा। पूरे कोर्स का दावा एक साथ करें।',
+    allCut: { one: 'इसका दावा अभी करें: {amount}। यह सीमा से ज़्यादा है, इसलिए लगभग {cut} कटेगा।', other: 'सभी {n} का दावा अभी करें: {amount}। यह सीमा से ज़्यादा है, इसलिए लगभग {cut} कटेगा।' },
+    courseNote: 'एक ही कोर्स कोड वाले demonstration साथ रहते हैं: पूरा कोर्स एक ही वेतन अवधि में, कभी दो में बाँटा नहीं जाता।',
+    courseForced: {
+      one: '{code} का कुछ हिस्सा इस वेतन अवधि में पहले ही दावा हो चुका है, इसलिए उसकी दूसरी प्रविष्टि भी इसी अवधि में जाती है।',
+      other: '{code} का कुछ हिस्सा इस वेतन अवधि में पहले ही दावा हो चुका है, इसलिए उसकी बाकी {n} प्रविष्टियाँ भी इसी अवधि में जाती हैं।',
+    },
   });
 
   add('bn', {
@@ -873,6 +919,17 @@
     pastPrsi: 'PRSI {prsi} ফেরত হয় না।',
     pastBetter: 'এই বেতন-পর্বে যদি শুধু {limit} পর্যন্ত দাবি করতেন আর বাকিটা পরের পর্বে, তাহলে এই বেতন থেকে কিছুই কাটা যেত না।',
     pastList: { one: 'এই বেতন-পর্বে দাবি করা এন্ট্রিটি দেখান', other: 'এই বেতন-পর্বে দাবি করা {n}টি এন্ট্রি দেখান' },
+    bigCourse: {
+      one: '{code} কোর্সের demonstration মিলিয়ে {amount}, অর্থাৎ এই কোর্সটি একাই সীমা ছাড়িয়ে যায়, তাই যখনই দাবি করুন, কিছু কাটা যাবে। এখন শুধু এই কোর্সের দাবি করুন, আর অন্যটির ({rest}) পরের বেতন-পর্বে।',
+      other: '{code} কোর্সের demonstration মিলিয়ে {amount}, অর্থাৎ এই কোর্সটি একাই সীমা ছাড়িয়ে যায়, তাই যখনই দাবি করুন, কিছু কাটা যাবে। এখন শুধু এই কোর্সের দাবি করুন, আর বাকি {n}টির ({rest}) পরের বেতন-পর্বে।',
+    },
+    bigOnlyCourse: '{code} কোর্সের demonstration মিলিয়ে {amount}, অর্থাৎ এই কোর্সটি একাই সীমা ছাড়িয়ে যায়, তাই যখনই দাবি করুন, প্রায় {cut} কাটা যাবে। পুরো কোর্সের দাবি একসাথে করুন।',
+    allCut: { one: 'এখনই এটির দাবি করুন: {amount}। এটি সীমা ছাড়িয়ে যায়, তাই প্রায় {cut} কাটা যাবে।', other: 'এখনই {n}টির সবগুলোর দাবি করুন: {amount}। এটি সীমা ছাড়িয়ে যায়, তাই প্রায় {cut} কাটা যাবে।' },
+    courseNote: 'একই কোর্স কোডের demonstration একসাথে থাকে: পুরো কোর্স একই বেতন-পর্বে, কখনো দুই পর্বে ভাগ করা হয় না।',
+    courseForced: {
+      one: '{code} কোর্সের একটি অংশ এই বেতন-পর্বে আগেই দাবি করা হয়েছে, তাই তার অন্য এন্ট্রিটিও এই পর্বে যাবে।',
+      other: '{code} কোর্সের একটি অংশ এই বেতন-পর্বে আগেই দাবি করা হয়েছে, তাই তার বাকি {n}টি এন্ট্রিও এই পর্বে যাবে।',
+    },
   });
 
   add('ta', {
@@ -950,6 +1007,17 @@
     pastPrsi: 'PRSI {prsi} திரும்பக் கிடைக்காது.',
     pastBetter: 'இந்தச் சம்பளக் காலத்தில் {limit} வரை மட்டும் கோரி, மீதியை அடுத்த காலத்தில் கோரியிருந்தால், இந்தச் சம்பளத்திலிருந்து எதுவும் பிடிக்கப்பட்டிருக்காது.',
     pastList: { one: 'இந்தச் சம்பளக் காலத்தில் கோரிய பதிவைக் காட்டு', other: 'இந்தச் சம்பளக் காலத்தில் கோரிய {n} பதிவுகளைக் காட்டு' },
+    bigCourse: {
+      one: '{code} பாடத்தின் demonstration மொத்தம் {amount}; இந்தப் பாடம் மட்டுமே வரம்பைத் தாண்டுவதால், எப்போது கோரினாலும் கொஞ்சம் பிடிக்கப்படும். இப்போது இந்தப் பாடத்தை மட்டும் கோருங்கள்; மற்றொன்றை ({rest}) அடுத்த சம்பளக் காலத்தில் கோருங்கள்.',
+      other: '{code} பாடத்தின் demonstration மொத்தம் {amount}; இந்தப் பாடம் மட்டுமே வரம்பைத் தாண்டுவதால், எப்போது கோரினாலும் கொஞ்சம் பிடிக்கப்படும். இப்போது இந்தப் பாடத்தை மட்டும் கோருங்கள்; மீதமுள்ள {n} பதிவுகளை ({rest}) அடுத்த சம்பளக் காலத்தில் கோருங்கள்.',
+    },
+    bigOnlyCourse: '{code} பாடத்தின் demonstration மொத்தம் {amount}; இந்தப் பாடம் மட்டுமே வரம்பைத் தாண்டுவதால், எப்போது கோரினாலும் சுமார் {cut} பிடிக்கப்படும். முழுப் பாடத்தையும் ஒன்றாகக் கோருங்கள்.',
+    allCut: { one: 'இதை இப்போதே கோருங்கள்: {amount}. இது வரம்பைத் தாண்டுவதால் சுமார் {cut} பிடிக்கப்படும்.', other: 'எல்லா {n} பதிவுகளையும் இப்போதே கோருங்கள்: {amount}. இது வரம்பைத் தாண்டுவதால் சுமார் {cut} பிடிக்கப்படும்.' },
+    courseNote: 'ஒரே பாடக் குறியீடு கொண்ட demonstration ஒன்றாகவே இருக்கும்: ஒரு பாடம் முழுவதும் ஒரே சம்பளக் காலத்தில், இரண்டாகப் பிரிக்கப்படுவதில்லை.',
+    courseForced: {
+      one: '{code} பாடத்தின் ஒரு பகுதி இந்தச் சம்பளக் காலத்தில் ஏற்கெனவே கோரப்பட்டுவிட்டதால், அதன் மற்றொரு பதிவும் இந்தக் காலத்திலேயே போகும்.',
+      other: '{code} பாடத்தின் ஒரு பகுதி இந்தச் சம்பளக் காலத்தில் ஏற்கெனவே கோரப்பட்டுவிட்டதால், அதன் மீதமுள்ள {n} பதிவுகளும் இந்தக் காலத்திலேயே போகும்.',
+    },
   });
 
   add('si', {
@@ -1027,6 +1095,17 @@
     pastPrsi: 'PRSI {prsi} ආපසු නොලැබේ.',
     pastBetter: 'මෙම වැටුප් කාලයේ {limit} දක්වා පමණක් ඉල්ලා ඉතිරිය ඊළඟ කාලයේ ඉල්ලුවා නම්, මෙම වැටුපෙන් කිසිවක් නොකැපෙනු ඇත.',
     pastList: { one: 'මෙම වැටුප් කාලයේ ඉල්ලූ සටහන පෙන්වන්න', other: 'මෙම වැටුප් කාලයේ ඉල්ලූ සටහන් {n} පෙන්වන්න' },
+    bigCourse: {
+      one: '{code} පාඨමාලාවේ demonstration එකතුව {amount}; මෙම පාඨමාලාව පමණක්ම සීමාව ඉක්මවන බැවින් කවදා ඉල්ලුවත් යමක් කැපේ. දැන් මෙම පාඨමාලාව පමණක් ඉල්ලා, අනෙක් සටහන ({rest}) ඊළඟ වැටුප් කාලයේ ඉල්ලන්න.',
+      other: '{code} පාඨමාලාවේ demonstration එකතුව {amount}; මෙම පාඨමාලාව පමණක්ම සීමාව ඉක්මවන බැවින් කවදා ඉල්ලුවත් යමක් කැපේ. දැන් මෙම පාඨමාලාව පමණක් ඉල්ලා, ඉතිරි සටහන් {n} ({rest}) ඊළඟ වැටුප් කාලයේ ඉල්ලන්න.',
+    },
+    bigOnlyCourse: '{code} පාඨමාලාවේ demonstration එකතුව {amount}; මෙම පාඨමාලාව පමණක්ම සීමාව ඉක්මවන බැවින් කවදා ඉල්ලුවත් ආසන්න වශයෙන් {cut} කැපේ. මුළු පාඨමාලාවම එකට ඉල්ලන්න.',
+    allCut: { one: 'එය දැන් ඉල්ලන්න: {amount}. එය සීමාව ඉක්මවන බැවින් ආසන්න වශයෙන් {cut} කැපේ.', other: 'සියල්ල ({n}) දැන් ඉල්ලන්න: {amount}. එය සීමාව ඉක්මවන බැවින් ආසන්න වශයෙන් {cut} කැපේ.' },
+    courseNote: 'එකම පාඨමාලා කේතය ඇති demonstration එකට තබයි: මුළු පාඨමාලාවම එකම වැටුප් කාලයක, කිසි විටෙක කාල දෙකකට බෙදන්නේ නැත.',
+    courseForced: {
+      one: '{code} පාඨමාලාවෙන් කොටසක් මෙම වැටුප් කාලයේ දැනටමත් ඉල්ලා ඇති බැවින්, එහි අනෙක් සටහනත් මෙම කාලයටම යයි.',
+      other: '{code} පාඨමාලාවෙන් කොටසක් මෙම වැටුප් කාලයේ දැනටමත් ඉල්ලා ඇති බැවින්, එහි ඉතිරි සටහන් {n} ද මෙම කාලයටම යයි.',
+    },
   });
 
   add('ar', {
@@ -1162,6 +1241,32 @@
       many: 'اعرض {n} سجلًا مُطالَبًا به في فترة الدفع هذه',
       other: 'اعرض {n} سجل مُطالَب به في فترة الدفع هذه',
     },
+    bigCourse: {
+      zero: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع شيء متى طالبت به. طالِب بهذا المقرر وحده الآن، وبباقي السجلات ({n}، {rest}) في فترة الدفع القادمة.',
+      one: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع شيء متى طالبت به. طالِب بهذا المقرر وحده الآن، وبالسجل الآخر ({rest}) في فترة الدفع القادمة.',
+      two: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع شيء متى طالبت به. طالِب بهذا المقرر وحده الآن، وبالسجلين الآخرين ({rest}) في فترة الدفع القادمة.',
+      few: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع شيء متى طالبت به. طالِب بهذا المقرر وحده الآن، وبباقي السجلات ({n}، {rest}) في فترة الدفع القادمة.',
+      many: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع شيء متى طالبت به. طالِب بهذا المقرر وحده الآن، وبباقي السجلات ({n}، {rest}) في فترة الدفع القادمة.',
+      other: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع شيء متى طالبت به. طالِب بهذا المقرر وحده الآن، وبباقي السجلات ({n}، {rest}) في فترة الدفع القادمة.',
+    },
+    bigOnlyCourse: 'مجموع demonstration للمقرر {code} هو {amount}، وهذا المقرر وحده يتجاوز الحد، لذا سيُقتطع نحو {cut} متى طالبت به. طالِب بالمقرر كله معًا.',
+    allCut: {
+      zero: 'طالِب الآن بكل السجلات ({n}): {amount}. هذا يتجاوز الحد، لذا سيُقتطع نحو {cut}.',
+      one: 'طالِب به الآن: {amount}. هذا يتجاوز الحد، لذا سيُقتطع نحو {cut}.',
+      two: 'طالِب الآن بالسجلين كليهما: {amount}. هذا يتجاوز الحد، لذا سيُقتطع نحو {cut}.',
+      few: 'طالِب الآن بكل السجلات ({n}): {amount}. هذا يتجاوز الحد، لذا سيُقتطع نحو {cut}.',
+      many: 'طالِب الآن بكل السجلات ({n}): {amount}. هذا يتجاوز الحد، لذا سيُقتطع نحو {cut}.',
+      other: 'طالِب الآن بكل السجلات ({n}): {amount}. هذا يتجاوز الحد، لذا سيُقتطع نحو {cut}.',
+    },
+    courseNote: 'تبقى سجلات demonstration ذات رمز المقرر نفسه معًا: المقرر كله في فترة الدفع نفسها، ولا يُقسَّم أبدًا على فترتين.',
+    courseForced: {
+      zero: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا تدخل سجلاته الباقية ({n}) في هذه الفترة أيضًا.',
+      one: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا يدخل سجله الآخر في هذه الفترة أيضًا.',
+      two: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا يدخل سجلّاه الآخران في هذه الفترة أيضًا.',
+      few: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا تدخل سجلاته الباقية ({n}) في هذه الفترة أيضًا.',
+      many: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا تدخل سجلاته الباقية ({n}) في هذه الفترة أيضًا.',
+      other: 'جزء من المقرر {code} مُطالَب به بالفعل في فترة الدفع هذه، لذا تدخل سجلاته الباقية ({n}) في هذه الفترة أيضًا.',
+    },
   });
 
   add('he', {
@@ -1251,6 +1356,23 @@
     pastPrsi: 'ה-PRSI ({prsi}) לא מוחזר.',
     pastBetter: 'אילו דיווחתם בתקופת השכר הזאת רק עד {limit} ואת השאר בתקופה הבאה, לא היה יורד כלום מהשכר הזה.',
     pastList: { one: 'הצגת הרשומה שדווחה בתקופת השכר הזאת', two: 'הצגת שתי הרשומות שדווחו בתקופת השכר הזאת', other: 'הצגת {n} הרשומות שדווחו בתקופת השכר הזאת' },
+    bigCourse: {
+      one: 'רשומות ה-demonstration של {code} מסתכמות יחד בסכום של {amount}, והקורס הזה לבדו עובר את המגבלה, כך שמשהו ירד מתי שלא תדווחו עליו. כדאי לדווח עכשיו רק על הקורס הזה, ועל הרשומה השנייה ({rest}) בתקופת השכר הבאה.',
+      two: 'רשומות ה-demonstration של {code} מסתכמות יחד בסכום של {amount}, והקורס הזה לבדו עובר את המגבלה, כך שמשהו ירד מתי שלא תדווחו עליו. כדאי לדווח עכשיו רק על הקורס הזה, ועל שתי הרשומות האחרות ({rest}) בתקופת השכר הבאה.',
+      other: 'רשומות ה-demonstration של {code} מסתכמות יחד בסכום של {amount}, והקורס הזה לבדו עובר את המגבלה, כך שמשהו ירד מתי שלא תדווחו עליו. כדאי לדווח עכשיו רק על הקורס הזה, ועל {n} הרשומות האחרות ({rest}) בתקופת השכר הבאה.',
+    },
+    bigOnlyCourse: 'רשומות ה-demonstration של {code} מסתכמות יחד בסכום של {amount}, והקורס הזה לבדו עובר את המגבלה, כך שירדו בערך {cut} מתי שלא תדווחו עליו. כדאי לדווח על כל הקורס יחד.',
+    allCut: {
+      one: 'כדאי לדווח עליה עכשיו: {amount}. זה עובר את המגבלה, כך שירדו בערך {cut}.',
+      two: 'כדאי לדווח על שתיהן עכשיו: {amount}. זה עובר את המגבלה, כך שירדו בערך {cut}.',
+      other: 'כדאי לדווח על כל {n} הרשומות עכשיו: {amount}. זה עובר את המגבלה, כך שירדו בערך {cut}.',
+    },
+    courseNote: 'רשומות demonstration עם אותו קוד קורס נשארות יחד: כל הקורס באותה תקופת שכר, אף פעם לא מפוצל לשתיים.',
+    courseForced: {
+      one: 'חלק מהקורס {code} כבר דווח בתקופת השכר הזאת, ולכן גם הרשומה השנייה שלו נכנסת לתקופה הזאת.',
+      two: 'חלק מהקורס {code} כבר דווח בתקופת השכר הזאת, ולכן גם שתי הרשומות האחרות שלו נכנסות לתקופה הזאת.',
+      other: 'חלק מהקורס {code} כבר דווח בתקופת השכר הזאת, ולכן גם {n} הרשומות האחרות שלו נכנסות לתקופה הזאת.',
+    },
   });
 
   add('fa', {
@@ -1328,6 +1450,17 @@
     pastPrsi: '{prsi} PRSI پس داده نمی‌شود.',
     pastBetter: 'اگر در این دورهٔ حقوق فقط تا {limit} درخواست می‌کردید و بقیه را در دورهٔ بعد، از این حقوق چیزی کسر نمی‌شد.',
     pastList: { one: 'نمایش موردی که در این دورهٔ حقوق درخواست شده', other: 'نمایش {n} موردی که در این دورهٔ حقوق درخواست شده‌اند' },
+    bigCourse: {
+      one: 'جمع موارد demonstration درس {code} می‌شود {amount}، یعنی همین یک درس به‌تنهایی از سقف بیشتر است، پس هر وقت درخواستش کنید مقداری کسر می‌شود. الان فقط همین درس را درخواست کنید و مورد دیگر ({rest}) را در دورهٔ حقوق بعدی.',
+      other: 'جمع موارد demonstration درس {code} می‌شود {amount}، یعنی همین یک درس به‌تنهایی از سقف بیشتر است، پس هر وقت درخواستش کنید مقداری کسر می‌شود. الان فقط همین درس را درخواست کنید و {n} مورد دیگر ({rest}) را در دورهٔ حقوق بعدی.',
+    },
+    bigOnlyCourse: 'جمع موارد demonstration درس {code} می‌شود {amount}، یعنی همین یک درس به‌تنهایی از سقف بیشتر است، پس هر وقت درخواستش کنید حدود {cut} کسر می‌شود. کل درس را یک‌جا درخواست کنید.',
+    allCut: { one: 'همین حالا درخواستش کنید: {amount}. این از سقف بیشتر است، پس حدود {cut} کسر می‌شود.', other: 'هر {n} مورد را همین حالا درخواست کنید: {amount}. این از سقف بیشتر است، پس حدود {cut} کسر می‌شود.' },
+    courseNote: 'موارد demonstration با کد درس یکسان با هم می‌مانند: کل درس در یک دورهٔ حقوق، هرگز بین دو دوره تقسیم نمی‌شود.',
+    courseForced: {
+      one: 'بخشی از درس {code} در این دورهٔ حقوق قبلاً درخواست شده، پس مورد دیگرش هم در همین دوره می‌آید.',
+      other: 'بخشی از درس {code} در این دورهٔ حقوق قبلاً درخواست شده، پس {n} مورد دیگرش هم در همین دوره می‌آیند.',
+    },
   });
 
   add('ur', {
@@ -1405,6 +1538,17 @@
     pastPrsi: '{prsi} PRSI واپس نہیں ملتا۔',
     pastBetter: 'اگر آپ اس تنخواہ کی مدت میں صرف {limit} تک دعویٰ کرتے اور باقی اگلی میں، تو اس تنخواہ سے کچھ نہ کٹتا۔',
     pastList: { one: 'اس تنخواہ کی مدت میں دعویٰ کیا گیا اندراج دکھائیں', other: 'اس تنخواہ کی مدت میں دعویٰ کیے گئے {n} اندراجات دکھائیں' },
+    bigCourse: {
+      one: 'کورس {code} کی demonstration مل کر {amount} بنتی ہیں، یعنی اکیلا یہی کورس حد سے زیادہ ہے، اس لیے جب بھی دعویٰ کریں کچھ کٹے گا۔ ابھی صرف یہی کورس دعویٰ کریں، اور دوسرا اندراج ({rest}) اگلی تنخواہ کی مدت میں۔',
+      other: 'کورس {code} کی demonstration مل کر {amount} بنتی ہیں، یعنی اکیلا یہی کورس حد سے زیادہ ہے، اس لیے جب بھی دعویٰ کریں کچھ کٹے گا۔ ابھی صرف یہی کورس دعویٰ کریں، اور باقی {n} ({rest}) اگلی تنخواہ کی مدت میں۔',
+    },
+    bigOnlyCourse: 'کورس {code} کی demonstration مل کر {amount} بنتی ہیں، یعنی اکیلا یہی کورس حد سے زیادہ ہے، اس لیے جب بھی دعویٰ کریں تقریباً {cut} کٹے گا۔ پورے کورس کا دعویٰ ایک ساتھ کریں۔',
+    allCut: { one: 'اس کا دعویٰ ابھی کریں: {amount}۔ یہ حد سے زیادہ ہے، اس لیے تقریباً {cut} کٹے گا۔', other: 'تمام {n} کا دعویٰ ابھی کریں: {amount}۔ یہ حد سے زیادہ ہے، اس لیے تقریباً {cut} کٹے گا۔' },
+    courseNote: 'ایک ہی کورس کوڈ والی demonstration ساتھ رہتی ہیں: پورا کورس ایک ہی تنخواہ کی مدت میں، کبھی دو میں تقسیم نہیں ہوتا۔',
+    courseForced: {
+      one: 'کورس {code} کا کچھ حصہ اس تنخواہ کی مدت میں پہلے ہی دعویٰ ہو چکا ہے، اس لیے اس کا دوسرا اندراج بھی اسی مدت میں جاتا ہے۔',
+      other: 'کورس {code} کا کچھ حصہ اس تنخواہ کی مدت میں پہلے ہی دعویٰ ہو چکا ہے، اس لیے اس کے باقی {n} اندراجات بھی اسی مدت میں جاتے ہیں۔',
+    },
   });
 
   add('fr', {
@@ -1482,6 +1626,17 @@
     pastPrsi: 'Les {prsi} de PRSI ne sont pas remboursés.',
     pastBetter: 'Si vous n’aviez déclaré que jusqu’à {limit} sur cette période de paie et le reste sur la suivante, rien n’aurait été prélevé sur cette paie.',
     pastList: { one: 'Voir l’entrée déclarée sur cette période de paie', other: 'Voir les {n} entrées déclarées sur cette période de paie' },
+    bigCourse: {
+      one: 'Les demonstrations du cours {code} font {amount} au total, ce qui dépasse à lui seul la limite : quelque chose sera prélevé quel que soit le moment où vous les déclarez. Déclarez ce cours seul maintenant, et l’autre entrée ({rest}) à la prochaine période de paie.',
+      other: 'Les demonstrations du cours {code} font {amount} au total, ce qui dépasse à lui seul la limite : quelque chose sera prélevé quel que soit le moment où vous les déclarez. Déclarez ce cours seul maintenant, et les {n} autres ({rest}) à la prochaine période de paie.',
+    },
+    bigOnlyCourse: 'Les demonstrations du cours {code} font {amount} au total, ce qui dépasse à lui seul la limite : environ {cut} sera prélevé quel que soit le moment où vous les déclarez. Déclarez tout le cours ensemble.',
+    allCut: { one: 'Déclarez-la maintenant : {amount}. Cela dépasse la limite, donc environ {cut} sera prélevé.', other: 'Déclarez les {n} maintenant : {amount}. Cela dépasse la limite, donc environ {cut} sera prélevé.' },
+    courseNote: 'Les demonstrations d’un même code de cours restent ensemble : tout le cours dans la même période de paie, jamais réparti sur deux.',
+    courseForced: {
+      one: 'Une partie du cours {code} est déjà déclarée sur cette période de paie, donc son autre entrée y va aussi.',
+      other: 'Une partie du cours {code} est déjà déclarée sur cette période de paie, donc ses {n} autres entrées y vont aussi.',
+    },
   });
 
   add('de', {
@@ -1559,6 +1714,17 @@
     pastPrsi: 'Die {prsi} PRSI werden nicht erstattet.',
     pastBetter: 'Hätten Sie in diesem Lohnzeitraum nur bis {limit} abgerechnet und den Rest im nächsten, wäre von diesem Lohn nichts abgezogen worden.',
     pastList: { one: 'Den in diesem Lohnzeitraum abgerechneten Eintrag zeigen', other: 'Die {n} in diesem Lohnzeitraum abgerechneten Einträge zeigen' },
+    bigCourse: {
+      one: 'Die demonstrations von {code} ergeben zusammen {amount} und liegen schon allein über dem Limit, daher geht immer etwas ab, egal wann Sie sie abrechnen. Rechnen Sie jetzt nur diesen Kurs ab und den anderen Eintrag ({rest}) im nächsten Lohnzeitraum.',
+      other: 'Die demonstrations von {code} ergeben zusammen {amount} und liegen schon allein über dem Limit, daher geht immer etwas ab, egal wann Sie sie abrechnen. Rechnen Sie jetzt nur diesen Kurs ab und die übrigen {n} ({rest}) im nächsten Lohnzeitraum.',
+    },
+    bigOnlyCourse: 'Die demonstrations von {code} ergeben zusammen {amount} und liegen schon allein über dem Limit, daher gehen etwa {cut} ab, egal wann Sie sie abrechnen. Rechnen Sie den ganzen Kurs zusammen ab.',
+    allCut: { one: 'Jetzt abrechnen: {amount}. Das liegt über dem Limit, daher gehen etwa {cut} ab.', other: 'Alle {n} jetzt abrechnen: {amount}. Das liegt über dem Limit, daher gehen etwa {cut} ab.' },
+    courseNote: 'Demonstrations mit demselben Kurscode bleiben zusammen: ein Kurs immer komplett im selben Lohnzeitraum, nie auf zwei verteilt.',
+    courseForced: {
+      one: 'Ein Teil von {code} ist in diesem Lohnzeitraum schon abgerechnet, daher kommt auch der andere Eintrag in diesen Zeitraum.',
+      other: 'Ein Teil von {code} ist in diesem Lohnzeitraum schon abgerechnet, daher kommen auch die übrigen {n} in diesen Zeitraum.',
+    },
   });
 
   add('es', {
@@ -1636,6 +1802,17 @@
     pastPrsi: 'Los {prsi} de PRSI no se devuelven.',
     pastBetter: 'Si hubieras declarado solo hasta {limit} en este periodo de pago y el resto en el siguiente, no se habría descontado nada de esta paga.',
     pastList: { one: 'Ver el registro declarado en este periodo de pago', other: 'Ver los {n} registros declarados en este periodo de pago' },
+    bigCourse: {
+      one: 'Las demonstrations de {code} suman {amount} y superan el límite por sí solas, así que algo se descontará cuando sea que las declares. Declara ahora solo ese curso y el otro registro ({rest}) en el próximo periodo de pago.',
+      other: 'Las demonstrations de {code} suman {amount} y superan el límite por sí solas, así que algo se descontará cuando sea que las declares. Declara ahora solo ese curso y los otros {n} ({rest}) en el próximo periodo de pago.',
+    },
+    bigOnlyCourse: 'Las demonstrations de {code} suman {amount} y superan el límite por sí solas, así que se descontarán unos {cut} cuando sea que las declares. Declara todo el curso junto.',
+    allCut: { one: 'Decláralo ahora: {amount}. Eso supera el límite, así que se descontarán unos {cut}.', other: 'Declara los {n} ahora: {amount}. Eso supera el límite, así que se descontarán unos {cut}.' },
+    courseNote: 'Las demonstrations con el mismo código de curso van juntas: todo el curso en el mismo periodo de pago, nunca repartido en dos.',
+    courseForced: {
+      one: 'Parte de {code} ya está declarada en este periodo de pago, así que su otro registro también va en este periodo.',
+      other: 'Parte de {code} ya está declarada en este periodo de pago, así que sus otros {n} también van en este periodo.',
+    },
   });
 
   add('it', {
@@ -1713,6 +1890,17 @@
     pastPrsi: 'I {prsi} di PRSI non vengono rimborsati.',
     pastBetter: 'Se in questo periodo di paga avessi dichiarato solo fino a {limit} e il resto nel successivo, da questa paga non sarebbe stato trattenuto nulla.',
     pastList: { one: 'Mostra la voce dichiarata in questo periodo di paga', other: 'Mostra le {n} voci dichiarate in questo periodo di paga' },
+    bigCourse: {
+      one: 'Le demonstration di {code} arrivano insieme a {amount} e superano da sole il limite, quindi qualcosa verrà trattenuto in qualunque momento le dichiari. Dichiara ora solo quel corso e l’altra voce ({rest}) nel prossimo periodo di paga.',
+      other: 'Le demonstration di {code} arrivano insieme a {amount} e superano da sole il limite, quindi qualcosa verrà trattenuto in qualunque momento le dichiari. Dichiara ora solo quel corso e le altre {n} ({rest}) nel prossimo periodo di paga.',
+    },
+    bigOnlyCourse: 'Le demonstration di {code} arrivano insieme a {amount} e superano da sole il limite, quindi verranno trattenuti circa {cut} in qualunque momento le dichiari. Dichiara tutto il corso insieme.',
+    allCut: { one: 'Dichiarala ora: {amount}. Il totale supera il limite, quindi verranno trattenuti circa {cut}.', other: 'Dichiarale tutte e {n} ora: {amount}. Il totale supera il limite, quindi verranno trattenuti circa {cut}.' },
+    courseNote: 'Le demonstration con lo stesso codice di corso restano insieme: tutto il corso nello stesso periodo di paga, mai diviso su due.',
+    courseForced: {
+      one: 'Una parte di {code} è già dichiarata in questo periodo di paga, quindi anche la sua altra voce va in questo periodo.',
+      other: 'Una parte di {code} è già dichiarata in questo periodo di paga, quindi anche le sue altre {n} voci vanno in questo periodo.',
+    },
   });
 
   add('pt', {
@@ -1790,6 +1978,17 @@
     pastPrsi: 'Os {prsi} de PRSI não são reembolsados.',
     pastBetter: 'Se tivesse declarado só até {limit} neste período de pagamento e o resto no seguinte, nada teria sido descontado deste pagamento.',
     pastList: { one: 'Ver o registo declarado neste período de pagamento', other: 'Ver os {n} registos declarados neste período de pagamento' },
+    bigCourse: {
+      one: 'As demonstrations de {code} somam {amount} e ultrapassam sozinhas o limite, por isso algo será descontado sempre que as declarar. Declare agora só esse curso e o outro registo ({rest}) no próximo período de pagamento.',
+      other: 'As demonstrations de {code} somam {amount} e ultrapassam sozinhas o limite, por isso algo será descontado sempre que as declarar. Declare agora só esse curso e os outros {n} ({rest}) no próximo período de pagamento.',
+    },
+    bigOnlyCourse: 'As demonstrations de {code} somam {amount} e ultrapassam sozinhas o limite, por isso serão descontados cerca de {cut} sempre que as declarar. Declare o curso inteiro de uma vez.',
+    allCut: { one: 'Declare-o agora: {amount}. Isso ultrapassa o limite, por isso serão descontados cerca de {cut}.', other: 'Declare os {n} agora: {amount}. Isso ultrapassa o limite, por isso serão descontados cerca de {cut}.' },
+    courseNote: 'As demonstrations com o mesmo código de curso ficam juntas: o curso todo no mesmo período de pagamento, nunca dividido por dois.',
+    courseForced: {
+      one: 'Parte de {code} já está declarada neste período de pagamento, por isso o outro registo também fica neste período.',
+      other: 'Parte de {code} já está declarada neste período de pagamento, por isso os outros {n} também ficam neste período.',
+    },
   });
 
   add('nl', {
@@ -1867,6 +2066,17 @@
     pastPrsi: 'De {prsi} PRSI wordt niet terugbetaald.',
     pastBetter: 'Had je in deze loonperiode alleen tot {limit} gedeclareerd en de rest in de volgende, dan was er niets van dit loon afgegaan.',
     pastList: { one: 'Toon de registratie die in deze loonperiode is gedeclareerd', other: 'Toon de {n} registraties die in deze loonperiode zijn gedeclareerd' },
+    bigCourse: {
+      one: 'De demonstrations van {code} komen samen op {amount} en zitten op zichzelf al boven de limiet, dus er gaat hoe dan ook iets af. Declareer nu alleen die cursus en de andere registratie ({rest}) in de volgende loonperiode.',
+      other: 'De demonstrations van {code} komen samen op {amount} en zitten op zichzelf al boven de limiet, dus er gaat hoe dan ook iets af. Declareer nu alleen die cursus en de andere {n} ({rest}) in de volgende loonperiode.',
+    },
+    bigOnlyCourse: 'De demonstrations van {code} komen samen op {amount} en zitten op zichzelf al boven de limiet, dus er gaat hoe dan ook ongeveer {cut} af. Declareer de hele cursus in één keer.',
+    allCut: { one: 'Declareer deze nu: {amount}. Dat komt boven de limiet, dus er gaat ongeveer {cut} af.', other: 'Declareer alle {n} nu: {amount}. Dat komt boven de limiet, dus er gaat ongeveer {cut} af.' },
+    courseNote: 'Demonstrations met dezelfde cursuscode blijven bij elkaar: de hele cursus in dezelfde loonperiode, nooit verdeeld over twee.',
+    courseForced: {
+      one: 'Een deel van {code} is in deze loonperiode al gedeclareerd, dus de andere registratie gaat ook in deze periode.',
+      other: 'Een deel van {code} is in deze loonperiode al gedeclareerd, dus de andere {n} gaan ook in deze periode.',
+    },
   });
 
   add('sv', {
@@ -1944,6 +2154,17 @@
     pastPrsi: 'De {prsi} i PRSI betalas inte tillbaka.',
     pastBetter: 'Om du bara hade rapporterat upp till {limit} den här löneperioden och resten nästa, hade inget dragits från den här lönen.',
     pastList: { one: 'Visa posten som rapporterades den här löneperioden', other: 'Visa de {n} poster som rapporterades den här löneperioden' },
+    bigCourse: {
+      one: 'Demonstrations för {code} blir tillsammans {amount} och är över gränsen på egen hand, så något dras oavsett när du rapporterar dem. Rapportera bara den kursen nu och den andra posten ({rest}) nästa löneperiod.',
+      other: 'Demonstrations för {code} blir tillsammans {amount} och är över gränsen på egen hand, så något dras oavsett när du rapporterar dem. Rapportera bara den kursen nu och de andra {n} ({rest}) nästa löneperiod.',
+    },
+    bigOnlyCourse: 'Demonstrations för {code} blir tillsammans {amount} och är över gränsen på egen hand, så ungefär {cut} dras oavsett när du rapporterar dem. Rapportera hela kursen på en gång.',
+    allCut: { one: 'Rapportera den nu: {amount}. Det går över gränsen, så ungefär {cut} dras.', other: 'Rapportera alla {n} nu: {amount}. Det går över gränsen, så ungefär {cut} dras.' },
+    courseNote: 'Demonstrations med samma kurskod hålls ihop: hela kursen i samma löneperiod, aldrig uppdelad på två.',
+    courseForced: {
+      one: 'En del av {code} är redan rapporterad den här löneperioden, så den andra posten hamnar också i den här perioden.',
+      other: 'En del av {code} är redan rapporterad den här löneperioden, så de andra {n} hamnar också i den här perioden.',
+    },
   });
 
   add('da', {
@@ -2021,6 +2242,17 @@
     pastPrsi: 'De {prsi} i PRSI betales ikke tilbage.',
     pastBetter: 'Hvis du kun havde indberettet op til {limit} i denne lønperiode og resten i den næste, var der ikke trukket noget af denne løn.',
     pastList: { one: 'Vis registreringen, der blev indberettet i denne lønperiode', other: 'Vis de {n} registreringer, der blev indberettet i denne lønperiode' },
+    bigCourse: {
+      one: 'Demonstrations for {code} giver tilsammen {amount} og er over grænsen alene, så der trækkes noget, uanset hvornår du indberetter dem. Indberet kun det kursus nu og den anden registrering ({rest}) i næste lønperiode.',
+      other: 'Demonstrations for {code} giver tilsammen {amount} og er over grænsen alene, så der trækkes noget, uanset hvornår du indberetter dem. Indberet kun det kursus nu og de andre {n} ({rest}) i næste lønperiode.',
+    },
+    bigOnlyCourse: 'Demonstrations for {code} giver tilsammen {amount} og er over grænsen alene, så der trækkes omkring {cut}, uanset hvornår du indberetter dem. Indberet hele kurset samlet.',
+    allCut: { one: 'Indberet den nu: {amount}. Det går over grænsen, så der trækkes omkring {cut}.', other: 'Indberet alle {n} nu: {amount}. Det går over grænsen, så der trækkes omkring {cut}.' },
+    courseNote: 'Demonstrations med samme kursuskode holdes samlet: hele kurset i samme lønperiode, aldrig delt over to.',
+    courseForced: {
+      one: 'En del af {code} er allerede indberettet i denne lønperiode, så den anden registrering kommer også i denne periode.',
+      other: 'En del af {code} er allerede indberettet i denne lønperiode, så de andre {n} kommer også i denne periode.',
+    },
   });
 
   add('nb', {
@@ -2098,6 +2330,17 @@
     pastPrsi: 'De {prsi} i PRSI betales ikke tilbake.',
     pastBetter: 'Hadde du bare rapportert opp til {limit} i denne lønnsperioden og resten i neste, hadde ingenting blitt trukket av denne lønnen.',
     pastList: { one: 'Vis registreringen som ble rapportert i denne lønnsperioden', other: 'Vis de {n} registreringene som ble rapportert i denne lønnsperioden' },
+    bigCourse: {
+      one: 'Demonstrations for {code} blir til sammen {amount} og er over grensen alene, så det trekkes noe uansett når du rapporterer dem. Rapporter bare det emnet nå og den andre registreringen ({rest}) i neste lønnsperiode.',
+      other: 'Demonstrations for {code} blir til sammen {amount} og er over grensen alene, så det trekkes noe uansett når du rapporterer dem. Rapporter bare det emnet nå og de andre {n} ({rest}) i neste lønnsperiode.',
+    },
+    bigOnlyCourse: 'Demonstrations for {code} blir til sammen {amount} og er over grensen alene, så det trekkes omtrent {cut} uansett når du rapporterer dem. Rapporter hele emnet samlet.',
+    allCut: { one: 'Rapporter den nå: {amount}. Det går over grensen, så det trekkes omtrent {cut}.', other: 'Rapporter alle {n} nå: {amount}. Det går over grensen, så det trekkes omtrent {cut}.' },
+    courseNote: 'Demonstrations med samme emnekode holdes samlet: hele emnet i samme lønnsperiode, aldri delt over to.',
+    courseForced: {
+      one: 'En del av {code} er allerede rapportert i denne lønnsperioden, så den andre registreringen kommer også i denne perioden.',
+      other: 'En del av {code} er allerede rapportert i denne lønnsperioden, så de andre {n} kommer også i denne perioden.',
+    },
   });
 
   add('fi', {
@@ -2175,6 +2418,17 @@
     pastPrsi: 'PRSI:tä ({prsi}) ei palauteta.',
     pastBetter: 'Jos olisit ilmoittanut tällä palkkakaudella vain rajaan {limit} asti ja loput seuraavalla, tästä palkasta ei olisi peritty mitään.',
     pastList: { one: 'Näytä tällä palkkakaudella ilmoitettu merkintä', other: 'Näytä {n} tällä palkkakaudella ilmoitettua merkintää' },
+    bigCourse: {
+      one: 'Kurssin {code} demonstration-merkinnät ovat yhteensä {amount} ja ylittävät rajan jo yksinään, joten jotain peritään, ilmoititpa ne milloin tahansa. Ilmoita nyt vain tämä kurssi ja toinen merkintä ({rest}) seuraavalla palkkakaudella.',
+      other: 'Kurssin {code} demonstration-merkinnät ovat yhteensä {amount} ja ylittävät rajan jo yksinään, joten jotain peritään, ilmoititpa ne milloin tahansa. Ilmoita nyt vain tämä kurssi ja muut {n} ({rest}) seuraavalla palkkakaudella.',
+    },
+    bigOnlyCourse: 'Kurssin {code} demonstration-merkinnät ovat yhteensä {amount} ja ylittävät rajan jo yksinään, joten noin {cut} peritään, ilmoititpa ne milloin tahansa. Ilmoita koko kurssi kerralla.',
+    allCut: { one: 'Ilmoita se nyt: {amount}. Se ylittää rajan, joten noin {cut} peritään.', other: 'Ilmoita kaikki {n} nyt: {amount}. Se ylittää rajan, joten noin {cut} peritään.' },
+    courseNote: 'Saman kurssikoodin demonstration-merkinnät pidetään yhdessä: koko kurssi samalle palkkakaudelle, ei koskaan kahdelle jaettuna.',
+    courseForced: {
+      one: 'Osa kurssista {code} on jo ilmoitettu tällä palkkakaudella, joten sen toinen merkintä menee myös tälle kaudelle.',
+      other: 'Osa kurssista {code} on jo ilmoitettu tällä palkkakaudella, joten sen muut {n} merkintää menevät myös tälle kaudelle.',
+    },
   });
 
   add('pl', {
@@ -2290,6 +2544,26 @@
       many: 'Pokaż {n} wpisów rozliczonych w tym okresie wypłaty',
       other: 'Pokaż wpisy rozliczone w tym okresie wypłaty ({n})',
     },
+    bigCourse: {
+      one: 'Wpisy demonstration z kursu {code} dają razem {amount} i same przekraczają limit, więc kiedykolwiek je rozliczysz, coś zostanie potrącone. Rozlicz teraz tylko ten kurs, a drugi wpis ({rest}) w następnym okresie wypłaty.',
+      few: 'Wpisy demonstration z kursu {code} dają razem {amount} i same przekraczają limit, więc kiedykolwiek je rozliczysz, coś zostanie potrącone. Rozlicz teraz tylko ten kurs, a pozostałe {n} wpisy ({rest}) w następnym okresie wypłaty.',
+      many: 'Wpisy demonstration z kursu {code} dają razem {amount} i same przekraczają limit, więc kiedykolwiek je rozliczysz, coś zostanie potrącone. Rozlicz teraz tylko ten kurs, a pozostałych {n} wpisów ({rest}) w następnym okresie wypłaty.',
+      other: 'Wpisy demonstration z kursu {code} dają razem {amount} i same przekraczają limit, więc kiedykolwiek je rozliczysz, coś zostanie potrącone. Rozlicz teraz tylko ten kurs, a pozostałe wpisy ({n}, {rest}) w następnym okresie wypłaty.',
+    },
+    bigOnlyCourse: 'Wpisy demonstration z kursu {code} dają razem {amount} i same przekraczają limit, więc kiedykolwiek je rozliczysz, zostanie potrącone ok. {cut}. Rozlicz cały kurs naraz.',
+    allCut: {
+      one: 'Rozlicz go teraz: {amount}. To przekracza limit, więc zostanie potrącone ok. {cut}.',
+      few: 'Rozlicz teraz wszystkie {n}: {amount}. To przekracza limit, więc zostanie potrącone ok. {cut}.',
+      many: 'Rozlicz teraz wszystkie {n}: {amount}. To przekracza limit, więc zostanie potrącone ok. {cut}.',
+      other: 'Rozlicz teraz wszystkie {n}: {amount}. To przekracza limit, więc zostanie potrącone ok. {cut}.',
+    },
+    courseNote: 'Wpisy demonstration z tym samym kodem kursu trzymane są razem: cały kurs w tym samym okresie wypłaty, nigdy podzielony na dwa.',
+    courseForced: {
+      one: 'Część kursu {code} jest już rozliczona w tym okresie wypłaty, więc jego drugi wpis też idzie do tego okresu.',
+      few: 'Część kursu {code} jest już rozliczona w tym okresie wypłaty, więc jego pozostałe {n} wpisy też idą do tego okresu.',
+      many: 'Część kursu {code} jest już rozliczona w tym okresie wypłaty, więc jego pozostałych {n} wpisów też idzie do tego okresu.',
+      other: 'Część kursu {code} jest już rozliczona w tym okresie wypłaty, więc jego pozostałe wpisy ({n}) też idą do tego okresu.',
+    },
   });
 
   add('cs', {
@@ -2386,6 +2660,23 @@
       one: 'Zobrazit záznam vykázaný v tomto výplatním období',
       few: 'Zobrazit {n} záznamy vykázané v tomto výplatním období',
       other: 'Zobrazit {n} záznamů vykázaných v tomto výplatním období',
+    },
+    bigCourse: {
+      one: 'Záznamy demonstration z kurzu {code} dají dohromady {amount} a samy překračují limit, takže ať je vykážete kdykoli, něco se strhne. Vykažte teď jen tento kurz a druhý záznam ({rest}) v příštím výplatním období.',
+      few: 'Záznamy demonstration z kurzu {code} dají dohromady {amount} a samy překračují limit, takže ať je vykážete kdykoli, něco se strhne. Vykažte teď jen tento kurz a zbylé {n} ({rest}) v příštím výplatním období.',
+      other: 'Záznamy demonstration z kurzu {code} dají dohromady {amount} a samy překračují limit, takže ať je vykážete kdykoli, něco se strhne. Vykažte teď jen tento kurz a zbylých {n} ({rest}) v příštím výplatním období.',
+    },
+    bigOnlyCourse: 'Záznamy demonstration z kurzu {code} dají dohromady {amount} a samy překračují limit, takže ať je vykážete kdykoli, strhne se asi {cut}. Vykažte celý kurz najednou.',
+    allCut: {
+      one: 'Vykažte ho teď: {amount}. To překračuje limit, takže se strhne asi {cut}.',
+      few: 'Vykažte teď všechny {n}: {amount}. To překračuje limit, takže se strhne asi {cut}.',
+      other: 'Vykažte teď všech {n}: {amount}. To překračuje limit, takže se strhne asi {cut}.',
+    },
+    courseNote: 'Záznamy demonstration se stejným kódem kurzu zůstávají pohromadě: celý kurz ve stejném výplatním období, nikdy rozdělený do dvou.',
+    courseForced: {
+      one: 'Část kurzu {code} je už v tomto výplatním období vykázaná, takže i jeho druhý záznam patří do tohoto období.',
+      few: 'Část kurzu {code} je už v tomto výplatním období vykázaná, takže i jeho zbylé {n} záznamy patří do tohoto období.',
+      other: 'Část kurzu {code} je už v tomto výplatním období vykázaná, takže i jeho zbylých {n} záznamů patří do tohoto období.',
     },
   });
 
@@ -2484,6 +2775,23 @@
       few: 'Zobraziť {n} záznamy vykázané v tomto výplatnom období',
       other: 'Zobraziť {n} záznamov vykázaných v tomto výplatnom období',
     },
+    bigCourse: {
+      one: 'Záznamy demonstration z kurzu {code} dajú spolu {amount} a samy prekračujú limit, takže nech ich vykážete kedykoľvek, niečo sa strhne. Vykážte teraz len tento kurz a druhý záznam ({rest}) v nasledujúcom výplatnom období.',
+      few: 'Záznamy demonstration z kurzu {code} dajú spolu {amount} a samy prekračujú limit, takže nech ich vykážete kedykoľvek, niečo sa strhne. Vykážte teraz len tento kurz a zvyšné {n} ({rest}) v nasledujúcom výplatnom období.',
+      other: 'Záznamy demonstration z kurzu {code} dajú spolu {amount} a samy prekračujú limit, takže nech ich vykážete kedykoľvek, niečo sa strhne. Vykážte teraz len tento kurz a zvyšných {n} ({rest}) v nasledujúcom výplatnom období.',
+    },
+    bigOnlyCourse: 'Záznamy demonstration z kurzu {code} dajú spolu {amount} a samy prekračujú limit, takže nech ich vykážete kedykoľvek, strhne sa asi {cut}. Vykážte celý kurz naraz.',
+    allCut: {
+      one: 'Vykážte ho teraz: {amount}. To prekračuje limit, takže sa strhne asi {cut}.',
+      few: 'Vykážte teraz všetky {n}: {amount}. To prekračuje limit, takže sa strhne asi {cut}.',
+      other: 'Vykážte teraz všetkých {n}: {amount}. To prekračuje limit, takže sa strhne asi {cut}.',
+    },
+    courseNote: 'Záznamy demonstration s rovnakým kódom kurzu zostávajú spolu: celý kurz v tom istom výplatnom období, nikdy rozdelený do dvoch.',
+    courseForced: {
+      one: 'Časť kurzu {code} je už v tomto výplatnom období vykázaná, takže aj jeho druhý záznam patrí do tohto obdobia.',
+      few: 'Časť kurzu {code} je už v tomto výplatnom období vykázaná, takže aj jeho zvyšné {n} záznamy patria do tohto obdobia.',
+      other: 'Časť kurzu {code} je už v tomto výplatnom období vykázaná, takže aj jeho zvyšných {n} záznamov patrí do tohto obdobia.',
+    },
   });
 
   add('hu', {
@@ -2561,6 +2869,17 @@
     pastPrsi: 'A PRSI ({prsi}) nem jár vissza.',
     pastBetter: 'Ha ebben a fizetési időszakban csak {limit} összegig számolt volna el, a többit pedig a következőben, ebből a bérből semmit sem vontak volna le.',
     pastList: { one: 'Az ebben a fizetési időszakban elszámolt bejegyzés mutatása', other: 'Az ebben a fizetési időszakban elszámolt {n} bejegyzés mutatása' },
+    bigCourse: {
+      one: 'A kurzus ({code}) demonstration bejegyzései együtt {amount} összeget tesznek ki, és már egymagukban túllépik a határt, így bármikor számolja el őket, valamennyi levonásra kerül. Most csak ezt a kurzust számolja el, a másik bejegyzést ({rest}) pedig a következő fizetési időszakban.',
+      other: 'A kurzus ({code}) demonstration bejegyzései együtt {amount} összeget tesznek ki, és már egymagukban túllépik a határt, így bármikor számolja el őket, valamennyi levonásra kerül. Most csak ezt a kurzust számolja el, a többi {n} bejegyzést ({rest}) pedig a következő fizetési időszakban.',
+    },
+    bigOnlyCourse: 'A kurzus ({code}) demonstration bejegyzései együtt {amount} összeget tesznek ki, és már egymagukban túllépik a határt, így bármikor számolja el őket, kb. {cut} levonásra kerül. Az egész kurzust egyszerre számolja el.',
+    allCut: { one: 'Számolja el most: {amount}. Ez túllépi a határt, így kb. {cut} levonásra kerül.', other: 'Számolja el most mindet ({n} db): {amount}. Ez túllépi a határt, így kb. {cut} levonásra kerül.' },
+    courseNote: 'Az azonos kurzuskódú demonstration bejegyzések együtt maradnak: egy kurzus mindig ugyanabba a fizetési időszakba kerül, sosem oszlik meg kettő között.',
+    courseForced: {
+      one: 'A kurzus ({code}) egy részét már elszámolta ebben a fizetési időszakban, így a másik bejegyzése is ebbe az időszakba kerül.',
+      other: 'A kurzus ({code}) egy részét már elszámolta ebben a fizetési időszakban, így a többi {n} bejegyzése is ebbe az időszakba kerül.',
+    },
   });
 
   add('ro', {
@@ -2661,6 +2980,23 @@
       one: 'Arată înregistrarea raportată în această perioadă de plată',
       few: 'Arată cele {n} înregistrări raportate în această perioadă de plată',
       other: 'Arată cele {n} de înregistrări raportate în această perioadă de plată',
+    },
+    bigCourse: {
+      one: 'Înregistrările demonstration pentru {code} ajung împreună la {amount} și depășesc singure limita, așa că se reține ceva oricând le-ați raporta. Raportați acum doar acest curs, iar cealaltă înregistrare ({rest}) în perioada de plată următoare.',
+      few: 'Înregistrările demonstration pentru {code} ajung împreună la {amount} și depășesc singure limita, așa că se reține ceva oricând le-ați raporta. Raportați acum doar acest curs, iar celelalte {n} ({rest}) în perioada de plată următoare.',
+      other: 'Înregistrările demonstration pentru {code} ajung împreună la {amount} și depășesc singure limita, așa că se reține ceva oricând le-ați raporta. Raportați acum doar acest curs, iar celelalte {n} ({rest}) în perioada de plată următoare.',
+    },
+    bigOnlyCourse: 'Înregistrările demonstration pentru {code} ajung împreună la {amount} și depășesc singure limita, așa că se rețin circa {cut} oricând le-ați raporta. Raportați tot cursul deodată.',
+    allCut: {
+      one: 'Raportați-o acum: {amount}. Asta depășește limita, așa că se rețin circa {cut}.',
+      few: 'Raportați acum toate cele {n}: {amount}. Asta depășește limita, așa că se rețin circa {cut}.',
+      other: 'Raportați acum toate cele {n}: {amount}. Asta depășește limita, așa că se rețin circa {cut}.',
+    },
+    courseNote: 'Înregistrările demonstration cu același cod de curs rămân împreună: tot cursul în aceeași perioadă de plată, niciodată împărțit în două.',
+    courseForced: {
+      one: 'O parte din cursul {code} este deja raportată în această perioadă de plată, așa că și cealaltă înregistrare a lui merge în această perioadă.',
+      few: 'O parte din cursul {code} este deja raportată în această perioadă de plată, așa că și celelalte {n} înregistrări ale lui merg în această perioadă.',
+      other: 'O parte din cursul {code} este deja raportată în această perioadă de plată, așa că și celelalte {n} de înregistrări ale lui merg în această perioadă.',
     },
   });
 
@@ -2777,6 +3113,26 @@
       many: 'Показать {n} записей, заявленных в этом расчётном периоде',
       other: 'Показать записи, заявленные в этом расчётном периоде ({n})',
     },
+    bigCourse: {
+      one: 'Записи demonstration по курсу {code} вместе дают {amount} и сами по себе превышают лимит, поэтому когда бы вы их ни заявили, что-то удержат. Сейчас заявите только этот курс, а оставшуюся {n} запись ({rest}) — в следующем расчётном периоде.',
+      few: 'Записи demonstration по курсу {code} вместе дают {amount} и сами по себе превышают лимит, поэтому когда бы вы их ни заявили, что-то удержат. Сейчас заявите только этот курс, а оставшиеся {n} записи ({rest}) — в следующем расчётном периоде.',
+      many: 'Записи demonstration по курсу {code} вместе дают {amount} и сами по себе превышают лимит, поэтому когда бы вы их ни заявили, что-то удержат. Сейчас заявите только этот курс, а оставшиеся {n} записей ({rest}) — в следующем расчётном периоде.',
+      other: 'Записи demonstration по курсу {code} вместе дают {amount} и сами по себе превышают лимит, поэтому когда бы вы их ни заявили, что-то удержат. Сейчас заявите только этот курс, а остальные записи ({n}; {rest}) — в следующем расчётном периоде.',
+    },
+    bigOnlyCourse: 'Записи demonstration по курсу {code} вместе дают {amount} и сами по себе превышают лимит, поэтому когда бы вы их ни заявили, удержат около {cut}. Заявите весь курс сразу.',
+    allCut: {
+      one: 'Заявите сейчас {n} запись: {amount}. Это больше лимита, поэтому удержат около {cut}.',
+      few: 'Заявите сейчас все {n} записи: {amount}. Это больше лимита, поэтому удержат около {cut}.',
+      many: 'Заявите сейчас все {n} записей: {amount}. Это больше лимита, поэтому удержат около {cut}.',
+      other: 'Заявите сейчас все записи ({n}): {amount}. Это больше лимита, поэтому удержат около {cut}.',
+    },
+    courseNote: 'Записи demonstration с одним кодом курса держатся вместе: весь курс в одном расчётном периоде, никогда не делится на два.',
+    courseForced: {
+      one: 'Часть курса {code} уже заявлена в этом расчётном периоде, поэтому оставшаяся {n} запись тоже идёт в этот период.',
+      few: 'Часть курса {code} уже заявлена в этом расчётном периоде, поэтому оставшиеся {n} записи тоже идут в этот период.',
+      many: 'Часть курса {code} уже заявлена в этом расчётном периоде, поэтому оставшиеся {n} записей тоже идут в этот период.',
+      other: 'Часть курса {code} уже заявлена в этом расчётном периоде, поэтому остальные записи ({n}) тоже идут в этот период.',
+    },
   });
 
   add('uk', {
@@ -2892,6 +3248,26 @@
       many: 'Показати {n} записів, заявлених у цьому розрахунковому періоді',
       other: 'Показати записи, заявлені в цьому розрахунковому періоді ({n})',
     },
+    bigCourse: {
+      one: 'Записи demonstration з курсу {code} разом дають {amount} і самі по собі перевищують ліміт, тож коли б ви їх не заявили, щось утримають. Зараз заявіть лише цей курс, а ще {n} запис ({rest}) — у наступному розрахунковому періоді.',
+      few: 'Записи demonstration з курсу {code} разом дають {amount} і самі по собі перевищують ліміт, тож коли б ви їх не заявили, щось утримають. Зараз заявіть лише цей курс, а ще {n} записи ({rest}) — у наступному розрахунковому періоді.',
+      many: 'Записи demonstration з курсу {code} разом дають {amount} і самі по собі перевищують ліміт, тож коли б ви їх не заявили, щось утримають. Зараз заявіть лише цей курс, а ще {n} записів ({rest}) — у наступному розрахунковому періоді.',
+      other: 'Записи demonstration з курсу {code} разом дають {amount} і самі по собі перевищують ліміт, тож коли б ви їх не заявили, щось утримають. Зараз заявіть лише цей курс, а решту записів ({n}; {rest}) — у наступному розрахунковому періоді.',
+    },
+    bigOnlyCourse: 'Записи demonstration з курсу {code} разом дають {amount} і самі по собі перевищують ліміт, тож коли б ви їх не заявили, утримають близько {cut}. Заявіть увесь курс разом.',
+    allCut: {
+      one: 'Заявіть зараз {n} запис: {amount}. Це більше за ліміт, тож утримають близько {cut}.',
+      few: 'Заявіть зараз усі {n} записи: {amount}. Це більше за ліміт, тож утримають близько {cut}.',
+      many: 'Заявіть зараз усі {n} записів: {amount}. Це більше за ліміт, тож утримають близько {cut}.',
+      other: 'Заявіть зараз усі записи ({n}): {amount}. Це більше за ліміт, тож утримають близько {cut}.',
+    },
+    courseNote: 'Записи demonstration з однаковим кодом курсу тримаються разом: увесь курс в одному розрахунковому періоді, ніколи не ділиться на два.',
+    courseForced: {
+      one: 'Частину курсу {code} уже заявлено в цьому розрахунковому періоді, тож ще {n} запис теж іде в цей період.',
+      few: 'Частину курсу {code} уже заявлено в цьому розрахунковому періоді, тож ще {n} записи теж ідуть у цей період.',
+      many: 'Частину курсу {code} уже заявлено в цьому розрахунковому періоді, тож ще {n} записів теж ідуть у цей період.',
+      other: 'Частину курсу {code} уже заявлено в цьому розрахунковому періоді, тож решта записів ({n}) теж іде в цей період.',
+    },
   });
 
   add('bg', {
@@ -2969,6 +3345,17 @@
     pastPrsi: 'PRSI ({prsi}) не се възстановява.',
     pastBetter: 'Ако в този период на заплащане бяхте отчели само до {limit}, а останалото в следващия, от това заплащане нямаше да бъде удържано нищо.',
     pastList: { one: 'Показване на записа, отчетен в този период на заплащане', other: 'Показване на записите, отчетени в този период на заплащане ({n})' },
+    bigCourse: {
+      one: 'Записите demonstration за курса {code} заедно правят {amount} и сами по себе са над лимита, така че нещо ще бъде удържано, когато и да ги отчетете. Отчетете сега само този курс, а другия запис ({rest}) – в следващия период на заплащане.',
+      other: 'Записите demonstration за курса {code} заедно правят {amount} и сами по себе са над лимита, така че нещо ще бъде удържано, когато и да ги отчетете. Отчетете сега само този курс, а останалите {n} ({rest}) – в следващия период на заплащане.',
+    },
+    bigOnlyCourse: 'Записите demonstration за курса {code} заедно правят {amount} и сами по себе са над лимита, така че ще бъдат удържани около {cut}, когато и да ги отчетете. Отчетете целия курс наведнъж.',
+    allCut: { one: 'Отчетете го сега: {amount}. Това е над лимита, така че ще бъдат удържани около {cut}.', other: 'Отчетете всички {n} сега: {amount}. Това е над лимита, така че ще бъдат удържани около {cut}.' },
+    courseNote: 'Записите demonstration с еднакъв код на курса остават заедно: целият курс в един и същ период на заплащане, никога разделен на два.',
+    courseForced: {
+      one: 'Част от курса {code} вече е отчетена в този период на заплащане, затова и другият му запис отива в този период.',
+      other: 'Част от курса {code} вече е отчетена в този период на заплащане, затова и останалите му {n} записа отиват в този период.',
+    },
   });
 
   add('hr', {
@@ -3066,6 +3453,23 @@
       few: 'Prikaži {n} unosa prijavljena u ovom obračunskom razdoblju',
       other: 'Prikaži {n} unosa prijavljenih u ovom obračunskom razdoblju',
     },
+    bigCourse: {
+      one: 'Unosi demonstration za kolegij {code} zajedno iznose {amount} i sami prelaze ograničenje, pa će se nešto odbiti kad god ih prijavite. Sada prijavite samo taj kolegij, a još {n} unos ({rest}) u sljedećem obračunskom razdoblju.',
+      few: 'Unosi demonstration za kolegij {code} zajedno iznose {amount} i sami prelaze ograničenje, pa će se nešto odbiti kad god ih prijavite. Sada prijavite samo taj kolegij, a preostala {n} unosa ({rest}) u sljedećem obračunskom razdoblju.',
+      other: 'Unosi demonstration za kolegij {code} zajedno iznose {amount} i sami prelaze ograničenje, pa će se nešto odbiti kad god ih prijavite. Sada prijavite samo taj kolegij, a preostalih {n} unosa ({rest}) u sljedećem obračunskom razdoblju.',
+    },
+    bigOnlyCourse: 'Unosi demonstration za kolegij {code} zajedno iznose {amount} i sami prelaze ograničenje, pa će se odbiti oko {cut} kad god ih prijavite. Prijavite cijeli kolegij odjednom.',
+    allCut: {
+      one: 'Prijavite sada {n} unos: {amount}. To prelazi ograničenje, pa će se odbiti oko {cut}.',
+      few: 'Prijavite sada sva {n} unosa: {amount}. To prelazi ograničenje, pa će se odbiti oko {cut}.',
+      other: 'Prijavite sada svih {n} unosa: {amount}. To prelazi ograničenje, pa će se odbiti oko {cut}.',
+    },
+    courseNote: 'Unosi demonstration s istom šifrom kolegija ostaju zajedno: cijeli kolegij u istom obračunskom razdoblju, nikad podijeljen na dva.',
+    courseForced: {
+      one: 'Dio kolegija {code} već je prijavljen u ovom obračunskom razdoblju, pa i još {n} unos ide u ovo razdoblje.',
+      few: 'Dio kolegija {code} već je prijavljen u ovom obračunskom razdoblju, pa i preostala {n} unosa idu u ovo razdoblje.',
+      other: 'Dio kolegija {code} već je prijavljen u ovom obračunskom razdoblju, pa i preostalih {n} unosa ide u ovo razdoblje.',
+    },
   });
 
   add('el', {
@@ -3143,6 +3547,17 @@
     pastPrsi: 'Το PRSI ({prsi}) δεν επιστρέφεται.',
     pastBetter: 'Αν είχατε δηλώσει σε αυτή την περίοδο μισθοδοσίας μόνο έως {limit} και τα υπόλοιπα στην επόμενη, δεν θα είχε κρατηθεί τίποτα από αυτή την αμοιβή.',
     pastList: { one: 'Εμφάνιση της καταχώρισης που δηλώθηκε σε αυτή την περίοδο μισθοδοσίας', other: 'Εμφάνιση των {n} καταχωρίσεων που δηλώθηκαν σε αυτή την περίοδο μισθοδοσίας' },
+    bigCourse: {
+      one: 'Οι καταχωρίσεις demonstration του μαθήματος {code} φτάνουν μαζί τα {amount} και ξεπερνούν μόνες τους το όριο, οπότε κάτι θα κρατηθεί όποτε κι αν τις δηλώσετε. Δηλώστε τώρα μόνο αυτό το μάθημα και την άλλη καταχώριση ({rest}) την επόμενη περίοδο μισθοδοσίας.',
+      other: 'Οι καταχωρίσεις demonstration του μαθήματος {code} φτάνουν μαζί τα {amount} και ξεπερνούν μόνες τους το όριο, οπότε κάτι θα κρατηθεί όποτε κι αν τις δηλώσετε. Δηλώστε τώρα μόνο αυτό το μάθημα και τις άλλες {n} ({rest}) την επόμενη περίοδο μισθοδοσίας.',
+    },
+    bigOnlyCourse: 'Οι καταχωρίσεις demonstration του μαθήματος {code} φτάνουν μαζί τα {amount} και ξεπερνούν μόνες τους το όριο, οπότε θα κρατηθούν περίπου {cut} όποτε κι αν τις δηλώσετε. Δηλώστε όλο το μάθημα μαζί.',
+    allCut: { one: 'Δηλώστε τη τώρα: {amount}. Αυτό ξεπερνά το όριο, οπότε θα κρατηθούν περίπου {cut}.', other: 'Δηλώστε και τις {n} τώρα: {amount}. Αυτό ξεπερνά το όριο, οπότε θα κρατηθούν περίπου {cut}.' },
+    courseNote: 'Οι καταχωρίσεις demonstration με τον ίδιο κωδικό μαθήματος μένουν μαζί: όλο το μάθημα στην ίδια περίοδο μισθοδοσίας, ποτέ μοιρασμένο σε δύο.',
+    courseForced: {
+      one: 'Μέρος του μαθήματος {code} έχει ήδη δηλωθεί σε αυτή την περίοδο μισθοδοσίας, οπότε και η άλλη καταχώρισή του μπαίνει σε αυτή την περίοδο.',
+      other: 'Μέρος του μαθήματος {code} έχει ήδη δηλωθεί σε αυτή την περίοδο μισθοδοσίας, οπότε και οι άλλες {n} καταχωρίσεις του μπαίνουν σε αυτή την περίοδο.',
+    },
   });
 
   add('tr', {
@@ -3220,5 +3635,16 @@
     pastPrsi: 'PRSI ({prsi}) iade edilmez.',
     pastBetter: 'Bu ödeme döneminde yalnızca {limit} tutarına kadar bildirip kalanını sonrakine bıraksaydınız, bu ücretten hiçbir şey kesilmezdi.',
     pastList: { one: 'Bu ödeme döneminde bildirilen kaydı göster', other: 'Bu ödeme döneminde bildirilen {n} kaydı göster' },
+    bigCourse: {
+      one: '{code} dersinin demonstration kayıtları birlikte {amount} ediyor ve tek başına sınırı aşıyor, bu yüzden ne zaman bildirirseniz bildirin bir miktar kesilir. Şimdi yalnızca bu dersi, diğer kaydı ({rest}) ise bir sonraki ödeme döneminde bildirin.',
+      other: '{code} dersinin demonstration kayıtları birlikte {amount} ediyor ve tek başına sınırı aşıyor, bu yüzden ne zaman bildirirseniz bildirin bir miktar kesilir. Şimdi yalnızca bu dersi, diğer {n} kaydı ({rest}) ise bir sonraki ödeme döneminde bildirin.',
+    },
+    bigOnlyCourse: '{code} dersinin demonstration kayıtları birlikte {amount} ediyor ve tek başına sınırı aşıyor, bu yüzden ne zaman bildirirseniz bildirin yaklaşık {cut} kesilir. Dersin tamamını birlikte bildirin.',
+    allCut: { one: 'Şimdi bildirin: {amount}. Bu sınırı aşıyor, bu yüzden yaklaşık {cut} kesilir.', other: '{n} kaydın hepsini şimdi bildirin: {amount}. Bu sınırı aşıyor, bu yüzden yaklaşık {cut} kesilir.' },
+    courseNote: 'Aynı ders koduna sahip demonstration kayıtları birlikte tutulur: dersin tamamı aynı ödeme döneminde, asla ikiye bölünmez.',
+    courseForced: {
+      one: '{code} dersinin bir kısmı bu ödeme döneminde zaten bildirildi, bu yüzden diğer kaydı da bu döneme girer.',
+      other: '{code} dersinin bir kısmı bu ödeme döneminde zaten bildirildi, bu yüzden kalan {n} kaydı da bu döneme girer.',
+    },
   });
 })();
