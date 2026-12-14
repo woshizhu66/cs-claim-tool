@@ -1,0 +1,53 @@
+/* 日历上的快捷操作（quick.js）：右键菜单、复制以后的提示条、拖动时的样子 */
+
+/* 右键（长按）菜单 */
+.ctx-menu {
+  position: fixed; z-index: 60;
+  min-width: 210px; max-width: min(320px, calc(100vw - 16px));
+  padding: 5px;
+  border-radius: var(--radius);
+  background: var(--dialog-bg, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 16px 40px -14px rgba(0, 0, 0, .6);
+}
+.ctx-head {
+  padding: 6px 10px 7px;
+  font-size: 11.5px; color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.ctx-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; padding: 7px 10px;
+  border: 0; border-radius: 2px; background: none;
+  font-size: 13.5px; text-align: start;
+}
+.ctx-menu button:hover, .ctx-menu button:focus-visible { background: var(--accent-soft); color: var(--accent-ink); outline: none; }
+.ctx-menu button.is-danger { color: var(--danger); }
+.ctx-menu button.is-danger:hover, .ctx-menu button.is-danger:focus-visible { background: var(--danger-soft); color: var(--danger); }
+.ctx-menu kbd { font: 500 11px var(--mono); color: var(--muted); }
+.ctx-menu hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--line); }
+
+/* 复制 / 剪切以后：日历上面的提示条，这时点哪一天就粘贴到哪一天 */
+.paste-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; padding: 8px 10px 8px 14px;
+  border-radius: var(--radius);
+  background: var(--accent-soft); color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+  font-size: 13.5px;
+}
+.paste-bar[hidden] { display: none; }
+.paste-bar svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.paste-text { flex: 1; min-width: 0; }
+.paste-cancel { height: 30px; flex: none; }
+#page-calendar.is-pasting :is(.day, .wday) { cursor: copy; }
+#page-calendar.is-pasting :is(.day, .wday):hover { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* 拖动 */
+#page-calendar :is(.chip, .entry) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#page-calendar .is-dragging { opacity: .45; }
+#page-calendar :is(.day, .wday).is-drop {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+}

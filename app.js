@@ -315,6 +315,8 @@
           ...(Number.isInteger(e.lead) && e.lead >= 0 && e.lead <= 43200 ? { lead: e.lead } : {}),
           // 已经在申报网页上交过了（申报统计页的表格里打勾）；没打勾的不存这一项
           ...(e.claimed === true ? { claimed: true } : {}),
+          // 一次「重复」加出来的那几条共用一个 series，可以一起删掉（quick.js）；以前加的没有这一项
+          ...(typeof e.series === 'string' && /^[a-z0-9]{1,24}$/.test(e.series) ? { series: e.series } : {}),
         });
       }
     }
@@ -382,8 +384,10 @@
     group: 'detail',      // 统计页表格：detail | week | month
     range: null,          // 统计页日期范围 { from, to }
     lastType: 'invigilation',
-    filter: '',           // 日历只显示哪一种工作（invigilation / demonstration / correction），空的表示全部
-    claim: 'all',         // 申报统计页只看哪一些：all 全部 | open 未申报 | done 已申报
+    // 日历和申报统计页共用的两个筛选：只看哪一种工作（invigilation / demonstration / correction，空的表示全部），
+    // 只看哪一些（all 全部 | open 未申报 | done 已申报）
+    filter: '',
+    claim: 'all',
   };
 
   /* ================= 计算与格式 ================= */
@@ -507,26 +511,36 @@
     return { start, end: addDays(start, weeks * 7 - 1), weeks };
   }
 
-  // 日历按工作类型筛选：三种工作在不同的网页申报，筛出一种来对着填。格子、周视图和右边的工资合计都只算这一种
-  const onlyShown = list => (ui.filter ? list.filter(e => e.type === ui.filter) : list);
-  // 筛选时合计卡片的标题后面带上是哪一种，免得看成全部的工资
-  const filterTitle = title => (ui.filter ? `${title} · ${TYPES[ui.filter].label}` : title);
+  // 按工作类型、申报状态筛选（日历和申报统计页共用）：三种工作在不同的网页申报，筛出一种来对着填。
+  // 格子、周视图、右边的工资合计、统计卡片和表格都只算筛出来的
+  const byType = list => (ui.filter ? list.filter(e => e.type === ui.filter) : list);
+  const onlyShown = list => byClaim(byType(list));
+  // 筛选时合计卡片的标题后面带上筛的是什么，免得看成全部的工资
+  const filterTitle = title => [title, ui.filter ? TYPES[ui.filter].label : '', ui.claim === 'all' ? '' : t(`clm.${ui.claim}`)]
+    .filter(Boolean).join(' · ');
 
-  // 筛选按钮：哪个按下了，以及这个月 / 这一周（list）里每一种有几条记录
-  function renderFilter(list) {
-    $$('#page-calendar [data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter)));
-    const n = { '': list.length };
+  // 筛选按钮（page 是日历或申报统计页）：哪个按下了，以及这段时间（list）里各有几条。
+  // 类型按钮的数字按现在选的申报状态数，申报状态按钮的数字按现在选的类型数
+  function renderFilters(page, list) {
+    const claimed = byClaim(list);
+    const n = { '': claimed.length };
     for (const k of TYPE_KEYS) n[k] = 0;
-    for (const e of list) n[e.type]++;
-    $$('#page-calendar [data-flt-n]').forEach(el => {
-      const c = n[el.dataset.fltN];
-      el.textContent = c ? String(c) : '';
-    });
+    for (const e of claimed) n[e.type]++;
+    for (const b of $$('[data-filter]', page)) b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter));
+    for (const el of $$('[data-flt-n]', page)) el.textContent = n[el.dataset.fltN] ? String(n[el.dataset.fltN]) : '';
+    const typed = byType(list);
+    const done = typed.filter(isClaimed).length;
+    const c = { all: typed.length, open: typed.length - done, done };
+    for (const b of $$('[data-claim-view]', page)) {
+      b.setAttribute('aria-pressed', String(b.dataset.claimView === ui.claim));
+      const el = $('.flt-n', b);
+      if (el) el.textContent = c[b.dataset.claimView] ? String(c[b.dataset.claimView]) : '';
+    }
   }
 
   function setFilter(type) {
     ui.filter = TYPES[type] ? type : '';
-    renderCalendar();
+    refresh();
   }
 
   function renderCalendar() {
@@ -542,7 +556,7 @@
     const T = TYPES[e.type];
     const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), noteLabel(e.note), e.location, isClaimed(e) ? t('clm.done') : '']
       .filter(Boolean).join(' · ');
-    return `<button type="button" class="chip t-${e.type}${isClaimed(e) ? ' is-claimed' : ''}" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
+    return `<button type="button" class="chip t-${e.type}${isClaimed(e) ? ' is-claimed' : ''}" draggable="true" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
       `<span class="chip-name">${T.short}</span><span class="chip-qty">${fmtQty(e.type, qtyOf(e))}</span></button>`;
   }
 
@@ -551,13 +565,17 @@
     const time = timeLabel(e);
     const detail = e.type === 'correction' ? `<small>${esc(scriptsLabel(e))}</small>` : '';
     const note = [noteLabel(e.note), e.location].filter(Boolean).join(' · ');
-    return `<button type="button" class="entry t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
+    const done = isClaimed(e);
+    // 右边一个勾：点一下标为已申报 / 改回未申报，不用打开编辑
+    return `<div class="entry-wrap"><button type="button" class="entry t-${e.type}" draggable="true" data-action="edit" data-id="${esc(e.id)}">` +
       `<span class="entry-time${time ? '' : ' is-empty'}">${time || esc(t('cal.noTime'))}</span>` +
-      `<span class="entry-main"><span class="entry-type">${T.label}` +
-      (isClaimed(e) ? `<span class="tag-claimed">${esc(t('clm.done'))}</span>` : '') + `</span>` +
+      `<span class="entry-main"><span class="entry-type">${T.label}</span>` +
       (note ? `<span class="entry-note">${esc(note)}</span>` : '') + `</span>` +
       `<span class="entry-qty">${fmtQty(e.type, qtyOf(e))}${detail}</span>` +
-      `<span class="entry-pay">${esc(fmtMoney(payOf(e)))}</span></button>`;
+      `<span class="entry-pay">${esc(fmtMoney(payOf(e)))}</span></button>` +
+      `<button type="button" class="entry-tick${done ? ' is-on' : ''}" data-action="toggle-claim" data-id="${esc(e.id)}"` +
+      ` aria-pressed="${done}" aria-label="${esc(t('clm.done'))}" title="${esc(t(done ? 'qk.untick' : 'qk.tick'))}">` +
+      `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button></div>`;
   }
 
   function summaryCard(title, entries) {
@@ -584,7 +602,7 @@
   function renderMonth() {
     const first = monthStart(ui.cursor), last = monthEnd(ui.cursor);
     const { start, end, weeks } = visibleRange();
-    renderFilter(between(ymd(first), ymd(last)));
+    renderFilters($('#page-calendar'), between(ymd(first), ymd(last)));
     const all = onlyShown(between(ymd(start), ymd(end)));
     const byDate = groupByDate(all);
     const todayKey = ymd(today());
@@ -654,7 +672,7 @@
   function renderWeek() {
     const { start: mon, end: sun } = visibleRange();
     const week = between(ymd(mon), ymd(sun));
-    renderFilter(week);
+    renderFilters($('#page-calendar'), week);
     const list = onlyShown(week);
     const byDate = groupByDate(list);
     const todayKey = ymd(today());
@@ -673,7 +691,7 @@
         if (h) tags += `<span class="ucd-tag p-hol" title="${esc(holidayTag(h))}">${esc(h.name)}</span>`;
         if (tags) tags = `<span class="wday-tags">${tags}</span>`;
       }
-      rows += `<div class="wday${isToday ? ' is-today' : ''}">` +
+      rows += `<div class="wday${isToday ? ' is-today' : ''}" data-date="${key}">` +
         `<div class="wday-date"><span class="wday-name">${esc(WEEKDAYS[i])}${isToday ? `<i>${esc(t('cal.today'))}</i>` : ''}</span>` +
         `<span class="wday-num">${esc(md(d))}</span>${tags}</div>` +
         `<div class="wday-body">${items.map(entryRow).join('')}` +
@@ -805,6 +823,7 @@
     if (name === 'this-week') { a = mondayOf(td); b = addDays(a, 6); }
     else if (name === 'last-week') { a = addDays(mondayOf(td), -7); b = addDays(a, 6); }
     else if (name === 'last-month') { a = new Date(td.getFullYear(), td.getMonth() - 1, 1); b = monthEnd(a); }
+    else if (name === 'two-months') { a = new Date(td.getFullYear(), td.getMonth() - 1, 1); b = monthEnd(td); }   // 上月 1 号到本月底
     else if (name === 'all' && state.entries.length) {
       const dates = state.entries.map(e => e.date).sort();
       return { from: dates[0], to: dates[dates.length - 1] };
@@ -883,14 +902,15 @@
       p, s: summarize(list.filter(e => e.date >= p.from && e.date <= p.to)),
     }));
     if (groups.length > 60) groups = groups.filter(g => g.s.n);   // 范围很长时只列有记录的
+    const keys = ui.filter ? [ui.filter] : TYPE_KEYS;    // 筛了一种工作时只列这一种
     const cell = (k, b) => `<td class="r num${b.qty ? '' : ' zero'}">${fmtQty(k, b.qty)}</td>`;
     const rows = groups.map(g => `<tr><td>${esc(g.p.label)}</td><td class="num muted">${g.p.span}</td>` +
-      TYPE_KEYS.map(k => cell(k, g.s.byType[k])).join('') +
+      keys.map(k => cell(k, g.s.byType[k])).join('') +
       `<td class="r num${g.s.n ? '' : ' zero'}">${esc(fmtMoney(g.s.total))}</td></tr>`).join('');
     return `<table class="table"><thead><tr><th>${esc(t(kind === 'week' ? 'th.week' : 'th.month'))}</th><th>${esc(t('th.span'))}</th>` +
-      TYPE_KEYS.map(k => `<th class="r">${TYPES[k].label}</th>`).join('') + `<th class="r">${esc(t('th.pay'))}</th></tr></thead>` +
+      keys.map(k => `<th class="r">${TYPES[k].label}</th>`).join('') + `<th class="r">${esc(t('th.pay'))}</th></tr></thead>` +
       `<tbody>${rows}</tbody><tfoot><tr><td colspan="2">${esc(t('th.total'))}</td>` +
-      TYPE_KEYS.map(k => `<td class="r num">${fmtQty(k, s.byType[k].qty)}</td>`).join('') +
+      keys.map(k => `<td class="r num">${fmtQty(k, s.byType[k].qty)}</td>`).join('') +
       `<td class="r num">${esc(fmtMoney(s.total))}</td></tr></tfoot></table>`;
   }
 
@@ -909,13 +929,14 @@
       b.setAttribute('aria-pressed', String(p.from === from && p.to === to));
     }
 
-    renderClaimSeg([]);
+    const page = $('#page-stats');
+    renderFilters(page, []);
     if (!isDate(from) || !isDate(to)) { body.innerHTML = `<div class="card empty">${esc(t('stats.pick'))}</div>`; return; }
     if (from > to) { body.innerHTML = `<div class="card empty">${esc(t('stats.bad'))}</div>`; return; }
 
     const all = between(from, to);
-    renderClaimSeg(all);
-    const list = byClaim(all);
+    renderFilters(page, all);
+    const list = onlyShown(all);
     const s = summarize(list);
     // 选「全部」时，每张卡片下面分开写已申报 / 未申报各多少、多少钱
     const split = ui.claim === 'all' && list.length
@@ -929,7 +950,7 @@
     const days = dayDiff(parseYmd(from), parseYmd(to)) + 1;
     const meta = t('stats.meta', { days: t('stats.days', { n: days }), entries: t('cal.records', { n: list.length }) });
 
-    const tiles = TYPE_KEYS.map(k => {
+    const tiles = (ui.filter ? [ui.filter] : TYPE_KEYS).map(k => {
       const b = s.byType[k], T = TYPES[k];
       const count = k === 'correction'
         ? t('stats.scripts', { n: fmtNum(b.scripts), count: b.scripts })
@@ -945,9 +966,13 @@
     }).join('');
 
     // 没有记录时：这段时间本来有记录、只是被「未申报 / 已申报」筛掉了的，说清楚是哪一种
-    const emptyKey = all.length && ui.claim !== 'all' ? (ui.claim === 'open' ? 'clm.emptyOpen' : 'clm.emptyDone') : 'stats.empty';
+    // 这种工作这段时间一条也没有时也说清楚
+    const typed = byType(all);
+    const empty = !all.length ? t('stats.empty')
+      : !typed.length ? t('qk.noneType', { type: TYPES[ui.filter].label })
+        : t(ui.claim === 'open' ? 'clm.emptyOpen' : 'clm.emptyDone');
     const table = !list.length
-      ? `<div class="empty">${esc(t(emptyKey))}</div>`
+      ? `<div class="empty">${esc(empty)}</div>`
       : `<div class="table-wrap">${ui.group === 'detail' ? detailTable(list, s) : groupTable(ui.group, list, s, from, to)}</div>`;
 
     const seg = [['detail', 'group.detail'], ['week', 'group.week'], ['month', 'group.month']].map(([k, key]) =>
@@ -970,17 +995,6 @@
     if (head) head.indeterminate = !head.checked && list.some(isClaimed);
   }
 
-  // 「全部 / 未申报 / 已申报」：哪个按下了，以及这段时间里各有几条
-  function renderClaimSeg(all) {
-    const done = all.filter(isClaimed).length;
-    const n = { all: all.length, open: all.length - done, done };
-    for (const b of $$('#page-stats [data-claim-view]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.claimView === ui.claim));
-      const c = $('.flt-n', b);
-      if (c) c.textContent = n[b.dataset.claimView] ? String(n[b.dataset.claimView]) : '';
-    }
-  }
-
   // 打勾标为已申报 / 取消。bulk：表头那个勾，一次改列出来的全部，并提示改了几条
   function setClaimed(ids, on, bulk = false) {
     const want = new Set(ids);
@@ -992,20 +1006,21 @@
       n++;
     });
     if (n) save();
-    const id = bulk ? null : ids[0];
-    renderStats();
-    // 重画换掉了勾选框：键盘焦点放回同一个（那一行被筛掉了就算了）
-    const box = bulk ? $('#stats-body [data-action="claim-all"]')
-      : $$('#stats-body [data-action="claim"]').find(x => x.dataset.id === id);
+    // 重画会换掉按下的那个勾：键盘焦点放回同一个（那一条被筛掉了就算了）
+    const a = document.activeElement;
+    const key = a && a.dataset && a.dataset.action ? [a.dataset.action, a.dataset.id] : null;
+    refresh();
+    const box = key && $$(`[data-action="${key[0]}"]`).find(x => x.dataset.id === key[1]);
     if (box) box.focus();
     if (bulk && n) toast(t(on ? 'clm.toastDone' : 'clm.toastOpen', { n }));
+    return n;
   }
 
   function summaryText() {
     const { from, to } = ui.range;
-    const s = summarize(byClaim(between(from, to)));
-    const lines = [t('sum.period', { from, to }) + (ui.claim === 'all' ? '' : ` · ${t(`clm.${ui.claim}`)}`)];
-    for (const k of TYPE_KEYS) {
+    const s = summarize(onlyShown(between(from, to)));
+    const lines = [filterTitle(t('sum.period', { from, to }))];
+    for (const k of ui.filter ? [ui.filter] : TYPE_KEYS) {
       const b = s.byType[k];
       const extra = k === 'correction' ? t('sum.scripts', { n: fmtNum(b.scripts), count: b.scripts }) : '';
       lines.push(t('sum.line', { type: TYPES[k].label, qty: fmtQty(k, b.qty), extra, pay: fmtMoney(b.pay) }));
@@ -1044,7 +1059,7 @@
 
   function exportCsv() {
     const { from, to } = ui.range;
-    const list = byClaim(between(from, to));
+    const list = onlyShown(between(from, to));
     if (!list.length) return toast(t('toast.csvNone'));
     const cell = v => {
       let s = String(v);
@@ -1591,6 +1606,7 @@
     fillList('location', 'location-list');
     refreshDialogText();
     dlg.showModal();
+    document.dispatchEvent(new CustomEvent('claim:entry', { detail: { id: editingId } }));   // quick.js 据此显示「删除全部重复」
     // 默认焦点会落在右上角的关闭按钮上，按回车就把弹窗关了；改为落在工作类型上
     const checked = $('input[name="type"]:checked', form);
     if (checked) checked.focus();
@@ -1704,6 +1720,7 @@
     const prevEntry = editingId ? state.entries.find(x => x.id === editingId) : null;
     const lead = leadUI ? leadUI.get() : (prevEntry ? prevEntry.lead : undefined);
     if (Number.isInteger(lead)) entry.lead = lead;
+    if (prevEntry && prevEntry.series) entry.series = prevEntry.series;   // 改的是一次重复里的一条：还算在那一组里
     if (type === 'correction') {
       entry.count = num(f.count.value);
       entry.weight = num(f.weight.value);
@@ -1735,6 +1752,7 @@
     } else {
       state.entries.push(entry);
       added = 1;
+      if (more.length) entry.series = uid();          // 这一次重复加出来的几条共用一个 series，以后可以一起删
       const { claimed: _done, ...copy } = entry;   // 重复出来的那几次还没申报，不跟着打勾
       for (const date of more) {
         state.entries.push({ ...copy, id: uid(), date });
@@ -1742,7 +1760,9 @@
       }
     }
     ui.lastType = type;
-    if (ui.filter && ui.filter !== type) ui.filter = '';   // 存的这一条被筛选藏起来了：改回显示全部，免得以为没存上
+    // 存的这一条被筛选藏起来了：改回显示全部，免得以为没存上
+    if (ui.filter && ui.filter !== type) ui.filter = '';
+    if (ui.claim !== 'all' && (ui.claim === 'done') !== isClaimed(entry)) ui.claim = 'all';
     save();
 
     // 保存的日期不在当前画面里时，把日历翻过去
@@ -1784,12 +1804,22 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  // action：{ label, run } 时提示条里多一个按钮（例如「撤销」），停留久一点
+  function toast(msg, action) {
     const el = $('#toast');
     el.textContent = msg;
+    if (action) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'toast-act';
+      b.textContent = action.label;
+      b.addEventListener('click', () => { el.classList.remove('is-on'); action.run(); });
+      el.appendChild(b);
+    }
+    el.classList.toggle('has-act', !!action);
     el.classList.add('is-on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-on'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('is-on'), action ? 7000 : 2400);
   }
 
   /* ================= 页面切换与事件 ================= */
@@ -1820,7 +1850,7 @@
     if (d.tab) return setTab(d.tab);
     if (d.view) return setView(d.view);
     if (d.filter !== undefined) return setFilter(d.filter);
-    if (d.claimView) { ui.claim = d.claimView; return renderStats(); }
+    if (d.claimView) { ui.claim = d.claimView; return refresh(); }
     if (d.preset) { ui.range = preset(d.preset); syncRangeInputs(); return renderStats(); }
     if (d.group) { ui.group = d.group; return renderStats(); }
     if (d.themeSet) return setTheme(d.themeSet);
@@ -1834,7 +1864,18 @@
       case 'add': return openEntry({ date: d.date || null });
       case 'edit': return openEntry({ id: d.id });
       case 'claim': return setClaimed([d.id], el.checked);
-      case 'claim-all': return setClaimed(byClaim(between(ui.range.from, ui.range.to)).map(e => e.id), el.checked, true);
+      case 'claim-all': return setClaimed(onlyShown(between(ui.range.from, ui.range.to)).map(e => e.id), el.checked, true);
+      case 'toggle-claim': {
+        const e = state.entries.find(x => x.id === d.id);
+        return e ? setClaimed([e.id], !isClaimed(e)) : undefined;
+      }
+      // 申报清单：到申报统计页看近两个月还没申报的（类型筛选照旧）
+      case 'claim-list':
+        ui.range = preset('two-months');
+        ui.claim = 'open';
+        ui.group = 'detail';
+        syncRangeInputs();
+        return setTab('stats');
       case 'open-week': return openWeek(d.date);
       case 'delete-entry': return deleteEditing();
       case 'toggle-theme': return setTheme(isDark() ? 'light' : 'dark');
@@ -2219,6 +2260,12 @@
     // 现在 / 某个时刻在设置里选的时区是几点几分（默认跟随这台设备）。其他文件取「现在」一律用 now()
     now, zoned,
     TYPES, between, summarize, qtyOf, payOf, fmtQty, fmtMoney, timeLabel,
+    // 日历上的复制、粘贴、拖动、快速删除（quick.js）用：读记录、整份换掉（存好并重画）、查时间重叠、
+    // 打勾标为已申报、现在编辑弹窗里打开的是哪一条
+    get entries() { return state.entries; },
+    setEntries(list) { state.entries = list; save(); refresh(); },
+    findOverlap, isClaimed, setClaimed, md, openEntry,
+    get editingId() { return editingId; },
     // 申报统计页选的这段时间 { from, to }（税后估算 tax.js 用）
     get range() { return ui.range; },
     get locale() { return locale; },

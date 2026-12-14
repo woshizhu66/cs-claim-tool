@@ -677,6 +677,9 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .flt-short { display: none; }
 .flt-n { font: 600 11px var(--mono); font-variant-numeric: tabular-nums; opacity: .75; }
 .flt-n:empty { display: none; }
+.type-filter .claim-seg { margin-inline-start: auto; }
+.type-filter .claim-seg button { padding: 5px 12px; font-size: 13px; }
+.stats-filter { flex-basis: 100%; margin: 0; }
 
 /* 标题本身是按钮：点开年月选择 */
 .title-btn {
@@ -983,9 +986,21 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .table tbody tr.is-claimed td:not(.chk) { color: var(--muted); }
 .table tbody tr.is-claimed td strong { font-weight: 600; }
 .check-row { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-/* 日历上已申报的工作：数量后面一个勾，周视图里类型后面一个小标签 */
+/* 日历上已申报的工作：月视图数量后面一个勾；周视图每一行右边一个圆勾，点一下标为已申报 / 改回未申报 */
 .chip.is-claimed .chip-qty::after { content: ' ✓'; color: var(--ok); }
-.tag-claimed { margin-inline-start: 8px; padding: 1px 6px; border-radius: 2px; font-size: 11px; font-weight: 600; color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent); }
+.entry-wrap { position: relative; }
+.entry-wrap .entry { padding-inline-end: 50px; }
+.entry-tick {
+  position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: var(--surface); color: var(--faint);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.entry-tick svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.entry-tick:hover { color: var(--ok); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.entry-tick.is-on { background: var(--ok); color: var(--surface); box-shadow: none; }
 
 .table-card { margin-top: 16px; overflow: hidden; }
 .table-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; padding-inline: 18px 14px; }
@@ -1253,6 +1268,14 @@ textarea.input { height: auto; min-height: 64px; padding: 9px 12px; resize: vert
   box-shadow: 0 0 8px #4fe3a0;
 }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.toast.has-act.is-on { pointer-events: auto; }
+.toast-act {
+  margin-inline-start: 6px; padding: 3px 11px;
+  border: 0; border-radius: 2px;
+  background: rgba(255, 255, 255, .14); color: #fff;
+  font-size: 13px; font-weight: 700;
+}
+.toast-act:hover { background: rgba(255, 255, 255, .24); }
 
 /* ================= 从右往左的语言（阿拉伯语、希伯来语、波斯语、乌尔都语） ================= */
 /* 数量、时间、金额这些拉丁文本保持从左往右（“3.5 h” 不会变成 “h 3.5”），对齐方向写死成物理方向 */
@@ -1297,6 +1320,8 @@ textarea.input { height: auto; min-height: 64px; padding: 9px 12px; resize: vert
   .type-filter .pill { flex: 1 1 auto; justify-content: center; gap: 5px; padding: 0 8px; }
   .flt-long { display: none; }
   .flt-short { display: inline; }
+  .type-filter .claim-seg { flex-basis: 100%; margin: 0; }
+  .type-filter .claim-seg button { flex: 1; justify-content: center; }
 
   .day { min-height: 66px; padding: 4px 3px 5px; gap: 3px; }
   .day::after { display: none; }

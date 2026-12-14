@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="remind-out.css">
   <link rel="stylesheet" href="sync.css">
   <link rel="stylesheet" href="plans.css">
+  <link rel="stylesheet" href="quick.css">
   <link rel="stylesheet" href="modules.css">
   <link rel="stylesheet" href="tax.css">
 </head>
@@ -112,6 +113,11 @@
             <button type="button" data-view="month" aria-pressed="true" data-i18n="view.month"></button>
             <button type="button" data-view="week" aria-pressed="false" data-i18n="view.week"></button>
           </div>
+          <!-- 申报清单：到申报统计页看近两个月还没申报的（app.js 的 claim-list） -->
+          <button type="button" class="btn" data-action="claim-list" data-i18n-title="qk.listTitle">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4h7M6.5 8h7M6.5 12h7M2.5 4l1 1 1.5-2M2.5 8l1 1 1.5-2M2.5 12h2"/></svg>
+            <span data-i18n="qk.list"></span>
+          </button>
           <button type="button" class="btn btn-primary" data-action="add">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
             <span data-i18n="cal.add"></span>
@@ -131,6 +137,12 @@
         <button type="button" class="pill t-correction" data-filter="correction" aria-pressed="false" data-i18n-title="type.correction">
           <span class="dot"></span><span class="flt-long">Correction</span><span class="flt-short">Corr.</span><span class="flt-n" data-flt-n="correction"></span>
         </button>
+        <!-- 申报状态：和申报统计页的是同一个筛选（app.js 的 renderFilters） -->
+        <div class="segmented claim-seg" role="group" data-i18n-aria="clm.aria">
+          <button type="button" data-claim-view="all" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n"></span></button>
+          <button type="button" data-claim-view="open" aria-pressed="false"><span data-i18n="clm.open"></span><span class="flt-n"></span></button>
+          <button type="button" data-claim-view="done" aria-pressed="false"><span data-i18n="clm.done"></span><span class="flt-n"></span></button>
+        </div>
       </div>
 
       <div class="cal-layout">
@@ -195,13 +207,27 @@
           <button type="button" class="pill" data-preset="last-week" data-i18n="preset.lastWeek"></button>
           <button type="button" class="pill" data-preset="this-month" data-i18n="preset.thisMonth"></button>
           <button type="button" class="pill" data-preset="last-month" data-i18n="preset.lastMonth"></button>
+          <button type="button" class="pill" data-preset="two-months" data-i18n="qk.twoMonths"></button>
           <button type="button" class="pill" data-preset="all" data-i18n="preset.all"></button>
         </div>
-        <!-- 申报状态：只看未申报 / 已申报的（app.js 的 renderClaimSeg）。卡片、表格、复制汇总和导出 CSV 都跟着它；数字是这段时间里各有几条 -->
-        <div class="segmented claim-seg" role="group" data-i18n-aria="clm.aria">
-          <button type="button" data-claim-view="all" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n"></span></button>
-          <button type="button" data-claim-view="open" aria-pressed="false"><span data-i18n="clm.open"></span><span class="flt-n"></span></button>
-          <button type="button" data-claim-view="done" aria-pressed="false"><span data-i18n="clm.done"></span><span class="flt-n"></span></button>
+        <!-- 按工作类型、申报状态筛选：和日历上的是同一个筛选（app.js 的 renderFilters）。
+             卡片、表格、复制汇总和导出 CSV 都跟着它；数字是这段时间里各有几条 -->
+        <div class="type-filter stats-filter" role="group" data-i18n-aria="flt.aria">
+          <button type="button" class="pill" data-filter="" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n" data-flt-n=""></span></button>
+          <button type="button" class="pill t-invigilation" data-filter="invigilation" aria-pressed="false" data-i18n-title="type.invigilation">
+            <span class="dot"></span><span class="flt-long">Invigilation</span><span class="flt-short">Invig.</span><span class="flt-n" data-flt-n="invigilation"></span>
+          </button>
+          <button type="button" class="pill t-demonstration" data-filter="demonstration" aria-pressed="false" data-i18n-title="type.demonstration">
+            <span class="dot"></span><span class="flt-long">Demonstration</span><span class="flt-short">Demo</span><span class="flt-n" data-flt-n="demonstration"></span>
+          </button>
+          <button type="button" class="pill t-correction" data-filter="correction" aria-pressed="false" data-i18n-title="type.correction">
+            <span class="dot"></span><span class="flt-long">Correction</span><span class="flt-short">Corr.</span><span class="flt-n" data-flt-n="correction"></span>
+          </button>
+          <div class="segmented claim-seg" role="group" data-i18n-aria="clm.aria">
+            <button type="button" data-claim-view="all" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n"></span></button>
+            <button type="button" data-claim-view="open" aria-pressed="false"><span data-i18n="clm.open"></span><span class="flt-n"></span></button>
+            <button type="button" data-claim-view="done" aria-pressed="false"><span data-i18n="clm.done"></span><span class="flt-n"></span></button>
+          </div>
         </div>
       </div>
       <div id="stats-body"></div>
@@ -768,9 +794,12 @@
   <script src="filter-lang.js"></script>
   <!-- 「已申报」打勾和申报统计页「全部 / 未申报 / 已申报」的文字，同样排在 app.js 之前 -->
   <script src="claim-lang.js"></script>
+  <!-- 日历上的复制、粘贴、拖动、快速删除和「删除全部重复」的文字，同样排在 app.js 之前；quick.js 排在 app.js 后面 -->
+  <script src="quick-lang.js"></script>
   <!-- 申报统计页「税后估算」的文字，同样排在 app.js 之前 -->
   <script src="tax-lang.js"></script>
   <script src="app.js"></script>
+  <script src="quick.js"></script>
   <script src="side.js"></script>
   <script src="plans.js"></script>
   <script src="fx.js"></script>
