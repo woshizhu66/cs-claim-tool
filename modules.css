@@ -10,3 +10,25 @@
 }
 .mod-pick:hover, .mod-pick:focus-visible { border-color: var(--accent); }
 .mod-pick .mod-code { font-family: var(--mono); font-weight: 600; }
+
+/* 「课程」框的下拉候选（modules.js）：每项是「代码 + 名称」。放在弹窗里、固定定位，位置由 modules.js 按输入框算 */
+.mod-pop {
+  position: fixed; z-index: 5;
+  margin: 0; padding: 4px; list-style: none;
+  background: var(--dialog-bg); color: var(--text);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow), 0 18px 40px -12px rgba(0, 0, 0, .45);
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.mod-opt {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 6px 9px; border-radius: var(--radius);
+  font-size: 13.5px; line-height: 1.35; cursor: pointer;
+}
+.mod-opt:hover { background: var(--surface-2); }
+.mod-opt.is-active { background: var(--accent-soft); }
+.mod-opt .mod-code { flex: none; font-family: var(--mono); font-weight: 600; }
+.mod-opt .mod-title { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
+.mod-opt.is-active .mod-title { color: var(--text); }
+.mod-opt mark { background: none; color: var(--accent-ink); font-weight: 700; }

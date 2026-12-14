@@ -1,5 +1,6 @@
 /* 添加 / 编辑工作时的「课程」框：对照 UCD 官网的模块列表，看课程代码有没有输错。
- * · 输入框的下拉候选里加上 COMP 的全部模块（代码 + 名称），排在以前填过的课程后面；
+ * · 下拉候选：只列 UCD 官网的 COMP 模块，每一项都是「代码 + 名称」。打代码开头的字母（COMP、comp10）、
+ *   中间或后面的数字（10010、1001）都能找到，也可以打名称里的词（programming）。上下键挑、回车填入、Esc 收起。
  * · 框下面一行小字：填的代码在列表里时写出模块名称；不在列表里时提醒可能输错了，列出最像的几个，点一下就换上。
  *   只是提醒，不拦着保存：列表里没有的课程照样能存。别的科目（STAT 之类）不检查。
  * 列表由网站的 /api/modules（_worker.js）从官网代取。取回来存在这个浏览器里（localStorage，不进备份文件和云同步），
@@ -13,8 +14,7 @@
   const dlg = document.getElementById('entry-dialog');
   const form = document.getElementById('entry-form');
   const input = form && form.elements.note;
-  const options = document.getElementById('note-list');
-  if (!App || !dlg || !input || !options) return;
+  if (!App || !dlg || !input) return;
 
   const SUBJECT = 'COMP';
   const STORE = 'cs-claim-tool:ucd-modules';
@@ -84,7 +84,10 @@
       }
       use({ at: typeof body.at === 'string' ? body.at.slice(0, 40) : '', got: now, subject: SUBJECT, modules });
       try { localStorage.setItem(STORE, JSON.stringify(data)); } catch { /* 存不了，这次打开页面照样能用 */ }
-      if (dlg.open) { addOptions(); check(true); }
+      if (dlg.open) {
+        check(true);
+        if (document.activeElement === input && input.value.trim()) suggest(false);
+      }
     } catch {
       failedAt = now;                                              // 断网之类
     } finally {
@@ -92,16 +95,156 @@
     }
   }
 
-  /* ---------------- 下拉候选 ---------------- */
-  // app.js 每次打开弹窗都会重写 #note-list（以前填过的课程）；模块排在后面，重复的不加
-  function addOptions() {
-    if (!data || options.querySelector('option[data-ucd]')) return;
-    const have = new Set([...options.options].map(o => o.value.trim().toUpperCase()));
-    options.insertAdjacentHTML('beforeend', data.modules
-      .filter(([code]) => !have.has(code))
-      .map(([code, title]) => `<option data-ucd value="${esc(code)}">${esc(title)}</option>`)
-      .join(''));
+  /* ---------------- 下拉候选：代码 + 名称，只有 UCD 的模块 ---------------- */
+  // 不用 index.html 里给这个框配的 <datalist>（app.js 往里填以前写过的课程）：各浏览器显示得不一样（有的只显示代码）、
+  // 大多只认开头，而且以前随手写的备注也会混进来。换成自己的下拉列表（WAI-ARIA 的 combobox + listbox）。
+  // 列表放在弹窗里面（弹窗在页面最上层）、固定定位，不会被弹窗的滚动区域裁掉；位置跟着输入框算。
+  input.removeAttribute('list');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', 'mod-pop');
+  const pop = document.createElement('ul');
+  pop.className = 'mod-pop';
+  pop.id = 'mod-pop';
+  pop.setAttribute('role', 'listbox');
+  pop.hidden = true;
+  dlg.appendChild(pop);
+
+  let shownList = [];                      // 现在列出来的 [[代码, 名称], …]
+  let active = -1;                         // 用上下键挑中的是第几项（-1：还没挑，回车照常保存）
+  let picking = false;                     // 正在把挑中的代码填进框里（这时的输入事件不再打开列表）
+
+  const fold = s => s.toUpperCase().replace(/[\s-]+/g, '');
+
+  // 找候选：代码里能找到打的字（去掉空格、横线，不分大小写）——开头对上的排最前，其次是从数字开头对上的
+  // （10010、1001），再其次是代码中间别的地方；代码里找不到时，看名称里是不是每个词都有。同样好的按代码排
+  function matches(q) {
+    if (!data) return [];
+    const key = fold(q);
+    if (!key) return data.modules.slice();
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (const m of data.modules) {
+      const at = m[0].indexOf(key);
+      let score = -1;
+      if (at === 0) score = 0;
+      else if (at > 0) score = /\d/.test(m[0][at]) && !/\d/.test(m[0][at - 1]) ? 1 : 2;
+      else if (words.length && words.every(w => m[1].toLowerCase().includes(w))) score = 3;
+      if (score >= 0) scored.push([score, m]);
+    }
+    return scored.sort((a, b) => a[0] - b[0] || (a[1][0] < b[1][0] ? -1 : 1)).map(s => s[1]);
   }
+
+  // 代码里对上的那一段标出来
+  function markCode(code, key) {
+    const at = key ? code.indexOf(key) : -1;
+    if (at < 0) return esc(code);
+    return `${esc(code.slice(0, at))}<mark>${esc(code.slice(at, at + key.length))}</mark>${esc(code.slice(at + key.length))}`;
+  }
+
+  // 打开 / 刷新列表。all：没打字也列出全部（按了下箭头）
+  function suggest(all) {
+    const q = input.value.trim();
+    if (!data || (!q && !all)) return closePop();
+    const list = matches(q);
+    // 没有候选，或者框里已经正好是唯一的那个代码：不用列
+    if (!list.length || (list.length === 1 && list[0][0] === fold(q))) return closePop();
+    shownList = list;
+    active = -1;
+    const key = fold(q);
+    pop.innerHTML = list.map(([code, title], i) =>
+      `<li class="mod-opt" role="option" id="mod-o${i}" data-i="${i}" aria-selected="false">` +
+      `<bdi class="mod-code">${markCode(code, key)}</bdi> <bdi class="mod-title">${esc(title)}</bdi></li>`).join('');
+    pop.setAttribute('aria-label', t('entry.note'));
+    pop.scrollTop = 0;
+    input.removeAttribute('aria-activedescendant');
+    pop.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    place();
+  }
+
+  function closePop() {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    shownList = [];
+    active = -1;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function setActive(i) {
+    if (!shownList.length) return;
+    const prev = pop.querySelector('.mod-opt.is-active');
+    if (prev) { prev.classList.remove('is-active'); prev.setAttribute('aria-selected', 'false'); }
+    active = (i + shownList.length) % shownList.length;           // 到头了就绕回另一头
+    const el = document.getElementById(`mod-o${active}`);
+    el.classList.add('is-active');
+    el.setAttribute('aria-selected', 'true');
+    el.scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', el.id);
+  }
+
+  // 挑中了：框里换成这个代码，让 app.js 也知道改了（比如同一门课上次的分值）
+  function choose(i) {
+    const m = shownList[i];
+    if (!m) return;
+    closePop();
+    input.value = m[0];
+    picking = true;
+    try {
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    } finally { picking = false; }
+  }
+
+  // 紧贴输入框下面；下面放不下而上面地方更大时放到上面
+  function place() {
+    if (pop.hidden) return;
+    const r = input.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+    const up = below < 180 && above > below;
+    const maxH = Math.max(120, Math.min(300, up ? above : below));
+    Object.assign(pop.style, {
+      left: `${r.left}px`, width: `${r.width}px`, maxHeight: `${maxH}px`,
+      top: up ? '' : `${r.bottom + 4}px`, bottom: up ? `${window.innerHeight - r.top + 4}px` : '',
+    });
+  }
+
+  input.addEventListener('keydown', ev => {
+    if (ev.isComposing) return;                                    // 输入法还在选字
+    const open = !pop.hidden;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (!open) {
+        if (ev.key === 'ArrowUp' || !data) return;
+        suggest(true);
+        if (pop.hidden) return;
+      }
+      ev.preventDefault();
+      setActive(active < 0 ? (ev.key === 'ArrowDown' ? 0 : shownList.length - 1) : active + (ev.key === 'ArrowDown' ? 1 : -1));
+    } else if (ev.key === 'Enter' && open && active >= 0) {
+      ev.preventDefault();                                         // 填入挑中的，不是保存
+      choose(active);
+    } else if (ev.key === 'Escape' && open) {
+      ev.preventDefault();                                         // 只收起列表，不关弹窗
+      ev.stopPropagation();
+      closePop();
+    } else if (ev.key === 'Tab' && open) {
+      closePop();
+    }
+  });
+
+  // 点列表里的一项：按下时不让输入框失去焦点，松开时填入
+  pop.addEventListener('mousedown', ev => ev.preventDefault());
+  pop.addEventListener('click', ev => {
+    const li = ev.target instanceof Element ? ev.target.closest('.mod-opt') : null;
+    if (li) choose(Number(li.dataset.i));
+  });
+
+  input.addEventListener('blur', closePop);
+  // 弹窗滚动、窗口大小变了：列表跟着输入框走
+  dlg.addEventListener('scroll', ev => { if (ev.target !== pop) place(); }, true);
+  window.addEventListener('resize', place);
 
   /* ---------------- 输入框下面的提示 ---------------- */
   const hint = document.createElement('div');
@@ -181,22 +324,30 @@
     if (!hit) return;
     const v = input.value;
     input.value = v.slice(0, hit.start) + btn.dataset.code + v.slice(hit.end);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
+    picking = true;
+    try { input.dispatchEvent(new Event('input', { bubbles: true })); } finally { picking = false; }
     input.focus();
   });
 
-  input.addEventListener('focus', () => { addOptions(); update(); });
-  input.addEventListener('input', () => check(false));
+  input.addEventListener('focus', update);
+  input.addEventListener('input', () => {
+    check(false);
+    if (!picking) suggest(false);
+  });
   input.addEventListener('change', () => check(true));
 
-  // 弹窗打开：app.js 直接填进了课程（编辑已有的记录），不会触发输入事件，这里看一遍；顺便看看列表要不要更新
+  // 弹窗打开：app.js 直接填进了课程（编辑已有的记录），不会触发输入事件，这里看一遍；顺便看看列表要不要更新。
+  // 弹窗关上：收起列表
   new MutationObserver(() => {
-    if (!dlg.open) return;
-    addOptions();
+    if (!dlg.open) return closePop();
     check(true);
     update();
   }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
 
   // 换了语言：提示跟着换
-  document.addEventListener('claim:update', () => { if (dlg.open && shown) check(shown === 'warn'); });
+  document.addEventListener('claim:update', () => {
+    if (!dlg.open) return;
+    if (shown) check(shown === 'warn');
+    if (!pop.hidden) pop.setAttribute('aria-label', t('entry.note'));
+  });
 })();
