@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="sync.css">
   <link rel="stylesheet" href="plans.css">
   <link rel="stylesheet" href="modules.css">
+  <link rel="stylesheet" href="tax.css">
 </head>
 <body>
 
@@ -204,6 +205,8 @@
         </div>
       </div>
       <div id="stats-body"></div>
+      <!-- 税后估算：这段时间每一期扣多少税和 PRSI、离开始扣税还差多少、全年能退多少（tax.js 填入；雇主和税务设置只保存在这台设备） -->
+      <div id="stats-tax" class="stats-tax" hidden></div>
     </section>
 
     <!-- ============ 设置 ============ -->
@@ -765,6 +768,8 @@
   <script src="filter-lang.js"></script>
   <!-- 「已申报」打勾和申报统计页「全部 / 未申报 / 已申报」的文字，同样排在 app.js 之前 -->
   <script src="claim-lang.js"></script>
+  <!-- 申报统计页「税后估算」的文字，同样排在 app.js 之前 -->
+  <script src="tax-lang.js"></script>
   <script src="app.js"></script>
   <script src="side.js"></script>
   <script src="plans.js"></script>
@@ -780,5 +785,7 @@
   <script src="sound.js"></script>
   <!-- 「课程」框的模块候选和输错提示；列表由 _worker.js 的 /api/modules 从 UCD 官网代取 -->
   <script src="modules.js"></script>
+  <!-- 申报统计页的「税后估算」：按 Revenue 的算法估算扣税、PRSI 和到手 -->
+  <script src="tax.js"></script>
 </body>
 </html>

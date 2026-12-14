@@ -884,7 +884,13 @@
       `<td class="r num">${esc(fmtMoney(s.total))}</td></tr></tfoot></table>`;
   }
 
+  // 统计页每次重画完都发 claim:stats：下面的税后估算（tax.js）跟着这段时间重画
   function renderStats() {
+    drawStats();
+    document.dispatchEvent(new Event('claim:stats'));
+  }
+
+  function drawStats() {
     const body = $('#stats-body');
     const { from, to } = ui.range;
 
@@ -2202,7 +2208,9 @@
     ymd, parseYmd, today, addDays, dayDiff, monthStart, monthEnd, isoWeek,
     // 现在 / 某个时刻在设置里选的时区是几点几分（默认跟随这台设备）。其他文件取「现在」一律用 now()
     now, zoned,
-    TYPES, between, summarize, qtyOf, fmtQty, fmtMoney, timeLabel,
+    TYPES, between, summarize, qtyOf, payOf, fmtQty, fmtMoney, timeLabel,
+    // 申报统计页选的这段时间 { from, to }（税后估算 tax.js 用）
+    get range() { return ui.range; },
     get locale() { return locale; },
     get F() { return F; },
     // 左边小窗里的 UCD 校历卡片（HTML；设置里关掉了校历时是 ''）
