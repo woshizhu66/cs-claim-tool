@@ -637,6 +637,19 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .title-wrap { position: relative; margin-inline-start: 12px; min-width: 0; }
 .toolbar-title { font-size: 24px; font-weight: 700; letter-spacing: .02em; }
 .toolbar-title small { font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
+
+/* 日历：按工作类型筛选（全部 / Invigilation / Demonstration / Correction），数字是这个月 / 这一周的记录条数 */
+.type-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 14px; }
+.type-filter .pill { display: inline-flex; align-items: center; gap: 7px; }
+.type-filter .pill[aria-pressed="true"]:is(.t-invigilation, .t-demonstration, .t-correction) {
+  background: var(--c-soft);
+  color: var(--c-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.flt-short { display: none; }
+.flt-n { font: 600 11px var(--mono); font-variant-numeric: tabular-nums; opacity: .75; }
+.flt-n:empty { display: none; }
+
 /* 标题本身是按钮：点开年月选择 */
 .title-btn {
   display: inline-flex; align-items: center; gap: 8px;
@@ -1230,6 +1243,10 @@ textarea.input { height: auto; min-height: 64px; padding: 9px 12px; resize: vert
   .month-picker { inset-inline-start: 0; width: min(292px, calc(100vw - 32px)); }
   .toolbar-actions { width: 100%; justify-content: space-between; }
   .brand-sub { display: none; }
+  .type-filter { gap: 5px; }
+  .type-filter .pill { flex: 1 1 auto; justify-content: center; gap: 5px; padding: 0 8px; }
+  .flt-long { display: none; }
+  .flt-short { display: inline; }
 
   .day { min-height: 66px; padding: 4px 3px 5px; gap: 3px; }
   .day::after { display: none; }

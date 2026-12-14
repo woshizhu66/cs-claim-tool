@@ -117,6 +117,20 @@
         </div>
       </div>
 
+      <!-- 按工作类型筛选：三种工作在不同的网页申报，筛出一种来对着填。数字是这个月 / 这一周里这一种的记录条数（app.js 的 renderFilter） -->
+      <div class="type-filter" role="group" data-i18n-aria="flt.aria">
+        <button type="button" class="pill" data-filter="" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n" data-flt-n=""></span></button>
+        <button type="button" class="pill t-invigilation" data-filter="invigilation" aria-pressed="false" data-i18n-title="type.invigilation">
+          <span class="dot"></span><span class="flt-long">Invigilation</span><span class="flt-short">Invig.</span><span class="flt-n" data-flt-n="invigilation"></span>
+        </button>
+        <button type="button" class="pill t-demonstration" data-filter="demonstration" aria-pressed="false" data-i18n-title="type.demonstration">
+          <span class="dot"></span><span class="flt-long">Demonstration</span><span class="flt-short">Demo</span><span class="flt-n" data-flt-n="demonstration"></span>
+        </button>
+        <button type="button" class="pill t-correction" data-filter="correction" aria-pressed="false" data-i18n-title="type.correction">
+          <span class="dot"></span><span class="flt-long">Correction</span><span class="flt-short">Corr.</span><span class="flt-n" data-flt-n="correction"></span>
+        </button>
+      </div>
+
       <div class="cal-layout">
         <div id="cal-main" class="card cal-main"></div>
         <!-- 屏幕不够宽时，侧边小窗（时钟、接下来）由 side.js 挪到这里，排在日历下面 -->
@@ -718,6 +732,8 @@
   <script src="plan-lang.js"></script>
   <!-- 提醒声音：文字排在 app.js 之前；sound.js 排在 push.js 后面（设置里那一行放在「推送提醒」下面） -->
   <script src="sound-lang.js"></script>
+  <!-- 日历上按工作类型筛选的文字，同样排在 app.js 之前 -->
+  <script src="filter-lang.js"></script>
   <script src="app.js"></script>
   <script src="side.js"></script>
   <script src="plans.js"></script>

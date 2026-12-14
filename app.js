@@ -378,6 +378,7 @@
     group: 'detail',      // 统计页表格：detail | week | month
     range: null,          // 统计页日期范围 { from, to }
     lastType: 'invigilation',
+    filter: '',           // 日历只显示哪一种工作（invigilation / demonstration / correction），空的表示全部
   };
 
   /* ================= 计算与格式 ================= */
@@ -497,6 +498,28 @@
     return { start, end: addDays(start, weeks * 7 - 1), weeks };
   }
 
+  // 日历按工作类型筛选：三种工作在不同的网页申报，筛出一种来对着填。格子、周视图和右边的工资合计都只算这一种
+  const onlyShown = list => (ui.filter ? list.filter(e => e.type === ui.filter) : list);
+  // 筛选时合计卡片的标题后面带上是哪一种，免得看成全部的工资
+  const filterTitle = title => (ui.filter ? `${title} · ${TYPES[ui.filter].label}` : title);
+
+  // 筛选按钮：哪个按下了，以及这个月 / 这一周（list）里每一种有几条记录
+  function renderFilter(list) {
+    $$('#page-calendar [data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === ui.filter)));
+    const n = { '': list.length };
+    for (const k of TYPE_KEYS) n[k] = 0;
+    for (const e of list) n[e.type]++;
+    $$('#page-calendar [data-flt-n]').forEach(el => {
+      const c = n[el.dataset.fltN];
+      el.textContent = c ? String(c) : '';
+    });
+  }
+
+  function setFilter(type) {
+    ui.filter = TYPES[type] ? type : '';
+    renderCalendar();
+  }
+
   function renderCalendar() {
     $$('#page-calendar [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
     if (ui.view === 'month') renderMonth(); else renderWeek();
@@ -528,10 +551,10 @@
 
   function summaryCard(title, entries) {
     const s = summarize(entries);
-    const rows = TYPE_KEYS.map(k => `<li class="t-${k}"><span class="dot"></span><span>${TYPES[k].label}</span>` +
+    const rows = (ui.filter ? [ui.filter] : TYPE_KEYS).map(k => `<li class="t-${k}"><span class="dot"></span><span>${TYPES[k].label}</span>` +
       `<span class="sum-qty">${fmtQty(k, s.byType[k].qty)}</span>` +
       `<span class="sum-pay">${esc(fmtMoney(s.byType[k].pay))}</span></li>`).join('');
-    return `<div class="card sum-card"><div class="sum-head"><span class="sum-title">${esc(title)}</span>` +
+    return `<div class="card sum-card"><div class="sum-head"><span class="sum-title">${esc(filterTitle(title))}</span>` +
       `<span class="sum-sub">${esc(t('cal.records', { n: entries.length }))}</span></div>` +
       `<div class="sum-total total-figure">${esc(fmtMoney(s.total))}</div>` + fxNote(s.total) +
       `<ul class="sum-list">${rows}</ul></div>`;
@@ -550,7 +573,8 @@
   function renderMonth() {
     const first = monthStart(ui.cursor), last = monthEnd(ui.cursor);
     const { start, end, weeks } = visibleRange();
-    const all = between(ymd(start), ymd(end));
+    renderFilter(between(ymd(first), ymd(last)));
+    const all = onlyShown(between(ymd(start), ymd(end)));
     const byDate = groupByDate(all);
     const todayKey = ymd(today());
 
@@ -612,13 +636,15 @@
     }
     $('#cal-aside').innerHTML =
       summaryCard(t('cal.monthPay', { month: monthName(first) }), monthEntries) +
-      `<div class="card weeks-card"><h3>${esc(t('cal.weeklyPay'))}</h3>${weekRows}</div>` +
+      `<div class="card weeks-card"><h3>${esc(filterTitle(t('cal.weeklyPay')))}</h3>${weekRows}</div>` +
       ucdCard(first, last);
   }
 
   function renderWeek() {
     const { start: mon, end: sun } = visibleRange();
-    const list = between(ymd(mon), ymd(sun));
+    const week = between(ymd(mon), ymd(sun));
+    renderFilter(week);
+    const list = onlyShown(week);
     const byDate = groupByDate(list);
     const todayKey = ymd(today());
 
@@ -649,7 +675,7 @@
     $('#cal-aside').innerHTML =
       summaryCard(t('cal.weekPay', { n: isoWeek(mon) }), list) +
       months.map(m => summaryCard(t('cal.monthPay', { month: monthName(m) }),
-        between(ymd(monthStart(m)), ymd(monthEnd(m))))).join('') +
+        onlyShown(between(ymd(monthStart(m)), ymd(monthEnd(m)))))).join('') +
       ucdCard(mon, sun);
   }
 
@@ -1461,7 +1487,7 @@
     repeatPicked = false;
     const f = form.elements;
     form.reset();
-    f.type.value = e ? e.type : ui.lastType;
+    f.type.value = e ? e.type : (ui.filter || ui.lastType);   // 筛选着某一种时，新加的默认就是这一种
     f.date.value = e ? e.date : (date || ymd(defaultAddDate()));
     f.start.value = e ? e.start : '';
     f.end.value = e ? e.end : '';
@@ -1624,6 +1650,7 @@
       }
     }
     ui.lastType = type;
+    if (ui.filter && ui.filter !== type) ui.filter = '';   // 存的这一条被筛选藏起来了：改回显示全部，免得以为没存上
     save();
 
     // 保存的日期不在当前画面里时，把日历翻过去
@@ -1695,11 +1722,12 @@
   }
 
   document.addEventListener('click', ev => {
-    const el = ev.target.closest('[data-action], [data-tab], [data-view], [data-preset], [data-group], [data-theme-set], [data-close]');
+    const el = ev.target.closest('[data-action], [data-tab], [data-view], [data-filter], [data-preset], [data-group], [data-theme-set], [data-close]');
     if (!el) return;
     const d = el.dataset;
     if (d.tab) return setTab(d.tab);
     if (d.view) return setView(d.view);
+    if (d.filter !== undefined) return setFilter(d.filter);
     if (d.preset) { ui.range = preset(d.preset); syncRangeInputs(); return renderStats(); }
     if (d.group) { ui.group = d.group; return renderStats(); }
     if (d.themeSet) return setTheme(d.themeSet);
