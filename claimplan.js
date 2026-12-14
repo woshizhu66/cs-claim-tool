@@ -92,6 +92,22 @@
   const grossOf = (job, e) => round2(A.payOf(e) * (1 + holidayPct(job, e.date) / 100));
   const priorGross = (job, year) => (job.prior && job.prior[year] ? job.prior[year].gross || 0 : 0);
 
+  // 同一课程号的 demonstration 要在同一期全部报或者全部不报：按课程合成一组（日期取最早的那条），其他每条自己一组；
+  // 按日期排好（list 本来就是按日期排的，一组的位置是它最早那条的位置）
+  const courseKey = e => (e.type === 'demonstration' && A.courseCode ? A.courseCode(e.note) : '');
+  function unitsOf(list) {
+    const byKey = new Map(), out = [];
+    for (const c of list) {
+      const code = courseKey(c.e);
+      const key = code ? `c:${code}` : `e:${c.id}`;
+      let u = byKey.get(key);
+      if (!u) { u = { id: key, code, items: [], gross: 0 }; byKey.set(key, u); out.push(u); }
+      u.items.push(c);
+      u.gross = round2(u.gross + c.gross);
+    }
+    return out;
+  }
+
   // 从最早的开始，放进还剩 room 的这一期：放不下的跳过。empty：这一期还没报过；最早的那条一条就超过上限时单独报它
   function pick(list, room, L, empty) {
     if (empty && list.length && list[0].gross > L) return { out: [list[0]], sum: list[0].gross };
@@ -113,11 +129,15 @@
 
     let already = 0, alreadyN = 0, ytd = priorGross(job, p.year);
     const yearStart = `${p.year}-01-01`;
+    const startedNow = new Set();         // 这一期已经报了一部分的课程（剩下的也要这一期报）
     for (const e of mine) {
       if (!A.isClaimed(e)) continue;
       const d = claimDay(e);
-      if (d >= p.from && d <= p.to) { already += grossOf(job, e); alreadyN++; }
-      else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
+      if (d >= p.from && d <= p.to) {
+        already += grossOf(job, e);
+        alreadyN++;
+        if (courseKey(e)) startedNow.add(courseKey(e));
+      } else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
     }
     already = round2(already);
     const cands = mine.filter(e => !A.isClaimed(e) && inScope(e))
@@ -129,14 +149,26 @@
     const res = { job, p, lim, already, alreadyN, room, cands, total };
     if (!cands.length) return res;
 
-    const now = pick(cands, room, lim.L, already === 0);
-    const chosen = new Set(now.out.map(c => c.id));
-    const rest = cands.filter(c => !chosen.has(c.id));
-    res.now = now.out;
+    // 一组一组地放：同一课程号的 demonstration 是一组（要报就这一期全部报），其他每条自己一组。
+    // 这一期已经报了一部分的课程，剩下的不管上限，这一期都要报（不然一门课就拆到两期了）
+    const units = unitsOf(cands);
+    const forced = units.filter(u => u.code && startedNow.has(u.code));
+    const free = units.filter(u => !forced.includes(u));
+    const forcedSum = round2(forced.reduce((s, u) => s + u.gross, 0));
+    const got = pick(free, Math.max(0, room - forcedSum), lim.L, already === 0 && !forced.length);
+    const nowUnits = [...forced, ...got.out];
+    const restUnits = free.filter(u => !got.out.includes(u));
+    const flat = list => list.flatMap(u => u.items).sort((a, b) => a.e.date.localeCompare(b.e.date));
+    const now = { sum: round2(forcedSum + got.sum) };
+    const rest = restUnits;
+    res.now = flat(nowUnits);
     res.nowSum = now.sum;
-    res.rest = rest;
+    res.rest = flat(restUnits);
     res.restSum = round2(total - now.sum);
-    res.big = already === 0 && cands[0].gross > lim.L;
+    res.big = already === 0 && !forced.length && free.length > 0 && free[0].gross > lim.L && got.out[0] === free[0];
+    res.bigCode = res.big ? free[0].code : '';
+    res.groups = units.filter(u => u.code && u.items.length > 1).length;
+    res.forced = forced.filter(u => u.items.length).map(u => ({ code: u.code, n: u.items.length }));
 
     // 三种报法，只算这些待报的工作
     res.all = extra(job, p, already, total, ytd);
@@ -149,7 +181,7 @@
     } else {
       res.rec = { now: recNow, later: ZERO };
     }
-    // 每期都报到上限为止：之后每一期都是空的，照同样的办法放
+    // 每期都报到上限为止：之后每一期都是空的，照同样的办法放（还是一组一组地放）
     let left = rest, later = ZERO, n = 0, year = p.year, y = ytd + already + now.sum;
     for (let j = k + 1; j < periods.length && left.length && n < SPREAD_MAX; j++) {
       const q = periods[j];
@@ -235,11 +267,16 @@
   const details = (key, summary, body, cls = '') =>
     `<details class="cp-more${cls}" data-cp-d="${key}"${ui.open[key] ? ' open' : ''}><summary>${esc(summary)}</summary>${body}</details>`;
 
+  // 列表里的一条：日期、类型（有课程代码时跟在后面）、数量、税前
+  const entryLi = ({ e, gross }) => {
+    const code = A.courseCode ? A.courseCode(e.note) : '';
+    return `<li><span class="num">${esc(dFmt().format(parseYmd(e.date)))}</span>` +
+      `<span class="t-${e.type}"><span class="dot"></span>${esc(TYPES[e.type].label + (code ? ` · ${code}` : ''))}</span>` +
+      `<span class="num">${esc(A.fmtQty(e.type, A.qtyOf(e)))}</span><span class="num cp-amt">${esc(money(gross))}</span></li>`;
+  };
+
   function listHtml(res, i) {
-    const items = res.now.slice(0, LIST_MAX).map(({ e, gross }) =>
-      `<li><span class="num">${esc(dFmt().format(parseYmd(e.date)))}</span>` +
-      `<span class="t-${e.type}"><span class="dot"></span>${esc(TYPES[e.type].label)}</span>` +
-      `<span class="num">${esc(A.fmtQty(e.type, A.qtyOf(e)))}</span><span class="num cp-amt">${esc(money(gross))}</span></li>`).join('');
+    const items = res.now.slice(0, LIST_MAX).map(entryLi).join('');
     const more = res.now.length > LIST_MAX ? `<li class="cp-muted">${esc(t('cp.moreN', { n: res.now.length - LIST_MAX }))}</li>` : '';
     return details(`list-${i}`, t('cp.list', { n: res.now.length }), `<ul class="cp-list">${items}${more}</ul>`);
   }
@@ -378,10 +415,7 @@
       notes.push(t('cp.pastBetter', { limit: money(lim.L) }));
       body += `<ul class="cp-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
     }
-    const items = got.slice(0, LIST_MAX).map(({ e, gross }) =>
-      `<li><span class="num">${esc(dFmt().format(parseYmd(e.date)))}</span>` +
-      `<span class="t-${e.type}"><span class="dot"></span>${esc(TYPES[e.type].label)}</span>` +
-      `<span class="num">${esc(A.fmtQty(e.type, A.qtyOf(e)))}</span><span class="num cp-amt">${esc(money(gross))}</span></li>`).join('');
+    const items = got.slice(0, LIST_MAX).map(entryLi).join('');
     const more = got.length > LIST_MAX ? `<li class="cp-muted">${esc(t('cp.moreN', { n: got.length - LIST_MAX }))}</li>` : '';
     body += details(`past-${i}`, t('cp.pastList', { n: got.length }), `<ul class="cp-list">${items}${more}</ul>`);
     return `<div class="cp" data-cp-emp="${i}">${head}${body}${howHtml(res, i)}</div>`;
@@ -412,14 +446,22 @@
     }
 
     let rec, cls = 'is-ok';
+    const cut = money(Math.max(0, res.all.paye) + res.all.prsi);
+    const code = res.big ? res.bigCode : '';
     if (!res.rest.length && res.all.paye <= 0.004 && res.all.prsi <= 0.004) {
       rec = t('cp.all', { n: res.now.length, amount: money(res.nowSum) });
-    } else if (!res.rest.length) {
-      // 只剩一条，而且它一条就超过上限
-      rec = t('cp.bigOnly', { amount: money(res.nowSum), cut: money(Math.max(0, res.all.paye) + res.all.prsi) });
+    } else if (!res.rest.length && res.big) {
+      // 只剩一条（或一门课），而且它自己就超过上限
+      rec = code ? t('cp.bigOnlyCourse', { code, amount: money(res.nowSum), cut }) : t('cp.bigOnly', { amount: money(res.nowSum), cut });
       cls = 'is-warn';
-    } else if (res.big && res.now.length === 1) {
-      rec = t('cp.big', { amount: money(res.nowSum), n: res.rest.length, rest: money(res.restSum) });
+    } else if (!res.rest.length) {
+      // 全部这期报，但超过了上限（这期已经报了一部分的课程，剩下的也得这期报）
+      rec = t('cp.allCut', { n: res.now.length, amount: money(res.nowSum), cut });
+      cls = 'is-warn';
+    } else if (res.big) {
+      rec = code
+        ? t('cp.bigCourse', { code, amount: money(res.nowSum), n: res.rest.length, rest: money(res.restSum) })
+        : t('cp.big', { amount: money(res.nowSum), n: res.rest.length, rest: money(res.restSum) });
       cls = 'is-warn';
     } else if (!res.now.length) {
       rec = t('cp.wait', { n: res.rest.length, rest: money(res.restSum) });
@@ -429,6 +471,10 @@
     }
 
     let body = `<p class="cp-rec ${cls}">${esc(rec)}</p>`;
+    // 同一课程号的 demonstration 放在一起；这期已经报了一部分的课程，剩下的也放在这期
+    const courseLines = res.forced.map(f => t('cp.courseForced', { code: f.code, n: f.n }));
+    if (res.groups) courseLines.push(t('cp.courseNote'));
+    if (courseLines.length) body += `<ul class="cp-notes">${courseLines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     if (res.now.length) {
       body += listHtml(res, i);
     }

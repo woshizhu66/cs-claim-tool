@@ -21,6 +21,9 @@
  * finalSame / finalMore / finalLess   最后一样多 / 按建议多拿 {diff} / 少拿 {diff}
  * r40 / rTaxed / rCredit / rUsc / rYear   差在哪里（{way} 是报法的名字）：40% 那一档；超过 credits 能抵的 {free}、按 20%；credits 没用上；超过 USC 免缴线 {free}；其余的算到 {year} 年
  * finalNote          这一块怎么算的
+ * bigCourse / bigOnlyCourse   一门课（{code}）的 demonstration 合起来 {amount} 就超过上限：这期只报这门课、其余 {n} 条 {rest} 下期 / 只剩这门课，会被扣约 {cut}
+ * allCut             全部这期报，但超过上限（这期已经报了一部分的课程剩下的也要这期报），会被扣约 {cut}
+ * courseNote / courseForced   同一课程号的 demonstration 放在一起，不拆到两期 / {code} 这期已经报了一部分，剩下的 {n} 条也这期报
  * notNow             卡片看的不是本期时：申报建议只看本期，点「{now}」（tax.js 的「本期」按钮）回去
  * finalSameAll       都放得下、建议就是全部现在报时：两种报法一样
  * pastTitle … pastList   过去的一期：那一期报的（{n} 条 {amount}）会不会多扣；没超过上限 {limit} / 超过 {over}、扣所得税 {tax}、PRSI {prsi}、到手 {net}；
@@ -110,6 +113,17 @@
     pastPrsi: 'The {prsi} PRSI is not refunded.',
     pastBetter: 'Had you claimed only up to {limit} in this pay period and the rest in the next, nothing would have come off this pay.',
     pastList: { one: 'Show the entry claimed in this pay period', other: 'Show the {n} entries claimed in this pay period' },
+    bigCourse: {
+      one: 'The {code} demonstrations come to {amount} together, over the limit on their own, so something comes off whenever you claim them. Claim that course alone now and the other one ({rest}) next pay period.',
+      other: 'The {code} demonstrations come to {amount} together, over the limit on their own, so something comes off whenever you claim them. Claim that course alone now and the other {n} ({rest}) next pay period.',
+    },
+    bigOnlyCourse: 'The {code} demonstrations come to {amount} together, over the limit on their own, so about {cut} comes off whenever you claim them. Claim the whole course together.',
+    allCut: { one: 'Claim it now: {amount}. That goes over the limit, so about {cut} comes off.', other: 'Claim all {n} now: {amount}. That goes over the limit, so about {cut} comes off.' },
+    courseNote: 'Demonstrations with the same course code stay together: all of a course in the same pay period, never split across two.',
+    courseForced: {
+      one: 'Part of {code} is already claimed in this pay period, so its other entry goes in this period too.',
+      other: 'Part of {code} is already claimed in this pay period, so its other {n} go in this period too.',
+    },
   });
 
   add('zh-CN', {
@@ -175,6 +189,11 @@
     pastPrsi: 'PRSI {prsi} 扣了不退。',
     pastBetter: '如果这一期只报到 {limit}，其余放到下一期，这一期就不会被扣。',
     pastList: '看看这一期报的 {n} 条',
+    bigCourse: '{code} 的 demonstration 合起来 {amount}，一门课就超过上限，什么时候报都会被扣一些。建议这期只报这门课，其余 {n} 条（{rest}）下期再报。',
+    bigOnlyCourse: '{code} 的 demonstration 合起来 {amount}，一门课就超过上限，什么时候报都会被扣约 {cut}。建议这门课一起报。',
+    allCut: '这期全部报：{n} 条，共 {amount}，超过上限，会被扣约 {cut}。',
+    courseNote: '同一课程号的 demonstration 放在一起：一门课的要么这一期全部报，要么全部放到下一期，不拆开。',
+    courseForced: '{code} 这一期已经报了一部分，剩下的 {n} 条也放在这一期一起报。',
   });
 
   add('zh-TW', {
@@ -240,6 +259,11 @@
     pastPrsi: 'PRSI {prsi} 扣了不退。',
     pastBetter: '如果這一期只報到 {limit}，其餘放到下一期，這一期就不會被扣。',
     pastList: '看看這一期報的 {n} 筆',
+    bigCourse: '{code} 的 demonstration 合起來 {amount}，一門課就超過上限，什麼時候報都會被扣一些。建議這期只報這門課，其餘 {n} 筆（{rest}）下期再報。',
+    bigOnlyCourse: '{code} 的 demonstration 合起來 {amount}，一門課就超過上限，什麼時候報都會被扣約 {cut}。建議這門課一起報。',
+    allCut: '這期全部報：{n} 筆，共 {amount}，超過上限，會被扣約 {cut}。',
+    courseNote: '同一課程號的 demonstration 放在一起：一門課的要麼這一期全部報，要麼全部放到下一期，不拆開。',
+    courseForced: '{code} 這一期已經報了一部分，剩下的 {n} 筆也放在這一期一起報。',
   });
 
   add('ja', {

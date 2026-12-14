@@ -2337,6 +2337,8 @@
     get entries() { return state.entries; },
     setEntries(list) { state.entries = list; save(); refresh(); },
     findOverlap, isClaimed, setClaimed, md, openEntry,
+    // 备注里的课程代码（COURSE_RE，统一大写、去掉空格），没有时是 ''：申报建议（claimplan.js）把同一门课的 demonstration 放在一起
+    courseCode: note => { const m = COURSE_RE.exec(note || ''); return m ? (m[1] + m[2]).toUpperCase() : ''; },
     // 星标（重要）：是不是加了星、那颗星的图标（side.js、plans.js、quick.js 用）
     isStar, starIcon,
     get editingId() { return editingId; },
