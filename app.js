@@ -98,6 +98,8 @@
       themeSet: p.themeSet === true,
       // 日历里显示 UCD 校历和公共假日（默认开）
       ucd: p.ucd !== false,
+      // 批改上次是怎么填的：split 份数 × 权重 | total 直接填 item 总数（新加批改时默认用这一种）
+      corrMode: p.corrMode === 'total' ? 'total' : 'split',
     };
   }
   function savePrefs() {
@@ -317,6 +319,9 @@
           ...(e.claimed === true ? { claimed: true } : {}),
           // 一次「重复」加出来的那几条共用一个 series，可以一起删掉（quick.js）；以前加的没有这一项
           ...(typeof e.series === 'string' && /^[a-z0-9]{1,24}$/.test(e.series) ? { series: e.series } : {}),
+          // 批改直接填了 item 总数（不分份数和权重）：存成 count = 总数、weight = 1，再标上 direct。
+          // 旧版页面不认识 direct 也照样算出同样的 item 数和工资
+          ...(e.direct === true && e.type === 'correction' ? { direct: true } : {}),
         });
       }
     }
@@ -419,14 +424,15 @@
   function summarize(entries) {
     const byType = {};
     // rates：这些记录实际用到的单价（锁定的、自己填的、现在的默认单价），统计卡片据此显示单价
-    for (const k of TYPE_KEYS) byType[k] = { qty: 0, pay: 0, n: 0, scripts: 0, rates: new Set() };
+    // direct：直接填了 item 总数的批改有几条（它们没有份数，scripts 里不算）
+    for (const k of TYPE_KEYS) byType[k] = { qty: 0, pay: 0, n: 0, scripts: 0, direct: 0, rates: new Set() };
     let total = 0;
     for (const e of entries) {
       const b = byType[e.type];
       b.qty += qtyOf(e);
       b.pay += payOf(e);
       b.n += 1;
-      if (e.type === 'correction') b.scripts += e.count;
+      if (e.type === 'correction') { if (e.direct) b.direct += 1; else b.scripts += e.count; }
       b.rates.add(rateOf(e));
       total += payOf(e);
     }
@@ -563,7 +569,7 @@
   function entryRow(e) {
     const T = TYPES[e.type];
     const time = timeLabel(e);
-    const detail = e.type === 'correction' ? `<small>${esc(scriptsLabel(e))}</small>` : '';
+    const detail = e.type === 'correction' && !e.direct ? `<small>${esc(scriptsLabel(e))}</small>` : '';
     const note = [noteLabel(e.note), e.location].filter(Boolean).join(' · ');
     const done = isClaimed(e);
     // 右边一个勾：点一下标为已申报 / 改回未申报，不用打开编辑
@@ -875,7 +881,7 @@
 
   function detailTable(list, s) {
     const rows = list.map(e => {
-      const extra = e.type === 'correction' ? `<small class="pre">${esc(scriptsLabel(e))} =</small>` : '';
+      const extra = e.type === 'correction' && !e.direct ? `<small class="pre">${esc(scriptsLabel(e))} =</small>` : '';
       const done = isClaimed(e);
       return `<tr data-action="edit" data-id="${esc(e.id)}" tabindex="0"${done ? ' class="is-claimed"' : ''}>` +
         `<td class="chk"><input type="checkbox" data-action="claim" data-id="${esc(e.id)}"${done ? ' checked' : ''}` +
@@ -952,7 +958,7 @@
 
     const tiles = (ui.filter ? [ui.filter] : TYPE_KEYS).map(k => {
       const b = s.byType[k], T = TYPES[k];
-      const count = k === 'correction'
+      const count = k === 'correction' && !b.direct
         ? t('stats.scripts', { n: fmtNum(b.scripts), count: b.scripts })
         : t('stats.times', { n: b.n });
       // 只用到一种单价时写出来（没有记录时写现在的单价），用到好几种时写「含自定义单价」
@@ -1022,7 +1028,7 @@
     const lines = [filterTitle(t('sum.period', { from, to }))];
     for (const k of ui.filter ? [ui.filter] : TYPE_KEYS) {
       const b = s.byType[k];
-      const extra = k === 'correction' ? t('sum.scripts', { n: fmtNum(b.scripts), count: b.scripts }) : '';
+      const extra = k === 'correction' && !b.direct ? t('sum.scripts', { n: fmtNum(b.scripts), count: b.scripts }) : '';
       lines.push(t('sum.line', { type: TYPES[k].label, qty: fmtQty(k, b.qty), extra, pay: fmtMoney(b.pay) }));
     }
     lines.push(t('sum.total', { v: fmtMoney(s.total) }));
@@ -1071,7 +1077,7 @@
     const rows = list.map(e => [
       e.date, weekday(parseYmd(e.date)), e.start, e.end, TYPES[e.type].label,
       round2(qtyOf(e)), TYPES[e.type].unit,
-      e.type === 'correction' ? e.count : '', e.type === 'correction' ? e.weight : '',
+      e.type === 'correction' && !e.direct ? e.count : '', e.type === 'correction' && !e.direct ? e.weight : '',
       rateOf(e), payOf(e), courseOf(e.note), isClaimed(e) ? '✓' : '',
     ]);
     const csv = [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
@@ -1492,6 +1498,7 @@
   const form = $('#entry-form');
   let editingId = null;
   let weightAuto = false;     // 权重是不是自动沿用上次的（用户手动改过就不再自动覆盖）
+  let corrMode = 'split';     // 批改这一次怎么填：split 份数 × 权重 | total 直接填 item 总数
   let repeatPicked = false;   // 这次弹窗里有没有自己选过「重复」
   // 打开弹窗时单价一栏填的是哪个类型的什么值。这条记录的单价（自己填的，或者改单价时锁定的）只对原来的类型有效：
   // 换成别的类型时清空、改用那个类型的单价，换回来时再填回去
@@ -1540,7 +1547,7 @@
     if (!key) return null;
     let best = null;
     for (const e of state.entries) {
-      if (e.type !== 'correction' || e.id === editingId || e.note.trim().toLowerCase() !== key) continue;
+      if (e.type !== 'correction' || e.direct || e.id === editingId || e.note.trim().toLowerCase() !== key) continue;
       if (!best || e.date > best.date) best = e;
     }
     return best ? best.weight : null;
@@ -1590,8 +1597,10 @@
     f.start.value = e ? e.start : '';
     f.end.value = e ? e.end : '';
     f.hours.value = e && e.type !== 'correction' ? e.hours : '';
-    f.count.value = e && e.type === 'correction' ? e.count : '';
-    f.weight.value = e && e.type === 'correction' ? e.weight : '';
+    corrMode = e ? (e.direct ? 'total' : 'split') : prefs.corrMode;
+    f.count.value = e && e.type === 'correction' && !e.direct ? e.count : '';
+    f.weight.value = e && e.type === 'correction' && !e.direct ? e.weight : '';
+    f.total.value = e && e.direct ? e.count : '';
     f.note.value = e ? e.note : '';
     f.location.value = e ? e.location : '';
     f.rate.value = e && e.rate !== null ? e.rate : '';
@@ -1648,7 +1657,11 @@
     f.rate.placeholder = t('entry.rateDefault', { v: F.money.format(def) });
     $('#rate-unit').textContent = `/ ${TYPES[type].unit}`;
 
-    const qty = isItem ? num(f.count.value) * num(f.weight.value) : num(f.hours.value);
+    // 批改：份数 × 权重，或者直接填的 item 总数
+    for (const b of $$('[data-corr-mode]', form)) b.setAttribute('aria-pressed', String(b.dataset.corrMode === corrMode));
+    for (const el of $$('[data-corr]', form)) el.hidden = el.dataset.corr !== corrMode;
+    const items = corrMode === 'total' ? num(f.total.value) : num(f.count.value) * num(f.weight.value);
+    const qty = isItem ? items : num(f.hours.value);
     const rate = f.rate.value === '' ? def : num(f.rate.value);
     $('#item-total').textContent = fmtQty('correction', num(f.count.value) * num(f.weight.value));
     $('#entry-preview').innerHTML = qty > 0
@@ -1693,6 +1706,23 @@
     syncForm();
   });
 
+  // 批改的两种填法之间切换；从「份数 × 权重」换成「直接填总数」时，把已经算出来的 item 数带过去
+  form.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-corr-mode]');
+    if (!b) return;
+    const f = form.elements;
+    const next = b.dataset.corrMode === 'total' ? 'total' : 'split';
+    if (next === corrMode) return;
+    if (next === 'total' && f.total.value === '') {
+      const q = num(f.count.value) * num(f.weight.value);
+      if (q > 0) f.total.value = round2(q);
+    }
+    corrMode = next;
+    $('#entry-error').hidden = true;
+    syncForm();
+    (next === 'total' ? f.total : f.count).focus();
+  });
+
   form.addEventListener('submit', ev => {
     ev.preventDefault();
     const f = form.elements;
@@ -1722,10 +1752,19 @@
     if (Number.isInteger(lead)) entry.lead = lead;
     if (prevEntry && prevEntry.series) entry.series = prevEntry.series;   // 改的是一次重复里的一条：还算在那一组里
     if (type === 'correction') {
-      entry.count = num(f.count.value);
-      entry.weight = num(f.weight.value);
-      if (!(entry.count > 0)) return fail('err.count');
-      if (!(entry.weight > 0)) return fail('err.weight');
+      if (corrMode === 'total') {
+        entry.count = round2(num(f.total.value));
+        entry.weight = 1;
+        entry.direct = true;
+        if (!(entry.count > 0)) return fail('cor.errTotal');
+      } else {
+        entry.count = num(f.count.value);
+        entry.weight = num(f.weight.value);
+        if (!(entry.count > 0)) return fail('err.count');
+        if (!(entry.weight > 0)) return fail('err.weight');
+      }
+      // 下次新加批改时默认用这一次的填法（只记在这台设备上）
+      if (prefs.corrMode !== corrMode) { prefs.corrMode = corrMode; savePrefs(); }
     } else {
       entry.hours = round2(num(f.hours.value));
       if (!(entry.hours > 0)) return fail('err.hours');
