@@ -248,7 +248,7 @@
     hours: '（約 {n} 時間）',
     status: 'この給与期間の申請済み：{already}。{limit} までは所得税も PRSI も引かれないので、あと {room}{hours} 申請できます。',
     statusOver: 'この給与期間の申請済み：{already}。所得税も PRSI も引かれない上限 {limit} をすでに超えています。',
-    none: '未申請の分はありません。終わった仕事はすべて申請済みです。',
+    none: '未申請の分はありません。この給与期間の終わりまでの仕事はすべて申請済みです。',
     all: '今回まとめて申請：{n} 件、{amount}。上限内です。',
     bigOnly: 'この 1 件（{amount}）だけで上限を超えるため、いつ申請しても約 {cut} 引かれます。これだけ単独で申請しましょう。',
     big: 'いちばん古い 1 件（{amount}）だけで上限を超えるため、いつ申請しても多少は引かれます。今回はこれだけ申請し、残りの {n} 件（{rest}）は次の給与期間に。',
@@ -295,6 +295,16 @@
     finalNote: '申請待ちの給与だけを計算しています。所得税と USC は、カレンダーにあるその年のすべての仕事（他の雇用主の分も含む）と、設定の tax credits・rate band から年間で計算します。以後の年は、カレンダーにすでに入っている仕事だけを数えます。Week 1 で多く引かれた所得税は年明けにすべて戻りますが、PRSI は戻りません。',
     notNow: '申請の目安は今の給与期間だけが対象です。「{now}」を押すとその期間に戻ります。',
     finalSameAll: 'おすすめは今すぐ全部申請することなので、どちらも同じ結果です。',
+    pastTitle: 'この給与期間に申請した分は、引かれすぎる？',
+    pastNone: 'この給与期間に申請したものはありません（チェックを付けた日で数えています）。',
+    pastClaimed: 'この給与期間に {n} 件、合計 {amount} を申請しました（チェックを付けた日で数えています。支払いはこの期間です）。',
+    pastOk: '1 給与期間の上限 {limit} 以内です。所得税も PRSI も引かれないので、引かれすぎはありません。',
+    pastOver: '1 給与期間の上限 {limit} を {over} 超えています。所得税 {tax} と PRSI {prsi} が引かれ、手取りは {net} です。',
+    pastTaxW1: '所得税 {tax} は Week 1 で天引きされたものです。年が明けると Revenue がその年に実際に払うべき額を計算し、残りを還付します。下の「{whole}」の見込みを見てください。',
+    pastTaxCum: '所得税は累計で計算されるので、ここで引かれた {tax} はその年の後の給与で調整されます。',
+    pastPrsi: 'PRSI {prsi} は戻りません。',
+    pastBetter: 'この給与期間に {limit} までだけ申請して残りを次の期間にしていれば、この給与からは何も引かれませんでした。',
+    pastList: 'この給与期間に申請した {n} 件を表示',
   });
 
   add('ko', {
@@ -303,7 +313,7 @@
     hours: ' (약 {n}시간)',
     status: '이번 급여 기간 신청액: {already}. {limit}까지는 소득세와 PRSI가 공제되지 않으므로 {room}{hours} 더 신청할 수 있습니다.',
     statusOver: '이번 급여 기간 신청액: {already}. 소득세와 PRSI가 공제되지 않는 한도({limit})를 이미 넘었습니다.',
-    none: '기다리는 건이 없습니다. 끝난 업무는 모두 신청 완료로 표시되어 있습니다.',
+    none: '기다리는 건이 없습니다. 이번 급여 기간이 끝날 때까지의 업무는 모두 신청 완료로 표시되어 있습니다.',
     all: '지금 모두 신청하세요: {n}건, {amount}, 한도 이내입니다.',
     bigOnly: '이 건({amount})은 혼자서도 한도를 넘어서 언제 신청하든 약 {cut} 정도 공제됩니다. 이 건은 따로 신청하세요.',
     big: '가장 오래된 건({amount})은 혼자서도 한도를 넘어서 언제 신청하든 일부가 공제됩니다. 이번에는 이 건만 신청하고 나머지 {n}건({rest})은 다음 급여 기간에 신청하세요.',
@@ -350,6 +360,16 @@
     finalNote: '신청을 기다리는 급여만 계산합니다. 소득세와 USC는 캘린더에 있는 그해의 모든 업무(다른 고용주 포함)와 설정의 tax credits, rate band로 연간 기준으로 계산합니다. 이후 연도는 캘린더에 이미 있는 업무만 셉니다. Week 1로 더 떼인 소득세는 연말이 지나면 모두 돌려받지만 PRSI는 돌려받지 못합니다.',
     notNow: '신청 제안은 현재 급여 기간에만 해당합니다. "{now}" 버튼을 눌러 돌아가세요.',
     finalSameAll: '제안이 지금 모두 신청하는 것이므로 두 방법의 결과가 같습니다.',
+    pastTitle: '이 급여 기간에 신청한 금액, 너무 많이 공제될까요?',
+    pastNone: '이 급여 기간에 신청한 것이 없습니다(각 항목을 표시한 날짜 기준).',
+    pastClaimed: '이 급여 기간에 신청한 건수: {n}건, 합계 {amount} (표시한 날짜 기준이며, 이 기간에 지급됩니다).',
+    pastOk: '급여 기간당 한도({limit}) 이내입니다. 소득세와 PRSI가 공제되지 않으므로 더 떼이는 것이 없습니다.',
+    pastOver: '급여 기간당 한도({limit})를 {over} 넘었습니다. 공제: 소득세 {tax}, PRSI {prsi}. 실수령: {net}.',
+    pastTaxW1: '이 소득세({tax})는 Week 1 방식으로 원천징수된 것입니다. 연말이 지나면 Revenue가 그해 실제로 낼 세금을 계산해 나머지를 환급합니다. 아래 "{whole}"의 추정을 보세요.',
+    pastTaxCum: '소득세는 누적 방식이라, 여기서 떼인 금액({tax})은 올해 이후 급여에서 조정됩니다.',
+    pastPrsi: '이 PRSI({prsi})는 환급되지 않습니다.',
+    pastBetter: '이 급여 기간에 {limit}까지만 신청하고 나머지를 다음 기간에 했다면, 이번 급여에서는 아무것도 공제되지 않았을 것입니다.',
+    pastList: '이 급여 기간에 신청한 {n}건 보기',
   });
 
   add('vi', {
@@ -358,7 +378,7 @@
     hours: ' (≈ {n} giờ)',
     status: 'Đã kê khai trong kỳ lương này: {already}. Đến {limit} thì không bị trừ thuế thu nhập hay PRSI, nên còn kê khai thêm được {room}{hours}.',
     statusOver: 'Đã kê khai trong kỳ lương này: {already}, đã vượt mức {limit} không bị trừ thuế thu nhập và PRSI.',
-    none: 'Không còn gì chờ kê khai: mọi công việc đã xong đều đã được đánh dấu đã kê khai.',
+    none: 'Không còn gì chờ kê khai: mọi công việc đến hết kỳ lương này đều đã được đánh dấu đã kê khai.',
     all: 'Kê khai ngay bây giờ: {n} mục, {amount}, trong mức giới hạn.',
     bigOnly: 'Riêng mục này ({amount}) đã vượt mức giới hạn, nên lúc nào kê khai cũng bị trừ khoảng {cut}. Hãy kê khai riêng mục này.',
     big: 'Riêng mục cũ nhất ({amount}) đã vượt mức giới hạn, nên lúc nào kê khai cũng bị trừ một ít. Kỳ này chỉ kê khai mục đó, còn {n} mục kia ({rest}) để kỳ lương sau.',
@@ -405,6 +425,16 @@
     finalNote: 'Chỉ tính phần lương đang chờ kê khai. Thuế thu nhập và USC được tính cho cả năm từ mọi công việc trong lịch (mọi chủ lao động) cùng tax credits và rate band trong phần cài đặt. Các năm sau chỉ tính công việc đã có trong lịch. Thuế thu nhập bị trừ thừa theo Week 1 sẽ được hoàn lại hết sau khi hết năm; PRSI thì không.',
     notNow: 'Gợi ý kê khai chỉ dành cho kỳ lương hiện tại: bấm “{now}” để quay lại kỳ đó.',
     finalSameAll: 'Gợi ý chính là kê khai tất cả ngay bây giờ, nên hai cách cho kết quả như nhau.',
+    pastTitle: 'Khoản đã kê khai trong kỳ lương này có bị trừ quá nhiều không?',
+    pastNone: 'Không có gì được kê khai trong kỳ lương này (tính theo ngày đánh dấu từng mục).',
+    pastClaimed: 'Bạn đã kê khai {n} mục trong kỳ lương này: tổng {amount} (tính theo ngày bạn đánh dấu; được trả trong kỳ này).',
+    pastOk: 'Trong mức giới hạn {limit} cho mỗi kỳ lương: không bị trừ thuế thu nhập hay PRSI, nên không bị trừ thừa.',
+    pastOver: 'Vượt mức giới hạn {limit} cho mỗi kỳ lương {over}: bị trừ {tax} thuế thu nhập và {prsi} PRSI, còn lại {net}.',
+    pastTaxW1: '{tax} thuế thu nhập bị tạm giữ theo Week 1. Sau khi hết năm, Revenue tính số thuế bạn thực sự phải đóng cho cả năm và hoàn lại phần còn lại: xem ước tính ở mục “{whole}” bên dưới.',
+    pastTaxCum: 'Thuế thu nhập được tính cộng dồn, nên {tax} bị trừ ở đây sẽ được điều chỉnh lại ở các kỳ lương sau trong năm.',
+    pastPrsi: '{prsi} PRSI không được hoàn lại.',
+    pastBetter: 'Nếu bạn chỉ kê khai đến {limit} trong kỳ lương này và phần còn lại vào kỳ sau, khoản lương này đã không bị trừ gì.',
+    pastList: 'Xem {n} mục đã kê khai trong kỳ lương này',
   });
 
   add('th', {
@@ -413,7 +443,7 @@
     hours: ' (≈ {n} ชม.)',
     status: 'เบิกในงวดค่าจ้างนี้แล้ว: {already} ถ้าไม่เกิน {limit} จะไม่ถูกหักภาษีเงินได้หรือ PRSI จึงยังเบิกได้อีก {room}{hours}',
     statusOver: 'เบิกในงวดค่าจ้างนี้แล้ว: {already} ซึ่งเกิน {limit} ที่ไม่ถูกหักภาษีเงินได้หรือ PRSI ไปแล้ว',
-    none: 'ไม่มีรายการรอเบิก: งานที่ทำเสร็จแล้วทำเครื่องหมายว่าเบิกแล้วทั้งหมด',
+    none: 'ไม่มีรายการรอเบิก: งานทั้งหมดจนถึงสิ้นงวดค่าจ้างนี้ทำเครื่องหมายว่าเบิกแล้ว',
     all: 'เบิกตอนนี้ได้เลย: {n} รายการ {amount} ไม่เกินเพดาน',
     bigOnly: 'รายการนี้ ({amount}) เกินเพดานด้วยตัวเอง จึงถูกหักประมาณ {cut} ไม่ว่าจะเบิกเมื่อไร ให้เบิกรายการนี้แยกไว้รายการเดียว',
     big: 'รายการเก่าสุด ({amount}) เกินเพดานด้วยตัวเอง จึงถูกหักบ้างไม่ว่าจะเบิกเมื่อไร งวดนี้เบิกรายการนี้รายการเดียว ส่วนอีก {n} รายการ ({rest}) เบิกในงวดค่าจ้างหน้า',
@@ -460,6 +490,16 @@
     finalNote: 'คิดเฉพาะค่าจ้างที่รอเบิก ภาษีเงินได้และ USC คิดทั้งปีจากงานทั้งหมดในปฏิทิน (ทุกนายจ้าง) กับ tax credits และ rate band ในการตั้งค่า ปีต่อ ๆ ไปนับเฉพาะงานที่มีในปฏิทินแล้ว ภาษีเงินได้ที่ถูกหักเกินภายใต้ Week 1 จะได้คืนทั้งหมดหลังสิ้นปี แต่ PRSI ไม่ได้คืน',
     notNow: 'คำแนะนำการเบิกใช้กับงวดค่าจ้างปัจจุบันเท่านั้น กด “{now}” เพื่อกลับไปงวดนั้น',
     finalSameAll: 'คำแนะนำคือเบิกทั้งหมดตอนนี้ ทั้งสองแบบจึงได้ผลเท่ากัน',
+    pastTitle: 'ที่เบิกในงวดค่าจ้างนี้ จะถูกหักเกินไหม',
+    pastNone: 'ไม่มีการเบิกในงวดค่าจ้างนี้ (นับตามวันที่ทำเครื่องหมายแต่ละรายการ)',
+    pastClaimed: 'คุณเบิก {n} รายการในงวดค่าจ้างนี้ รวม {amount} (นับตามวันที่ทำเครื่องหมาย และได้รับเงินในงวดนี้)',
+    pastOk: 'ไม่เกินเพดาน {limit} ต่องวด ไม่ถูกหักภาษีเงินได้หรือ PRSI จึงไม่มีการหักเกิน',
+    pastOver: 'เกินเพดาน {limit} ต่องวดไป {over} ถูกหักภาษีเงินได้ {tax} และ PRSI {prsi} เหลือรับ {net}',
+    pastTaxW1: 'ภาษีเงินได้ {tax} เป็นการหักไว้แบบ Week 1 หลังสิ้นปี Revenue จะคำนวณภาษีที่ต้องจ่ายจริงทั้งปีและคืนส่วนที่เหลือ ดูประมาณการในส่วน “{whole}” ด้านล่าง',
+    pastTaxCum: 'ภาษีเงินได้คิดแบบสะสม ภาษี {tax} ที่ถูกหักตรงนี้จะถูกปรับคืนในค่าจ้างงวดหลัง ๆ ของปีนี้',
+    pastPrsi: 'PRSI {prsi} ไม่ได้คืน',
+    pastBetter: 'ถ้าเบิกในงวดนี้แค่ถึง {limit} และเบิกที่เหลือในงวดถัดไป ค่าจ้างงวดนี้จะไม่ถูกหักเลย',
+    pastList: 'ดู {n} รายการที่เบิกในงวดค่าจ้างนี้',
   });
 
   add('id', {
@@ -468,7 +508,7 @@
     hours: ' (≈ {n} jam)',
     status: 'Sudah diklaim di periode gaji ini: {already}. Sampai {limit} tidak ada potongan pajak penghasilan atau PRSI, jadi masih muat {room}{hours} lagi.',
     statusOver: 'Sudah diklaim di periode gaji ini: {already}, sudah melewati batas {limit} yang bebas pajak penghasilan dan PRSI.',
-    none: 'Tidak ada yang menunggu: semua pekerjaan yang selesai sudah dicentang sebagai diklaim.',
+    none: 'Tidak ada yang menunggu: semua pekerjaan sampai akhir periode gaji ini sudah dicentang sebagai diklaim.',
     all: 'Klaim sekarang: {n} entri, {amount}, masih dalam batas.',
     bigOnly: 'Entri ini ({amount}) sendirian sudah melewati batas, jadi sekitar {cut} terpotong kapan pun Anda mengklaimnya. Klaim entri ini tersendiri.',
     big: 'Entri terlama ({amount}) sendirian sudah melewati batas, jadi selalu ada potongan kapan pun diklaim. Klaim entri itu saja sekarang, dan {n} entri lainnya ({rest}) di periode gaji berikutnya.',
@@ -515,6 +555,16 @@
     finalNote: 'Hanya menghitung gaji yang menunggu diklaim. Pajak penghasilan dan USC dihitung untuk setahun penuh dari semua pekerjaan di kalender (semua pemberi kerja) serta tax credits dan rate band di pengaturan. Tahun-tahun berikutnya hanya menghitung pekerjaan yang sudah ada di kalender. Pajak penghasilan yang terpotong lebih di Week 1 semuanya kembali setelah tahun berakhir; PRSI tidak.',
     notNow: 'Saran klaim hanya untuk periode gaji saat ini: tekan “{now}” untuk kembali ke periode itu.',
     finalSameAll: 'Sarannya adalah mengklaim semuanya sekarang, jadi hasil keduanya sama.',
+    pastTitle: 'Apakah yang Anda klaim di periode gaji ini kena potongan berlebih?',
+    pastNone: 'Tidak ada yang diklaim di periode gaji ini (menurut hari setiap entri dicentang).',
+    pastClaimed: 'Anda mengklaim {n} entri di periode gaji ini: total {amount} (menurut hari Anda mencentangnya; dibayar di periode ini).',
+    pastOk: 'Masih dalam batas {limit} per periode gaji: tidak ada potongan pajak penghasilan atau PRSI, jadi tidak ada potongan berlebih.',
+    pastOver: '{over} di atas batas {limit} per periode gaji: dipotong pajak penghasilan {tax} dan PRSI {prsi}, tersisa {net}.',
+    pastTaxW1: 'Pajak penghasilan {tax} itu ditahan menurut Week 1. Setelah tahun berakhir, Revenue menghitung pajak Anda yang sebenarnya untuk setahun dan mengembalikan sisanya: lihat perkiraan di bagian “{whole}” di bawah.',
+    pastTaxCum: 'Pajak penghasilan dihitung kumulatif, jadi {tax} yang dipotong di sini disesuaikan di gaji berikutnya tahun ini.',
+    pastPrsi: 'PRSI {prsi} itu tidak dikembalikan.',
+    pastBetter: 'Seandainya Anda hanya mengklaim sampai {limit} di periode gaji ini dan sisanya di periode berikutnya, gaji ini tidak akan dipotong sama sekali.',
+    pastList: 'Lihat {n} entri yang diklaim di periode gaji ini',
   });
 
   add('ms', {
@@ -523,7 +573,7 @@
     hours: ' (≈ {n} jam)',
     status: 'Sudah dituntut dalam tempoh gaji ini: {already}. Sehingga {limit}, tiada cukai pendapatan atau PRSI dipotong, jadi masih boleh tuntut {room}{hours} lagi.',
     statusOver: 'Sudah dituntut dalam tempoh gaji ini: {already}, sudah melebihi had {limit} yang bebas cukai pendapatan dan PRSI.',
-    none: 'Tiada yang menunggu: semua kerja yang siap sudah ditanda sebagai dituntut.',
+    none: 'Tiada yang menunggu: semua kerja sehingga akhir tempoh gaji ini sudah ditanda sebagai dituntut.',
     all: 'Tuntut sekarang: {n} entri, {amount}, dalam had.',
     bigOnly: 'Entri ini ({amount}) sendiri sudah melebihi had, jadi kira-kira {cut} dipotong bila-bila masa anda menuntutnya. Tuntut entri ini secara berasingan.',
     big: 'Entri paling lama ({amount}) sendiri sudah melebihi had, jadi tetap ada potongan bila-bila masa ia dituntut. Tuntut entri itu sahaja sekarang, dan {n} entri lagi ({rest}) dalam tempoh gaji seterusnya.',
@@ -570,6 +620,16 @@
     finalNote: 'Hanya mengira gaji yang menunggu untuk dituntut. Cukai pendapatan dan USC dikira untuk setahun penuh daripada semua kerja dalam kalendar (semua majikan) serta tax credits dan rate band dalam tetapan. Tahun-tahun berikutnya hanya mengira kerja yang sudah ada dalam kalendar. Cukai pendapatan yang terlebih potong di bawah Week 1 semuanya dipulangkan selepas tahun berakhir; PRSI tidak.',
     notNow: 'Cadangan tuntutan hanya untuk tempoh gaji semasa: tekan “{now}” untuk kembali kepadanya.',
     finalSameAll: 'Cadangannya ialah menuntut semuanya sekarang, jadi kedua-duanya sama.',
+    pastTitle: 'Adakah tuntutan dalam tempoh gaji ini dipotong berlebihan?',
+    pastNone: 'Tiada apa-apa dituntut dalam tempoh gaji ini (mengikut hari setiap entri ditanda).',
+    pastClaimed: 'Anda menuntut {n} entri dalam tempoh gaji ini: jumlah {amount} (mengikut hari anda menandanya; dibayar dalam tempoh ini).',
+    pastOk: 'Dalam had {limit} bagi setiap tempoh gaji: tiada cukai pendapatan atau PRSI dipotong, jadi tiada potongan berlebihan.',
+    pastOver: '{over} melebihi had {limit} bagi setiap tempoh gaji: cukai pendapatan {tax} dan PRSI {prsi} dipotong, berbaki {net}.',
+    pastTaxW1: 'Cukai pendapatan {tax} itu ditahan di bawah Week 1. Selepas tahun berakhir, Revenue mengira cukai sebenar anda untuk tahun itu dan memulangkan bakinya: lihat anggaran dalam bahagian “{whole}” di bawah.',
+    pastTaxCum: 'Cukai pendapatan dikira secara terkumpul, jadi {tax} yang dipotong di sini diselaraskan dalam gaji kemudian tahun ini.',
+    pastPrsi: 'PRSI {prsi} itu tidak dipulangkan.',
+    pastBetter: 'Jika anda hanya menuntut sehingga {limit} dalam tempoh gaji ini dan selebihnya dalam tempoh seterusnya, tiada apa-apa akan dipotong daripada gaji ini.',
+    pastList: 'Tunjukkan {n} entri yang dituntut dalam tempoh gaji ini',
   });
 
   add('fil', {
@@ -578,7 +638,7 @@
     hours: ' (≈ {n} oras)',
     status: 'Na-claim na ngayong pay period: {already}. Hanggang {limit}, walang kinakaltas na income tax o PRSI, kaya kasya pa ang {room}{hours}.',
     statusOver: 'Na-claim na ngayong pay period: {already}, lampas na sa {limit} na walang income tax o PRSI.',
-    none: 'Walang naghihintay: lahat ng tapos na trabaho ay naka-tsek na bilang na-claim.',
+    none: 'Walang naghihintay: lahat ng trabaho hanggang sa katapusan ng pay period na ito ay naka-tsek na bilang na-claim.',
     all: 'I-claim na ngayon: {n} entry, {amount}, pasok sa limit.',
     bigOnly: 'Ang entry na ito ({amount}) ay lampas na sa limit kahit mag-isa, kaya mga {cut} ang makakaltas kahit kailan mo ito i-claim. I-claim ito nang hiwalay.',
     big: 'Ang pinakaluma ({amount}) ay lampas na sa limit kahit mag-isa, kaya may makakaltas kahit kailan ito i-claim. Ito lang ang i-claim ngayon, at ang iba pang {n} ({rest}) sa susunod na pay period.',
@@ -625,6 +685,16 @@
     finalNote: 'Ang sahod lang na naghihintay ma-claim ang binibilang. Kinukuwenta ang income tax at USC para sa buong taon mula sa lahat ng trabaho sa calendar (lahat ng employer) at sa tax credits at rate band sa settings. Sa mga susunod na taon, ang trabahong nasa calendar na lang ang binibilang. Lahat ng sobrang kaltas na income tax sa Week 1 ay ibinabalik pagkatapos ng taon; ang PRSI ay hindi.',
     notNow: 'Para sa kasalukuyang pay period lang ang mungkahing i-claim: pindutin ang “{now}” para bumalik doon.',
     finalSameAll: 'Ang mungkahi ay i-claim na ang lahat ngayon, kaya pareho lang ang dalawa.',
+    pastTitle: 'Sobra ba ang kaltas sa na-claim mo sa pay period na ito?',
+    pastNone: 'Walang na-claim sa pay period na ito (batay sa araw na minarkahan ang bawat entry).',
+    pastClaimed: 'Nag-claim ka ng {n} entry sa pay period na ito: kabuuang {amount} (batay sa araw na minarkahan mo; babayaran sa period na ito).',
+    pastOk: 'Pasok sa limit na {limit} kada pay period: walang kinakaltas na income tax o PRSI, kaya walang sobrang kaltas.',
+    pastOver: 'Lampas nang {over} sa limit na {limit} kada pay period: {tax} na income tax at {prsi} na PRSI ang kinakaltas, kaya {net} ang natitira.',
+    pastTaxW1: 'Ang {tax} na income tax ay pinigil sa ilalim ng Week 1. Pagkatapos ng taon, kukuwentahin ng Revenue ang talagang dapat mong bayaran para sa taon at ibabalik ang sobra: tingnan ang tantiya sa “{whole}” sa ibaba.',
+    pastTaxCum: 'Naiipon ang income tax sa buong taon, kaya ang {tax} na kinaltas dito ay naitatama sa mga susunod na sahod ngayong taon.',
+    pastPrsi: 'Hindi ibinabalik ang {prsi} na PRSI.',
+    pastBetter: 'Kung hanggang {limit} lang ang na-claim mo sa pay period na ito at ang iba sa susunod, walang makakaltas sa sahod na ito.',
+    pastList: 'Ipakita ang {n} entry na na-claim sa pay period na ito',
   });
 
   add('hi', {
@@ -633,7 +703,7 @@
     hours: ' (≈ {n} घंटे)',
     status: 'इस वेतन अवधि में अब तक दावा किया गया: {already}। {limit} तक न आयकर कटता है न PRSI, इसलिए {room}{hours} और आ सकता है।',
     statusOver: 'इस वेतन अवधि में अब तक दावा किया गया: {already}, जो बिना आयकर और PRSI वाली सीमा {limit} से पहले ही ज़्यादा है।',
-    none: 'कुछ बाकी नहीं: पूरा हुआ सारा काम दावा किया गया के रूप में चिह्नित है।',
+    none: 'कुछ बाकी नहीं: इस वेतन अवधि के अंत तक का सारा काम दावा किया गया के रूप में चिह्नित है।',
     all: { one: 'इसका दावा अभी करें: {amount}, सीमा के भीतर।', other: 'सभी {n} का दावा अभी करें: {amount}, सीमा के भीतर।' },
     bigOnly: 'यह प्रविष्टि ({amount}) अकेले ही सीमा से ज़्यादा है, इसलिए जब भी दावा करें, लगभग {cut} कटेगा। इसका दावा अलग से करें।',
     big: {
@@ -689,6 +759,19 @@
     finalNote: 'सिर्फ़ दावे के इंतज़ार वाला वेतन गिना जाता है। आयकर और USC पूरे साल के लिए कैलेंडर के सारे काम (हर नियोक्ता) और सेटिंग्स के tax credits और rate band से गिने जाते हैं। आगे के सालों में सिर्फ़ वही काम गिना जाता है जो कैलेंडर में पहले से है। Week 1 पर ज़्यादा कटा आयकर साल ख़त्म होने के बाद पूरा वापस मिलता है; PRSI नहीं।',
     notNow: 'दावे का सुझाव सिर्फ़ मौजूदा वेतन अवधि के लिए है: उस पर लौटने के लिए "{now}" दबाएँ।',
     finalSameAll: 'सुझाव यही है कि सब अभी दावा करें, इसलिए दोनों का नतीजा एक जैसा है।',
+    pastTitle: 'क्या इस वेतन अवधि में किए दावे पर ज़्यादा कटौती होगी?',
+    pastNone: 'इस वेतन अवधि में कोई दावा नहीं हुआ (हर प्रविष्टि को चिह्नित करने के दिन के हिसाब से)।',
+    pastClaimed: {
+      one: 'आपने इस वेतन अवधि में {n} प्रविष्टि का दावा किया: {amount} (उसे चिह्नित करने के दिन के हिसाब से; उसका भुगतान इसी अवधि में होता है)।',
+      other: 'आपने इस वेतन अवधि में {n} प्रविष्टियों का दावा किया: कुल {amount} (उन्हें चिह्नित करने के दिन के हिसाब से; उनका भुगतान इसी अवधि में होता है)।',
+    },
+    pastOk: 'प्रति वेतन अवधि {limit} की सीमा के भीतर: न आयकर कटता है न PRSI, इसलिए ज़्यादा कटौती नहीं होती।',
+    pastOver: 'प्रति वेतन अवधि {limit} की सीमा से {over} ज़्यादा: {tax} आयकर और {prsi} PRSI कटते हैं, और {net} बचता है।',
+    pastTaxW1: '{tax} आयकर Week 1 पर रोका जाता है। साल ख़त्म होने के बाद Revenue पूरे साल का असली देय कर निकालता है और बाकी लौटा देता है: नीचे "{whole}" में अनुमान देखें।',
+    pastTaxCum: 'आयकर संचयी है, इसलिए यहाँ कटा {tax} इस साल के बाद के वेतन में बराबर हो जाता है।',
+    pastPrsi: '{prsi} PRSI वापस नहीं मिलता।',
+    pastBetter: 'अगर आप इस वेतन अवधि में सिर्फ़ {limit} तक दावा करते और बाकी अगली में, तो इस वेतन से कुछ नहीं कटता।',
+    pastList: { one: 'इस वेतन अवधि में दावा की गई प्रविष्टि दिखाएँ', other: 'इस वेतन अवधि में दावा की गई {n} प्रविष्टियाँ दिखाएँ' },
   });
 
   add('bn', {
@@ -697,7 +780,7 @@
     hours: ' (≈ {n} ঘণ্টা)',
     status: 'এই বেতন-পর্বে এ পর্যন্ত দাবি করা হয়েছে: {already}। {limit} পর্যন্ত আয়কর বা PRSI কিছুই কাটা হয় না, তাই আরও {room}{hours} ধরে।',
     statusOver: 'এই বেতন-পর্বে এ পর্যন্ত দাবি করা হয়েছে: {already}, যা আয়কর ও PRSI-মুক্ত সীমা {limit} ইতিমধ্যে ছাড়িয়ে গেছে।',
-    none: 'বাকি কিছু নেই: শেষ হওয়া সব কাজ দাবি করা হয়েছে হিসেবে চিহ্নিত।',
+    none: 'বাকি কিছু নেই: এই বেতন-পর্বের শেষ পর্যন্ত সব কাজ দাবি করা হয়েছে হিসেবে চিহ্নিত।',
     all: { one: 'এখনই এটির দাবি করুন: {amount}, সীমার মধ্যে।', other: 'এখনই {n}টির সবগুলোর দাবি করুন: {amount}, সীমার মধ্যে।' },
     bigOnly: 'এই এন্ট্রিটি ({amount}) একাই সীমা ছাড়িয়ে যায়, তাই যখনই দাবি করুন, প্রায় {cut} কাটা যাবে। এটির দাবি আলাদাভাবে করুন।',
     big: {
@@ -753,6 +836,19 @@
     finalNote: 'শুধু দাবির অপেক্ষায় থাকা বেতন গোনা হয়। আয়কর ও USC পুরো বছরের জন্য হিসাব হয় ক্যালেন্ডারের সব কাজ (সব নিয়োগকর্তা) এবং সেটিংসের tax credits ও rate band থেকে। পরের বছরগুলোতে শুধু ক্যালেন্ডারে আগে থেকে থাকা কাজই গোনা হয়। Week 1-এ বেশি কাটা আয়কর বছর শেষে পুরোটাই ফেরত আসে; PRSI আসে না।',
     notNow: 'দাবির প্রস্তাব শুধু চলতি বেতন-পর্বের জন্য: সেখানে ফিরতে "{now}" চাপুন।',
     finalSameAll: 'প্রস্তাবটাই হলো সব এখনই দাবি করা, তাই দুটোর ফল একই।',
+    pastTitle: 'এই বেতন-পর্বে যা দাবি করেছেন, তাতে কি বেশি কাটা যাবে?',
+    pastNone: 'এই বেতন-পর্বে কিছু দাবি করা হয়নি (প্রতিটি এন্ট্রি চিহ্নিত করার দিন অনুযায়ী)।',
+    pastClaimed: {
+      one: 'এই বেতন-পর্বে আপনি {n}টি এন্ট্রির দাবি করেছেন: {amount} (চিহ্নিত করার দিন অনুযায়ী; এর টাকা এই পর্বেই দেওয়া হয়)।',
+      other: 'এই বেতন-পর্বে আপনি {n}টি এন্ট্রির দাবি করেছেন: মোট {amount} (চিহ্নিত করার দিন অনুযায়ী; এগুলোর টাকা এই পর্বেই দেওয়া হয়)।',
+    },
+    pastOk: 'প্রতি বেতন-পর্বের সীমা {limit}-এর মধ্যে: আয়কর বা PRSI কিছুই কাটা হয় না, তাই বেশি কাটার প্রশ্ন নেই।',
+    pastOver: 'প্রতি বেতন-পর্বের সীমা {limit} থেকে {over} বেশি: আয়কর {tax} ও PRSI {prsi} কাটা যায়, হাতে থাকে {net}।',
+    pastTaxW1: 'আয়কর {tax} Week 1-এ আটকে রাখা হয়। বছর শেষে Revenue সারা বছরের আসল দেয় কর হিসাব করে বাকিটা ফেরত দেয়: নিচে "{whole}" অংশে অনুমান দেখুন।',
+    pastTaxCum: 'আয়কর ক্রমপুঞ্জিত হিসাবে ধরা হয়, তাই এখানে কাটা {tax} এই বছরের পরের বেতনে সমন্বয় হয়ে যায়।',
+    pastPrsi: 'PRSI {prsi} ফেরত হয় না।',
+    pastBetter: 'এই বেতন-পর্বে যদি শুধু {limit} পর্যন্ত দাবি করতেন আর বাকিটা পরের পর্বে, তাহলে এই বেতন থেকে কিছুই কাটা যেত না।',
+    pastList: { one: 'এই বেতন-পর্বে দাবি করা এন্ট্রিটি দেখান', other: 'এই বেতন-পর্বে দাবি করা {n}টি এন্ট্রি দেখান' },
   });
 
   add('ta', {
@@ -761,7 +857,7 @@
     hours: ' (≈ {n} மணி)',
     status: 'இந்தச் சம்பளக் காலத்தில் இதுவரை கோரியது: {already}. {limit} வரை வருமான வரியோ PRSI-யோ பிடிக்கப்படாது, எனவே இன்னும் {room}{hours} கோரலாம்.',
     statusOver: 'இந்தச் சம்பளக் காலத்தில் இதுவரை கோரியது: {already}. வருமான வரியும் PRSI-யும் இல்லாத வரம்பான {limit}-ஐ ஏற்கெனவே தாண்டிவிட்டது.',
-    none: 'காத்திருப்பது எதுவும் இல்லை: முடிந்த எல்லா வேலைகளும் கோரப்பட்டது எனக் குறிக்கப்பட்டுள்ளன.',
+    none: 'காத்திருப்பது எதுவும் இல்லை: இந்தச் சம்பளக் காலம் முடியும் வரையிலான எல்லா வேலைகளும் கோரப்பட்டது எனக் குறிக்கப்பட்டுள்ளன.',
     all: { one: 'இதை இப்போதே கோருங்கள்: {amount}, வரம்புக்குள்.', other: 'எல்லா {n} பதிவுகளையும் இப்போதே கோருங்கள்: {amount}, வரம்புக்குள்.' },
     bigOnly: 'இந்தப் பதிவு ({amount}) தனியாகவே வரம்பைத் தாண்டுகிறது, எனவே எப்போது கோரினாலும் சுமார் {cut} பிடிக்கப்படும். இதைத் தனியாகக் கோருங்கள்.',
     big: {
@@ -817,6 +913,19 @@
     finalNote: 'கோரக் காத்திருக்கும் சம்பளம் மட்டுமே கணக்கிடப்படுகிறது. வருமான வரியும் USC-யும் நாள்காட்டியில் உள்ள எல்லா வேலைகளையும் (எல்லா முதலாளிகளும்) அமைப்புகளில் உள்ள tax credits, rate band ஆகியவற்றையும் கொண்டு முழு ஆண்டுக்குக் கணக்கிடப்படுகின்றன. பிந்தைய ஆண்டுகளுக்கு நாள்காட்டியில் ஏற்கெனவே உள்ள வேலை மட்டுமே கணக்கில் வரும். Week 1 முறையில் கூடுதலாகப் பிடிக்கப்பட்ட வருமான வரி ஆண்டு முடிந்ததும் முழுவதும் திரும்பும்; PRSI திரும்பாது.',
     notNow: 'கோரிக்கைப் பரிந்துரை நடப்புச் சம்பளக் காலத்துக்கு மட்டுமே: அதற்குத் திரும்ப "{now}" என்பதை அழுத்துங்கள்.',
     finalSameAll: 'பரிந்துரையே எல்லாவற்றையும் இப்போதே கோருவதுதான், எனவே இரண்டும் ஒரே முடிவைத் தரும்.',
+    pastTitle: 'இந்தச் சம்பளக் காலத்தில் கோரியதற்கு அதிகமாகப் பிடிக்கப்படுமா?',
+    pastNone: 'இந்தச் சம்பளக் காலத்தில் எதுவும் கோரப்படவில்லை (ஒவ்வொரு பதிவும் குறிக்கப்பட்ட நாளின்படி).',
+    pastClaimed: {
+      one: 'இந்தச் சம்பளக் காலத்தில் {n} பதிவைக் கோரினீர்கள்: {amount} (நீங்கள் குறித்த நாளின்படி; இது இந்தக் காலத்தில் செலுத்தப்படும்).',
+      other: 'இந்தச் சம்பளக் காலத்தில் {n} பதிவுகளைக் கோரினீர்கள்: மொத்தம் {amount} (நீங்கள் குறித்த நாளின்படி; இவை இந்தக் காலத்தில் செலுத்தப்படும்).',
+    },
+    pastOk: 'ஒரு சம்பளக் காலத்துக்கான {limit} வரம்புக்குள்: வருமான வரியோ PRSI-யோ பிடிக்கப்படாது, எனவே அதிகப் பிடித்தம் இல்லை.',
+    pastOver: 'ஒரு சம்பளக் காலத்துக்கான {limit} வரம்பை {over} தாண்டியுள்ளது: வருமான வரி {tax}, PRSI {prsi} பிடிக்கப்பட்டு, {net} கிடைக்கும்.',
+    pastTaxW1: 'வருமான வரி {tax} Week 1 முறையில் பிடித்து வைக்கப்படுகிறது. ஆண்டு முடிந்ததும் Revenue அந்த ஆண்டுக்கு நீங்கள் உண்மையில் செலுத்த வேண்டியதைக் கணக்கிட்டு மீதியைத் திருப்பித் தரும்: கீழே "{whole}" பகுதியில் உள்ள மதிப்பீட்டைப் பாருங்கள்.',
+    pastTaxCum: 'வருமான வரி கூட்டுக் கணக்கில் வருவதால், இங்கு பிடிக்கப்பட்ட {tax} இந்த ஆண்டின் பிந்தைய சம்பளங்களில் சரிசெய்யப்படும்.',
+    pastPrsi: 'PRSI {prsi} திரும்பக் கிடைக்காது.',
+    pastBetter: 'இந்தச் சம்பளக் காலத்தில் {limit} வரை மட்டும் கோரி, மீதியை அடுத்த காலத்தில் கோரியிருந்தால், இந்தச் சம்பளத்திலிருந்து எதுவும் பிடிக்கப்பட்டிருக்காது.',
+    pastList: { one: 'இந்தச் சம்பளக் காலத்தில் கோரிய பதிவைக் காட்டு', other: 'இந்தச் சம்பளக் காலத்தில் கோரிய {n} பதிவுகளைக் காட்டு' },
   });
 
   add('si', {
@@ -825,7 +934,7 @@
     hours: ' (≈ පැය {n})',
     status: 'මෙම වැටුප් කාලයේ මේ වන විට ඉල්ලා ඇත: {already}. {limit} දක්වා ආදායම් බද්දක් හෝ PRSI කැපෙන්නේ නැත, එබැවින් තව {room}{hours} ඉල්ලිය හැක.',
     statusOver: 'මෙම වැටුප් කාලයේ මේ වන විට ඉල්ලා ඇත: {already}. ආදායම් බද්ද සහ PRSI නොකැපෙන සීමාව වන {limit} දැනටමත් ඉක්මවා ඇත.',
-    none: 'ඉල්ලීමට ඉතිරි කිසිවක් නැත: අවසන් කළ සියලු වැඩ ඉල්ලා ඇති ලෙස සලකුණු කර ඇත.',
+    none: 'ඉල්ලීමට ඉතිරි කිසිවක් නැත: මෙම වැටුප් කාලය අවසන් වන තෙක් සියලු වැඩ ඉල්ලා ඇති ලෙස සලකුණු කර ඇත.',
     all: { one: 'එය දැන් ඉල්ලන්න: {amount}, සීමාව තුළ.', other: 'සියල්ල ({n}) දැන් ඉල්ලන්න: {amount}, සීමාව තුළ.' },
     bigOnly: 'මෙම සටහන ({amount}) තනිවම සීමාව ඉක්මවයි, එබැවින් ඔබ එය කවදා ඉල්ලුවත් ආසන්න වශයෙන් {cut} කැපේ. එය වෙනම ඉල්ලන්න.',
     big: {
@@ -881,6 +990,19 @@
     finalNote: 'ඉල්ලීමට බලා සිටින වැටුප පමණක් ගණන් කෙරේ. ආදායම් බද්ද සහ USC මුළු වසරටම ගණනය කරන්නේ දින දර්ශනයේ ඇති සියලු වැඩ (සියලු සේවායෝජකයන්) සහ සැකසුම්වල ඇති tax credits සහ rate band අනුව ය. පසු වසරවලට ගණන් වන්නේ දැනටමත් දින දර්ශනයේ ඇති වැඩ පමණි. Week 1 යටතේ වැඩිපුර කැපූ ආදායම් බද්ද වසර අවසන් වූ පසු සියල්ලම ආපසු ලැබේ; PRSI නොලැබේ.',
     notNow: 'ඉල්ලීම් යෝජනාව වත්මන් වැටුප් කාලයට පමණි: එයට ආපසු යාමට "{now}" ඔබන්න.',
     finalSameAll: 'යෝජනාව වන්නේ සියල්ල දැන් ඉල්ලීම නිසා, දෙකම එකම ප්‍රතිඵලය දෙයි.',
+    pastTitle: 'මෙම වැටුප් කාලයේ ඉල්ලූ දෙයින් වැඩිපුර කැපේද?',
+    pastNone: 'මෙම වැටුප් කාලයේ කිසිවක් ඉල්ලා නැත (එක් එක් සටහන සලකුණු කළ දිනය අනුව).',
+    pastClaimed: {
+      one: 'ඔබ මෙම වැටුප් කාලයේ සටහන් {n}ක් ඉල්ලුවා: {amount} (ඔබ සලකුණු කළ දිනය අනුව; එය මෙම කාලයේ ගෙවේ).',
+      other: 'ඔබ මෙම වැටුප් කාලයේ සටහන් {n}ක් ඉල්ලුවා: මුළු {amount} (ඔබ සලකුණු කළ දිනය අනුව; ඒවා මෙම කාලයේ ගෙවේ).',
+    },
+    pastOk: 'වැටුප් කාලයකට {limit} සීමාව තුළ: ආදායම් බද්දක් හෝ PRSI කැපෙන්නේ නැති නිසා වැඩිපුර කැපීමක් නැත.',
+    pastOver: 'වැටුප් කාලයකට {limit} සීමාව {over}කින් ඉක්මවා ඇත: ආදායම් බද්ද {tax} සහ PRSI {prsi} කැපී, {net} ඉතිරි වේ.',
+    pastTaxW1: 'ආදායම් බද්ද {tax} Week 1 යටතේ රඳවා ගනී. වසර අවසන් වූ පසු Revenue ඔබ එම වසරට සැබවින්ම ගෙවිය යුතු මුදල ගණනය කර ඉතිරිය ආපසු දෙයි: පහත "{whole}" හි ඇස්තමේන්තුව බලන්න.',
+    pastTaxCum: 'ආදායම් බද්ද සමුච්චිත ලෙස ගණනය වන බැවින්, මෙහි කැපූ {tax} මෙම වසරේ පසු වැටුප්වලදී සමතුලිත වේ.',
+    pastPrsi: 'PRSI {prsi} ආපසු නොලැබේ.',
+    pastBetter: 'මෙම වැටුප් කාලයේ {limit} දක්වා පමණක් ඉල්ලා ඉතිරිය ඊළඟ කාලයේ ඉල්ලුවා නම්, මෙම වැටුපෙන් කිසිවක් නොකැපෙනු ඇත.',
+    pastList: { one: 'මෙම වැටුප් කාලයේ ඉල්ලූ සටහන පෙන්වන්න', other: 'මෙම වැටුප් කාලයේ ඉල්ලූ සටහන් {n} පෙන්වන්න' },
   });
 
   add('ar', {
@@ -889,7 +1011,7 @@
     hours: ' (≈ {n} ساعة)',
     status: 'المُطالَب به في فترة الدفع هذه حتى الآن: {already}. حتى {limit} لا تُقتطع ضريبة دخل ولا PRSI، لذا ما زال يمكنك المطالبة بـ {room}{hours} إضافية.',
     statusOver: 'المُطالَب به في فترة الدفع هذه حتى الآن: {already}، وهو يتجاوز بالفعل حدّ {limit} الذي لا تُقتطع دونه ضريبة دخل ولا PRSI.',
-    none: 'لا شيء بانتظار المطالبة: كل العمل المنجز عليه علامة «تمت المطالبة».',
+    none: 'لا شيء بانتظار المطالبة: كل العمل حتى نهاية فترة الدفع هذه عليه علامة «تمت المطالبة».',
     all: {
       zero: 'طالِب الآن بكل السجلات ({n}): {amount}، ضمن الحد.',
       one: 'طالِب به الآن: {amount}، ضمن الحد.',
@@ -992,6 +1114,30 @@
     finalNote: 'لا يُحسب إلا الأجر الذي ينتظر المطالبة. تُحسب ضريبة الدخل و USC للعام كله من كل العمل في التقويم (كل أصحاب العمل) ومن tax credits و rate band في الإعدادات. ولا تُحسب في الأعوام اللاحقة إلا الأعمال المسجّلة في التقويم بالفعل. ضريبة الدخل المقتطعة زيادةً على أساس Week 1 تعود كلها بعد انتهاء العام؛ أما PRSI فلا.',
     notNow: 'اقتراح المطالبة خاص بفترة الدفع الحالية: اضغط «{now}» للعودة إليها.',
     finalSameAll: 'المقترح هو المطالبة بكل شيء الآن، لذا النتيجتان متطابقتان.',
+    pastTitle: 'هل سيُقتطع أكثر من اللازم مما طالبت به في فترة الدفع هذه؟',
+    pastNone: 'لم تتم المطالبة بشيء في فترة الدفع هذه (حسب يوم وضع العلامة على كل سجل).',
+    pastClaimed: {
+      zero: 'طالبت في فترة الدفع هذه بسجلات ({n}): {amount} إجمالًا (حسب يوم وضع العلامة عليها؛ وتُدفع في هذه الفترة).',
+      one: 'طالبت بسجل واحد في فترة الدفع هذه: {amount} (حسب يوم وضع العلامة عليه؛ ويُدفع في هذه الفترة).',
+      two: 'طالبت بسجلين في فترة الدفع هذه: {amount} إجمالًا (حسب يوم وضع العلامة عليهما؛ ويُدفعان في هذه الفترة).',
+      few: 'طالبت بـ {n} سجلات في فترة الدفع هذه: {amount} إجمالًا (حسب يوم وضع العلامة عليها؛ وتُدفع في هذه الفترة).',
+      many: 'طالبت بـ {n} سجلًا في فترة الدفع هذه: {amount} إجمالًا (حسب يوم وضع العلامة عليها؛ وتُدفع في هذه الفترة).',
+      other: 'طالبت بـ {n} سجل في فترة الدفع هذه: {amount} إجمالًا (حسب يوم وضع العلامة عليها؛ وتُدفع في هذه الفترة).',
+    },
+    pastOk: 'ضمن حد {limit} لكل فترة دفع: لا تُقتطع ضريبة دخل ولا PRSI، فلا يوجد اقتطاع زائد.',
+    pastOver: 'أعلى من حد {limit} لكل فترة دفع بمقدار {over}: تُقتطع ضريبة دخل {tax} و PRSI {prsi}، ويبقى {net}.',
+    pastTaxW1: 'ضريبة الدخل البالغة {tax} محتجزة على أساس Week 1. بعد انتهاء العام تحسب Revenue ما عليك فعلًا عن العام وتردّ الباقي: انظر التقدير في «{whole}» أدناه.',
+    pastTaxCum: 'ضريبة الدخل تراكمية، لذا فإن مبلغ {tax} المقتطع هنا يُعادَل في الرواتب اللاحقة هذا العام.',
+    pastPrsi: 'لا يُستردّ PRSI البالغ {prsi}.',
+    pastBetter: 'لو طالبت في فترة الدفع هذه حتى {limit} فقط وبالباقي في الفترة التالية، لما اقتُطع شيء من هذا الأجر.',
+    pastList: {
+      zero: 'اعرض السجلات المُطالَب بها في فترة الدفع هذه',
+      one: 'اعرض السجل المُطالَب به في فترة الدفع هذه',
+      two: 'اعرض السجلين المُطالَب بهما في فترة الدفع هذه',
+      few: 'اعرض {n} سجلات مُطالَب بها في فترة الدفع هذه',
+      many: 'اعرض {n} سجلًا مُطالَبًا به في فترة الدفع هذه',
+      other: 'اعرض {n} سجل مُطالَب به في فترة الدفع هذه',
+    },
   });
 
   add('he', {
@@ -1000,7 +1146,7 @@
     hours: ' (≈ {n} שע׳)',
     status: 'דווח בתקופת השכר הזאת עד כה: {already}. עד {limit} לא יורדים מס הכנסה ו-PRSI, כך שנכנסים עוד {room}{hours}.',
     statusOver: 'דווח בתקופת השכר הזאת עד כה: {already}, כבר מעל {limit} שעד אליו לא יורדים מס הכנסה ו-PRSI.',
-    none: 'אין מה לדווח: כל העבודה שהסתיימה מסומנת כמדווחת.',
+    none: 'אין מה לדווח: כל העבודה עד סוף תקופת השכר הזאת מסומנת כמדווחת.',
     all: {
       one: 'כדאי לדווח עליה עכשיו: {amount}, בתוך המגבלה.',
       two: 'כדאי לדווח על שתיהן עכשיו: {amount}, בתוך המגבלה.',
@@ -1067,6 +1213,20 @@
     finalNote: 'נספר רק השכר שממתין לדיווח. מס הכנסה ו-USC מחושבים לכל השנה מכל העבודה בלוח השנה (כל המעסיקים) ומה-tax credits וה-rate band שבהגדרות. בשנים הבאות נספרת רק עבודה שכבר נמצאת בלוח השנה. מס הכנסה שנוכה ביתר ב-Week 1 חוזר כולו אחרי סוף השנה; PRSI לא.',
     notNow: 'הצעת הדיווח היא לתקופת השכר הנוכחית: לחצו על "{now}" כדי לחזור אליה.',
     finalSameAll: 'ההצעה היא לדווח על הכול עכשיו, ולכן שתי הדרכים יוצאות אותו דבר.',
+    pastTitle: 'האם ממה שדיווחתם בתקופת השכר הזאת ינוכה יותר מדי?',
+    pastNone: 'לא דווח כלום בתקופת השכר הזאת (לפי היום שבו סומנה כל רשומה).',
+    pastClaimed: {
+      one: 'דיווחתם על רשומה אחת בתקופת השכר הזאת: {amount} (לפי היום שבו סימנתם אותה; היא משולמת בתקופה הזאת).',
+      two: 'דיווחתם על שתי רשומות בתקופת השכר הזאת: {amount} בסך הכול (לפי היום שבו סימנתם אותן; הן משולמות בתקופה הזאת).',
+      other: 'דיווחתם על {n} רשומות בתקופת השכר הזאת: {amount} בסך הכול (לפי היום שבו סימנתם אותן; הן משולמות בתקופה הזאת).',
+    },
+    pastOk: 'בתוך המגבלה של {limit} לתקופת שכר: לא יורדים מס הכנסה ו-PRSI, כך שאין ניכוי ביתר.',
+    pastOver: '{over} מעל המגבלה של {limit} לתקופת שכר: יורדים {tax} מס הכנסה ו-{prsi} PRSI, ונשארים {net}.',
+    pastTaxW1: 'מס ההכנסה ({tax}) מנוכה לפי Week 1. אחרי סוף השנה Revenue מחשבת כמה באמת הייתם חייבים על השנה ומחזירה את השאר: ראו את ההערכה תחת "{whole}" למטה.',
+    pastTaxCum: 'מס ההכנסה מצטבר, כך שהסכום שירד כאן ({tax}) מתאזן בשכר מאוחר יותר השנה.',
+    pastPrsi: 'ה-PRSI ({prsi}) לא מוחזר.',
+    pastBetter: 'אילו דיווחתם בתקופת השכר הזאת רק עד {limit} ואת השאר בתקופה הבאה, לא היה יורד כלום מהשכר הזה.',
+    pastList: { one: 'הצגת הרשומה שדווחה בתקופת השכר הזאת', two: 'הצגת שתי הרשומות שדווחו בתקופת השכר הזאת', other: 'הצגת {n} הרשומות שדווחו בתקופת השכר הזאת' },
   });
 
   add('fa', {
@@ -1075,7 +1235,7 @@
     hours: ' (≈ {n} ساعت)',
     status: 'درخواست‌شده در این دورهٔ حقوق تا اینجا: {already}. تا {limit} نه مالیات بر درآمد کسر می‌شود نه PRSI، پس {room}{hours} دیگر جا دارد.',
     statusOver: 'درخواست‌شده در این دورهٔ حقوق تا اینجا: {already}، که از سقف {limit} بدون مالیات بر درآمد و PRSI گذشته است.',
-    none: 'چیزی در انتظار نیست: همهٔ کارهای تمام‌شده علامت «درخواست‌شده» دارند.',
+    none: 'چیزی در انتظار نیست: همهٔ کارها تا پایان این دورهٔ حقوق علامت «درخواست‌شده» دارند.',
     all: { one: 'همین حالا درخواستش کنید: {amount}، در محدودهٔ سقف.', other: 'هر {n} مورد را همین حالا درخواست کنید: {amount}، در محدودهٔ سقف.' },
     bigOnly: 'این مورد ({amount}) به‌تنهایی از سقف بیشتر است، پس هر وقت درخواستش کنید حدود {cut} کسر می‌شود. آن را جداگانه درخواست کنید.',
     big: {
@@ -1131,6 +1291,19 @@
     finalNote: 'فقط حقوقی که در انتظار درخواست است حساب می‌شود. مالیات بر درآمد و USC برای کل سال از همهٔ کارهای تقویم (همهٔ کارفرماها) و tax credits و rate band تنظیمات حساب می‌شوند. برای سال‌های بعد فقط کارهایی حساب می‌شوند که از قبل در تقویم هستند. مالیات بر درآمدی که با Week 1 بیشتر کسر شده، بعد از پایان سال کامل برمی‌گردد؛ PRSI برنمی‌گردد.',
     notNow: 'پیشنهاد درخواست فقط برای دورهٔ حقوق فعلی است: برای برگشتن به آن «{now}» را بزنید.',
     finalSameAll: 'پیشنهاد همین است که همه را همین حالا درخواست کنید، پس هر دو یکی درمی‌آیند.',
+    pastTitle: 'آیا از درخواستی که در این دورهٔ حقوق داده‌اید بیش از حد کسر می‌شود؟',
+    pastNone: 'در این دورهٔ حقوق چیزی درخواست نشده است (بر اساس روز علامت‌زدن هر مورد).',
+    pastClaimed: {
+      one: 'در این دورهٔ حقوق {n} مورد درخواست کرده‌اید: {amount} (بر اساس روزی که علامتش زدید؛ در همین دوره پرداخت می‌شود).',
+      other: 'در این دورهٔ حقوق {n} مورد درخواست کرده‌اید: جمعاً {amount} (بر اساس روزی که علامتشان زدید؛ در همین دوره پرداخت می‌شوند).',
+    },
+    pastOk: 'در محدودهٔ سقف {limit} برای هر دورهٔ حقوق: نه مالیات بر درآمد کسر می‌شود نه PRSI، پس کسر اضافه‌ای در کار نیست.',
+    pastOver: '{over} بیش از سقف {limit} برای هر دورهٔ حقوق: {tax} مالیات بر درآمد و {prsi} PRSI کسر می‌شود و {net} می‌ماند.',
+    pastTaxW1: '{tax} مالیات بر درآمد بر اساس Week 1 نگه داشته می‌شود. بعد از پایان سال، Revenue حساب می‌کند واقعاً چقدر مالیات برای آن سال بدهکارید و بقیه را پس می‌دهد: تخمین را در بخش «{whole}» پایین ببینید.',
+    pastTaxCum: 'مالیات بر درآمد انباشتی است، پس {tax} کسرشده در اینجا در حقوق‌های بعدی امسال جبران می‌شود.',
+    pastPrsi: '{prsi} PRSI پس داده نمی‌شود.',
+    pastBetter: 'اگر در این دورهٔ حقوق فقط تا {limit} درخواست می‌کردید و بقیه را در دورهٔ بعد، از این حقوق چیزی کسر نمی‌شد.',
+    pastList: { one: 'نمایش موردی که در این دورهٔ حقوق درخواست شده', other: 'نمایش {n} موردی که در این دورهٔ حقوق درخواست شده‌اند' },
   });
 
   add('ur', {
@@ -1139,7 +1312,7 @@
     hours: ' (≈ {n} گھنٹے)',
     status: 'اس تنخواہ کی مدت میں اب تک دعویٰ کیا گیا: {already}۔ {limit} تک نہ انکم ٹیکس کٹتا ہے نہ PRSI، اس لیے {room}{hours} مزید آ سکتا ہے۔',
     statusOver: 'اس تنخواہ کی مدت میں اب تک دعویٰ کیا گیا: {already}، جو انکم ٹیکس اور PRSI سے پاک حد {limit} سے پہلے ہی زیادہ ہے۔',
-    none: 'کچھ باقی نہیں: مکمل ہونے والا سارا کام دعویٰ کر دیا کے طور پر نشان زد ہے۔',
+    none: 'کچھ باقی نہیں: اس تنخواہ کی مدت کے اختتام تک کا سارا کام دعویٰ کر دیا کے طور پر نشان زد ہے۔',
     all: { one: 'اس کا دعویٰ ابھی کریں: {amount}، حد کے اندر۔', other: 'تمام {n} کا دعویٰ ابھی کریں: {amount}، حد کے اندر۔' },
     bigOnly: 'یہ اندراج ({amount}) اکیلے ہی حد سے زیادہ ہے، اس لیے جب بھی دعویٰ کریں تقریباً {cut} کٹے گا۔ اس کا دعویٰ الگ سے کریں۔',
     big: {
@@ -1195,6 +1368,19 @@
     finalNote: 'صرف وہ تنخواہ گنی جاتی ہے جس کا دعویٰ ابھی باقی ہے۔ انکم ٹیکس اور USC پورے سال کے لیے کیلنڈر کے تمام کام (ہر آجر) اور سیٹنگز کے tax credits اور rate band سے حساب ہوتے ہیں۔ بعد کے سالوں میں صرف وہی کام گنا جاتا ہے جو کیلنڈر میں پہلے سے موجود ہے۔ Week 1 پر زیادہ کٹا ہوا انکم ٹیکس سال ختم ہونے کے بعد پورا واپس ملتا ہے؛ PRSI نہیں۔',
     notNow: 'دعوے کی تجویز صرف موجودہ تنخواہ کی مدت کے لیے ہے: اس پر واپس جانے کے لیے "{now}" دبائیں۔',
     finalSameAll: 'تجویز یہی ہے کہ سب ابھی دعویٰ کریں، اس لیے دونوں کا نتیجہ ایک جیسا ہے۔',
+    pastTitle: 'کیا اس تنخواہ کی مدت میں کیے گئے دعوے پر زیادہ کٹوتی ہوگی؟',
+    pastNone: 'اس تنخواہ کی مدت میں کوئی دعویٰ نہیں ہوا (ہر اندراج پر نشان لگانے کے دن کے لحاظ سے)۔',
+    pastClaimed: {
+      one: 'آپ نے اس تنخواہ کی مدت میں {n} اندراج کا دعویٰ کیا: {amount} (نشان لگانے کے دن کے لحاظ سے؛ اس کی ادائیگی اسی مدت میں ہوتی ہے)۔',
+      other: 'آپ نے اس تنخواہ کی مدت میں {n} اندراجات کا دعویٰ کیا: کل {amount} (نشان لگانے کے دن کے لحاظ سے؛ ان کی ادائیگی اسی مدت میں ہوتی ہے)۔',
+    },
+    pastOk: 'فی تنخواہ کی مدت {limit} کی حد کے اندر: نہ انکم ٹیکس کٹتا ہے نہ PRSI، اس لیے کوئی زائد کٹوتی نہیں۔',
+    pastOver: 'فی تنخواہ کی مدت {limit} کی حد سے {over} زیادہ: {tax} انکم ٹیکس اور {prsi} PRSI کٹتے ہیں، اور {net} بچتا ہے۔',
+    pastTaxW1: '{tax} انکم ٹیکس Week 1 پر روکا جاتا ہے۔ سال ختم ہونے کے بعد Revenue پورے سال کا اصل واجب ٹیکس نکالتا ہے اور باقی واپس کر دیتا ہے: نیچے "{whole}" میں اندازہ دیکھیں۔',
+    pastTaxCum: 'انکم ٹیکس مجموعی طور پر حساب ہوتا ہے، اس لیے یہاں کٹا ہوا {tax} اس سال کی بعد کی تنخواہوں میں برابر ہو جاتا ہے۔',
+    pastPrsi: '{prsi} PRSI واپس نہیں ملتا۔',
+    pastBetter: 'اگر آپ اس تنخواہ کی مدت میں صرف {limit} تک دعویٰ کرتے اور باقی اگلی میں، تو اس تنخواہ سے کچھ نہ کٹتا۔',
+    pastList: { one: 'اس تنخواہ کی مدت میں دعویٰ کیا گیا اندراج دکھائیں', other: 'اس تنخواہ کی مدت میں دعویٰ کیے گئے {n} اندراجات دکھائیں' },
   });
 
   add('fr', {
@@ -1203,7 +1389,7 @@
     hours: ' (≈ {n} h)',
     status: 'Déjà déclaré sur cette période de paie : {already}. Jusqu’à {limit}, ni impôt sur le revenu ni PRSI ne sont prélevés : il reste donc de la place pour {room}{hours}.',
     statusOver: 'Déjà déclaré sur cette période de paie : {already}, soit déjà plus que les {limit} sans impôt sur le revenu ni PRSI.',
-    none: 'Rien en attente : tout le travail terminé est coché comme déclaré.',
+    none: 'Rien en attente : tout le travail jusqu’à la fin de cette période de paie est coché comme déclaré.',
     all: { one: 'Déclarez-la maintenant : {amount}, dans la limite.', other: 'Déclarez les {n} maintenant : {amount}, dans la limite.' },
     bigOnly: 'Cette entrée ({amount}) dépasse à elle seule la limite : environ {cut} sera prélevé quel que soit le moment où vous la déclarez. Déclarez-la seule.',
     big: {
@@ -1259,6 +1445,19 @@
     finalNote: 'Ne compte que la paie en attente de déclaration. L’impôt sur le revenu et l’USC sont calculés pour toute l’année à partir de tout le travail du calendrier (tous les employeurs) et des tax credits et de la rate band de vos réglages. Les années suivantes ne comptent que le travail déjà saisi dans le calendrier. L’impôt sur le revenu prélevé en trop sous Week 1 revient entièrement après la fin de l’année ; le PRSI, non.',
     notNow: 'La déclaration conseillée concerne la période de paie en cours : appuyez sur « {now} » pour y revenir.',
     finalSameAll: 'La suggestion est de tout déclarer maintenant, donc les deux reviennent au même.',
+    pastTitle: 'Ce que vous avez déclaré sur cette période de paie sera-t-il trop imposé ?',
+    pastNone: 'Rien n’a été déclaré sur cette période de paie (d’après le jour où chaque entrée a été cochée).',
+    pastClaimed: {
+      one: 'Vous avez déclaré {n} entrée sur cette période de paie : {amount} (d’après le jour où vous l’avez cochée ; elle est payée sur cette période).',
+      other: 'Vous avez déclaré {n} entrées sur cette période de paie : {amount} au total (d’après le jour où vous les avez cochées ; elles sont payées sur cette période).',
+    },
+    pastOk: 'Dans la limite de {limit} par période de paie : ni impôt sur le revenu ni PRSI ne sont prélevés, donc rien n’est prélevé en trop.',
+    pastOver: '{over} au-dessus de la limite de {limit} par période de paie : {tax} d’impôt sur le revenu et {prsi} de PRSI sont prélevés, il reste {net}.',
+    pastTaxW1: 'Les {tax} d’impôt sur le revenu sont retenus sous Week 1. Après la fin de l’année, Revenue calcule ce que vous devez vraiment pour l’année et rembourse le reste : voir l’estimation sous « {whole} » plus bas.',
+    pastTaxCum: 'L’impôt sur le revenu est cumulatif : les {tax} prélevés ici sont compensés sur les paies suivantes de l’année.',
+    pastPrsi: 'Les {prsi} de PRSI ne sont pas remboursés.',
+    pastBetter: 'Si vous n’aviez déclaré que jusqu’à {limit} sur cette période de paie et le reste sur la suivante, rien n’aurait été prélevé sur cette paie.',
+    pastList: { one: 'Voir l’entrée déclarée sur cette période de paie', other: 'Voir les {n} entrées déclarées sur cette période de paie' },
   });
 
   add('de', {
@@ -1267,7 +1466,7 @@
     hours: ' (≈ {n} Std.)',
     status: 'In diesem Lohnzeitraum bisher abgerechnet: {already}. Bis {limit} werden weder Einkommensteuer noch PRSI abgezogen, es passen also noch {room}{hours} hinein.',
     statusOver: 'In diesem Lohnzeitraum bisher abgerechnet: {already} – schon mehr als die {limit}, bis zu denen weder Einkommensteuer noch PRSI anfallen.',
-    none: 'Nichts offen: Alle erledigte Arbeit ist als abgerechnet abgehakt.',
+    none: 'Nichts offen: Alle Arbeit bis zum Ende dieses Lohnzeitraums ist als abgerechnet abgehakt.',
     all: { one: 'Jetzt abrechnen: {amount}, innerhalb des Limits.', other: 'Alle {n} jetzt abrechnen: {amount}, innerhalb des Limits.' },
     bigOnly: 'Dieser Eintrag ({amount}) liegt schon allein über dem Limit, daher gehen etwa {cut} ab, egal wann Sie ihn abrechnen. Rechnen Sie ihn einzeln ab.',
     big: {
@@ -1323,6 +1522,19 @@
     finalNote: 'Berücksichtigt nur den noch abzurechnenden Lohn. Einkommensteuer und USC werden für das ganze Jahr aus aller Arbeit im Kalender (alle Arbeitgeber) und den tax credits und dem rate band in Ihren Einstellungen berechnet. Für spätere Jahre zählt nur Arbeit, die schon im Kalender steht. Unter Week 1 zu viel einbehaltene Einkommensteuer kommt nach Jahresende vollständig zurück; PRSI nicht.',
     notNow: 'Der Abrechnungsvorschlag gilt für den aktuellen Lohnzeitraum: Tippen Sie auf „{now}“, um dorthin zurückzukehren.',
     finalSameAll: 'Der Vorschlag lautet, alles jetzt abzurechnen, daher kommt beides aufs Gleiche heraus.',
+    pastTitle: 'Wird das, was Sie in diesem Lohnzeitraum abgerechnet haben, zu hoch besteuert?',
+    pastNone: 'In diesem Lohnzeitraum wurde nichts abgerechnet (nach dem Tag, an dem jeder Eintrag abgehakt wurde).',
+    pastClaimed: {
+      one: 'Sie haben in diesem Lohnzeitraum {n} Eintrag abgerechnet: {amount} (nach dem Tag des Abhakens; er wird in diesem Zeitraum bezahlt).',
+      other: 'Sie haben in diesem Lohnzeitraum {n} Einträge abgerechnet: insgesamt {amount} (nach dem Tag des Abhakens; sie werden in diesem Zeitraum bezahlt).',
+    },
+    pastOk: 'Innerhalb des Limits von {limit} pro Lohnzeitraum: Weder Einkommensteuer noch PRSI werden abgezogen, also wird nichts zu viel abgezogen.',
+    pastOver: '{over} über dem Limit von {limit} pro Lohnzeitraum: {tax} Einkommensteuer und {prsi} PRSI werden abgezogen, es bleiben {net}.',
+    pastTaxW1: 'Die {tax} Einkommensteuer werden unter Week 1 einbehalten. Nach Jahresende berechnet Revenue, was Sie für das Jahr wirklich schulden, und erstattet den Rest: siehe die Schätzung unter „{whole}“ weiter unten.',
+    pastTaxCum: 'Die Einkommensteuer wird kumulativ berechnet, daher werden die hier abgezogenen {tax} mit späteren Löhnen in diesem Jahr ausgeglichen.',
+    pastPrsi: 'Die {prsi} PRSI werden nicht erstattet.',
+    pastBetter: 'Hätten Sie in diesem Lohnzeitraum nur bis {limit} abgerechnet und den Rest im nächsten, wäre von diesem Lohn nichts abgezogen worden.',
+    pastList: { one: 'Den in diesem Lohnzeitraum abgerechneten Eintrag zeigen', other: 'Die {n} in diesem Lohnzeitraum abgerechneten Einträge zeigen' },
   });
 
   add('es', {
@@ -1331,7 +1543,7 @@
     hours: ' (≈ {n} h)',
     status: 'Declarado en este periodo de pago hasta ahora: {already}. Hasta {limit} no se descuenta impuesto sobre la renta ni PRSI, así que caben {room}{hours} más.',
     statusOver: 'Declarado en este periodo de pago hasta ahora: {already}, ya por encima de los {limit} sin impuesto sobre la renta ni PRSI.',
-    none: 'Nada pendiente: todo el trabajo terminado está marcado como declarado.',
+    none: 'Nada pendiente: todo el trabajo hasta el final de este periodo de pago está marcado como declarado.',
     all: { one: 'Decláralo ahora: {amount}, dentro del límite.', other: 'Declara los {n} ahora: {amount}, dentro del límite.' },
     bigOnly: 'Este registro ({amount}) supera el límite por sí solo, así que se descontarán unos {cut} cuando sea que lo declares. Decláralo por separado.',
     big: {
@@ -1387,6 +1599,19 @@
     finalNote: 'Solo cuenta la paga pendiente de declarar. El impuesto sobre la renta y el USC se calculan para todo el año con todo el trabajo del calendario (todos los empleadores) y los tax credits y la rate band de tus ajustes. Los años siguientes solo cuentan el trabajo que ya está en el calendario. El impuesto sobre la renta retenido de más con Week 1 se devuelve entero al acabar el año; el PRSI, no.',
     notNow: 'La declaración sugerida es para el periodo de pago actual: pulsa «{now}» para volver a él.',
     finalSameAll: 'La sugerencia es declararlo todo ahora, así que ambas opciones salen igual.',
+    pastTitle: '¿Lo que declaraste en este periodo de pago tendrá descuentos de más?',
+    pastNone: 'No se declaró nada en este periodo de pago (según el día en que se marcó cada registro).',
+    pastClaimed: {
+      one: 'Declaraste {n} registro en este periodo de pago: {amount} (según el día en que lo marcaste; se paga en este periodo).',
+      other: 'Declaraste {n} registros en este periodo de pago: {amount} en total (según el día en que los marcaste; se pagan en este periodo).',
+    },
+    pastOk: 'Dentro del límite de {limit} por periodo de pago: no se descuenta impuesto sobre la renta ni PRSI, así que no hay descuentos de más.',
+    pastOver: '{over} por encima del límite de {limit} por periodo de pago: se descuentan {tax} de impuesto sobre la renta y {prsi} de PRSI, y quedan {net}.',
+    pastTaxW1: 'Los {tax} de impuesto sobre la renta se retienen con Week 1. Al acabar el año, Revenue calcula lo que de verdad debes por el año y devuelve el resto: mira la estimación en «{whole}» más abajo.',
+    pastTaxCum: 'El impuesto sobre la renta es acumulativo, así que los {tax} descontados aquí se compensan en pagas posteriores de este año.',
+    pastPrsi: 'Los {prsi} de PRSI no se devuelven.',
+    pastBetter: 'Si hubieras declarado solo hasta {limit} en este periodo de pago y el resto en el siguiente, no se habría descontado nada de esta paga.',
+    pastList: { one: 'Ver el registro declarado en este periodo de pago', other: 'Ver los {n} registros declarados en este periodo de pago' },
   });
 
   add('it', {
@@ -1395,7 +1620,7 @@
     hours: ' (≈ {n} h)',
     status: 'Già dichiarato in questo periodo di paga: {already}. Fino a {limit} non si paga né imposta sul reddito né PRSI, quindi ci stanno ancora {room}{hours}.',
     statusOver: 'Già dichiarato in questo periodo di paga: {already}, già oltre i {limit} senza imposta sul reddito né PRSI.',
-    none: 'Niente in sospeso: tutto il lavoro finito è spuntato come dichiarato.',
+    none: 'Niente in sospeso: tutto il lavoro fino alla fine di questo periodo di paga è spuntato come dichiarato.',
     all: { one: 'Dichiarala ora: {amount}, entro il limite.', other: 'Dichiarale tutte e {n} ora: {amount}, entro il limite.' },
     bigOnly: 'Questa voce ({amount}) supera già da sola il limite, quindi verranno trattenuti circa {cut} in qualunque momento la dichiari. Dichiarala da sola.',
     big: {
@@ -1451,6 +1676,19 @@
     finalNote: 'Conta solo la paga in attesa di dichiarazione. L’imposta sul reddito e l’USC sono calcolate per l’intero anno da tutto il lavoro nel calendario (tutti i datori di lavoro) e dai tax credits e dalla rate band nelle impostazioni. Per gli anni successivi conta solo il lavoro già presente nel calendario. L’imposta sul reddito trattenuta in eccesso con Week 1 torna tutta dopo la fine dell’anno; il PRSI no.',
     notNow: 'La dichiarazione consigliata riguarda il periodo di paga attuale: premi «{now}» per tornarci.',
     finalSameAll: 'Il suggerimento è dichiarare tutto ora, quindi le due opzioni si equivalgono.',
+    pastTitle: 'Quello che hai dichiarato in questo periodo di paga sarà tassato troppo?',
+    pastNone: 'In questo periodo di paga non è stato dichiarato nulla (in base al giorno in cui ogni voce è stata spuntata).',
+    pastClaimed: {
+      one: 'Hai dichiarato {n} voce in questo periodo di paga: {amount} (in base al giorno in cui l’hai spuntata; viene pagata in questo periodo).',
+      other: 'Hai dichiarato {n} voci in questo periodo di paga: {amount} in tutto (in base al giorno in cui le hai spuntate; vengono pagate in questo periodo).',
+    },
+    pastOk: 'Entro il limite di {limit} per periodo di paga: non si pagano né imposta sul reddito né PRSI, quindi nessuna trattenuta in eccesso.',
+    pastOver: '{over} oltre il limite di {limit} per periodo di paga: vengono trattenuti {tax} di imposta sul reddito e {prsi} di PRSI, restano {net}.',
+    pastTaxW1: 'I {tax} di imposta sul reddito sono trattenuti con Week 1. Dopo la fine dell’anno, Revenue calcola quanto devi davvero per l’anno e rimborsa il resto: vedi la stima in «{whole}» più sotto.',
+    pastTaxCum: 'L’imposta sul reddito è cumulativa, quindi i {tax} trattenuti qui vengono compensati nelle paghe successive di quest’anno.',
+    pastPrsi: 'I {prsi} di PRSI non vengono rimborsati.',
+    pastBetter: 'Se in questo periodo di paga avessi dichiarato solo fino a {limit} e il resto nel successivo, da questa paga non sarebbe stato trattenuto nulla.',
+    pastList: { one: 'Mostra la voce dichiarata in questo periodo di paga', other: 'Mostra le {n} voci dichiarate in questo periodo di paga' },
   });
 
   add('pt', {
@@ -1459,7 +1697,7 @@
     hours: ' (≈ {n} h)',
     status: 'Já declarado neste período de pagamento: {already}. Até {limit} não há desconto de imposto sobre o rendimento nem de PRSI, por isso ainda cabem {room}{hours}.',
     statusOver: 'Já declarado neste período de pagamento: {already}, já acima dos {limit} sem imposto sobre o rendimento nem PRSI.',
-    none: 'Nada pendente: todo o trabalho terminado está marcado como declarado.',
+    none: 'Nada pendente: todo o trabalho até ao fim deste período de pagamento está marcado como declarado.',
     all: { one: 'Declare-o agora: {amount}, dentro do limite.', other: 'Declare os {n} agora: {amount}, dentro do limite.' },
     bigOnly: 'Este registo ({amount}) já ultrapassa sozinho o limite, por isso serão descontados cerca de {cut} sempre que o declarar. Declare-o à parte.',
     big: {
@@ -1515,6 +1753,19 @@
     finalNote: 'Conta apenas o pagamento à espera de ser declarado. O imposto sobre o rendimento e o USC são calculados para o ano inteiro com todo o trabalho do calendário (todos os empregadores) e os tax credits e a rate band das definições. Nos anos seguintes só conta o trabalho que já está no calendário. O imposto sobre o rendimento retido a mais em Week 1 volta todo depois do fim do ano; o PRSI não.',
     notNow: 'A declaração sugerida é para o período de pagamento atual: carregue em «{now}» para voltar a ele.',
     finalSameAll: 'A sugestão é declarar tudo agora, por isso as duas opções dão o mesmo.',
+    pastTitle: 'O que declarou neste período de pagamento vai ter descontos a mais?',
+    pastNone: 'Nada foi declarado neste período de pagamento (pelo dia em que cada registo foi marcado).',
+    pastClaimed: {
+      one: 'Declarou {n} registo neste período de pagamento: {amount} (pelo dia em que o marcou; é pago neste período).',
+      other: 'Declarou {n} registos neste período de pagamento: {amount} no total (pelo dia em que os marcou; são pagos neste período).',
+    },
+    pastOk: 'Dentro do limite de {limit} por período de pagamento: não há desconto de imposto sobre o rendimento nem de PRSI, por isso nada é descontado a mais.',
+    pastOver: '{over} acima do limite de {limit} por período de pagamento: são descontados {tax} de imposto sobre o rendimento e {prsi} de PRSI, ficando {net}.',
+    pastTaxW1: 'Os {tax} de imposto sobre o rendimento são retidos em Week 1. Depois do fim do ano, a Revenue calcula o que realmente deve pelo ano e reembolsa o resto: veja a estimativa em «{whole}» mais abaixo.',
+    pastTaxCum: 'O imposto sobre o rendimento é cumulativo, por isso os {tax} descontados aqui são compensados nos salários seguintes deste ano.',
+    pastPrsi: 'Os {prsi} de PRSI não são reembolsados.',
+    pastBetter: 'Se tivesse declarado só até {limit} neste período de pagamento e o resto no seguinte, nada teria sido descontado deste pagamento.',
+    pastList: { one: 'Ver o registo declarado neste período de pagamento', other: 'Ver os {n} registos declarados neste período de pagamento' },
   });
 
   add('nl', {
@@ -1523,7 +1774,7 @@
     hours: ' (≈ {n} u)',
     status: 'Al gedeclareerd in deze loonperiode: {already}. Tot {limit} gaat er geen inkomstenbelasting of PRSI af, dus er past nog {room}{hours} bij.',
     statusOver: 'Al gedeclareerd in deze loonperiode: {already}, al meer dan de {limit} zonder inkomstenbelasting of PRSI.',
-    none: 'Niets open: al het afgeronde werk is afgevinkt als gedeclareerd.',
+    none: 'Niets open: al het werk tot het einde van deze loonperiode is afgevinkt als gedeclareerd.',
     all: { one: 'Declareer deze nu: {amount}, binnen de limiet.', other: 'Declareer alle {n} nu: {amount}, binnen de limiet.' },
     bigOnly: 'Deze registratie ({amount}) zit op zichzelf al boven de limiet, dus er gaat hoe dan ook ongeveer {cut} af. Declareer deze apart.',
     big: {
@@ -1579,6 +1830,19 @@
     finalNote: 'Telt alleen het loon dat nog gedeclareerd moet worden. Inkomstenbelasting en USC worden voor het hele jaar berekend uit al het werk in de kalender (alle werkgevers) en de tax credits en rate band in je instellingen. Voor latere jaren telt alleen werk dat al in de kalender staat. Inkomstenbelasting die onder Week 1 te veel is ingehouden, komt na het einde van het jaar helemaal terug; PRSI niet.',
     notNow: 'De voorgestelde declaratie geldt voor de huidige loonperiode: druk op ‘{now}’ om ernaar terug te gaan.',
     finalSameAll: 'Het voorstel is om alles nu te declareren, dus beide komen op hetzelfde uit.',
+    pastTitle: 'Wordt wat je in deze loonperiode hebt gedeclareerd te zwaar belast?',
+    pastNone: 'In deze loonperiode is niets gedeclareerd (volgens de dag waarop elke registratie is afgevinkt).',
+    pastClaimed: {
+      one: 'Je hebt in deze loonperiode {n} registratie gedeclareerd: {amount} (volgens de dag waarop je die afvinkte; die wordt in deze periode betaald).',
+      other: 'Je hebt in deze loonperiode {n} registraties gedeclareerd: in totaal {amount} (volgens de dag waarop je ze afvinkte; ze worden in deze periode betaald).',
+    },
+    pastOk: 'Binnen de limiet van {limit} per loonperiode: er gaat geen inkomstenbelasting of PRSI af, dus er wordt niets te veel ingehouden.',
+    pastOver: '{over} boven de limiet van {limit} per loonperiode: er gaat {tax} inkomstenbelasting en {prsi} PRSI af, er blijft {net} over.',
+    pastTaxW1: 'De {tax} inkomstenbelasting wordt onder Week 1 ingehouden. Na het einde van het jaar berekent Revenue wat je echt verschuldigd bent voor het jaar en betaalt de rest terug: zie de schatting onder ‘{whole}’ hieronder.',
+    pastTaxCum: 'Inkomstenbelasting is cumulatief, dus de {tax} die hier is ingehouden, wordt verrekend met later loon dit jaar.',
+    pastPrsi: 'De {prsi} PRSI wordt niet terugbetaald.',
+    pastBetter: 'Had je in deze loonperiode alleen tot {limit} gedeclareerd en de rest in de volgende, dan was er niets van dit loon afgegaan.',
+    pastList: { one: 'Toon de registratie die in deze loonperiode is gedeclareerd', other: 'Toon de {n} registraties die in deze loonperiode zijn gedeclareerd' },
   });
 
   add('sv', {
@@ -1587,7 +1851,7 @@
     hours: ' (≈ {n} h)',
     status: 'Rapporterat hittills i den här löneperioden: {already}. Upp till {limit} dras varken inkomstskatt eller PRSI, så {room}{hours} till ryms.',
     statusOver: 'Rapporterat hittills i den här löneperioden: {already}, redan över de {limit} som är fria från inkomstskatt och PRSI.',
-    none: 'Inget väntar: allt avslutat arbete är markerat som rapporterat.',
+    none: 'Inget väntar: allt arbete fram till slutet av den här löneperioden är markerat som rapporterat.',
     all: { one: 'Rapportera den nu: {amount}, inom gränsen.', other: 'Rapportera alla {n} nu: {amount}, inom gränsen.' },
     bigOnly: 'Den här posten ({amount}) är över gränsen på egen hand, så ungefär {cut} dras oavsett när du rapporterar den. Rapportera den för sig.',
     big: {
@@ -1643,6 +1907,19 @@
     finalNote: 'Räknar bara lönen som väntar på att rapporteras. Inkomstskatt och USC räknas för hela året utifrån allt arbete i kalendern (alla arbetsgivare) och dina tax credits och ditt rate band i inställningarna. För senare år räknas bara arbete som redan finns i kalendern. Inkomstskatt som dragits för mycket med Week 1 kommer tillbaka i sin helhet efter årets slut; PRSI gör det inte.',
     notNow: 'Rapporteringsförslaget gäller den aktuella löneperioden: tryck på ”{now}” för att gå tillbaka dit.',
     finalSameAll: 'Förslaget är att rapportera allt nu, så båda blir likadana.',
+    pastTitle: 'Blir det du rapporterade den här löneperioden för hårt beskattat?',
+    pastNone: 'Inget rapporterades den här löneperioden (räknat efter dagen då varje post markerades).',
+    pastClaimed: {
+      one: 'Du rapporterade {n} post den här löneperioden: {amount} (räknat efter dagen du markerade den; den betalas ut den här perioden).',
+      other: 'Du rapporterade {n} poster den här löneperioden: totalt {amount} (räknat efter dagen du markerade dem; de betalas ut den här perioden).',
+    },
+    pastOk: 'Inom gränsen på {limit} per löneperiod: varken inkomstskatt eller PRSI dras, så inget dras för mycket.',
+    pastOver: '{over} över gränsen på {limit} per löneperiod: {tax} inkomstskatt och {prsi} PRSI dras, kvar blir {net}.',
+    pastTaxW1: 'De {tax} i inkomstskatt hålls inne med Week 1. Efter årets slut räknar Revenue ut vad du verkligen ska betala för året och betalar tillbaka resten: se uppskattningen under ”{whole}” nedan.',
+    pastTaxCum: 'Inkomstskatten räknas kumulativt, så de {tax} som dras här jämnas ut i senare lön i år.',
+    pastPrsi: 'De {prsi} i PRSI betalas inte tillbaka.',
+    pastBetter: 'Om du bara hade rapporterat upp till {limit} den här löneperioden och resten nästa, hade inget dragits från den här lönen.',
+    pastList: { one: 'Visa posten som rapporterades den här löneperioden', other: 'Visa de {n} poster som rapporterades den här löneperioden' },
   });
 
   add('da', {
@@ -1651,7 +1928,7 @@
     hours: ' (≈ {n} t.)',
     status: 'Indberettet i denne lønperiode indtil nu: {already}. Op til {limit} trækkes hverken indkomstskat eller PRSI, så der er plads til {room}{hours} mere.',
     statusOver: 'Indberettet i denne lønperiode indtil nu: {already}, allerede over de {limit}, der er fri for indkomstskat og PRSI.',
-    none: 'Intet venter: alt færdigt arbejde er markeret som indberettet.',
+    none: 'Intet venter: alt arbejde frem til slutningen af denne lønperiode er markeret som indberettet.',
     all: { one: 'Indberet den nu: {amount}, inden for grænsen.', other: 'Indberet alle {n} nu: {amount}, inden for grænsen.' },
     bigOnly: 'Denne registrering ({amount}) er over grænsen alene, så der trækkes omkring {cut}, uanset hvornår du indberetter den. Indberet den for sig.',
     big: {
@@ -1707,6 +1984,19 @@
     finalNote: 'Medregner kun lønnen, der venter på at blive indberettet. Indkomstskat og USC beregnes for hele året ud fra alt arbejde i kalenderen (alle arbejdsgivere) og dine tax credits og dit rate band i indstillingerne. For senere år tæller kun arbejde, der allerede står i kalenderen. Indkomstskat, der er trukket for meget under Week 1, kommer helt tilbage efter årets udgang; PRSI gør ikke.',
     notNow: 'Indberetningsforslaget gælder den aktuelle lønperiode: tryk på »{now}« for at gå tilbage til den.',
     finalSameAll: 'Forslaget er at indberette alt nu, så begge dele giver det samme.',
+    pastTitle: 'Bliver det, du indberettede i denne lønperiode, beskattet for hårdt?',
+    pastNone: 'Intet blev indberettet i denne lønperiode (efter den dag, hver registrering blev markeret).',
+    pastClaimed: {
+      one: 'Du indberettede {n} registrering i denne lønperiode: {amount} (efter den dag, du markerede den; den udbetales i denne periode).',
+      other: 'Du indberettede {n} registreringer i denne lønperiode: i alt {amount} (efter den dag, du markerede dem; de udbetales i denne periode).',
+    },
+    pastOk: 'Inden for grænsen på {limit} pr. lønperiode: der trækkes hverken indkomstskat eller PRSI, så der trækkes ikke for meget.',
+    pastOver: '{over} over grænsen på {limit} pr. lønperiode: der trækkes {tax} i indkomstskat og {prsi} i PRSI, så der er {net} tilbage.',
+    pastTaxW1: 'De {tax} i indkomstskat holdes tilbage under Week 1. Efter årets udgang beregner Revenue, hvad du reelt skylder for året, og betaler resten tilbage: se skønnet under »{whole}« nedenfor.',
+    pastTaxCum: 'Indkomstskatten er kumulativ, så de {tax}, der trækkes her, udlignes i senere løn i år.',
+    pastPrsi: 'De {prsi} i PRSI betales ikke tilbage.',
+    pastBetter: 'Hvis du kun havde indberettet op til {limit} i denne lønperiode og resten i den næste, var der ikke trukket noget af denne løn.',
+    pastList: { one: 'Vis registreringen, der blev indberettet i denne lønperiode', other: 'Vis de {n} registreringer, der blev indberettet i denne lønperiode' },
   });
 
   add('nb', {
@@ -1715,7 +2005,7 @@
     hours: ' (≈ {n} t)',
     status: 'Rapportert i denne lønnsperioden så langt: {already}. Opp til {limit} trekkes verken inntektsskatt eller PRSI, så det er plass til {room}{hours} til.',
     statusOver: 'Rapportert i denne lønnsperioden så langt: {already}, allerede over de {limit} som er fri for inntektsskatt og PRSI.',
-    none: 'Ingenting venter: alt ferdig arbeid er merket som rapportert.',
+    none: 'Ingenting venter: alt arbeid fram til slutten av denne lønnsperioden er merket som rapportert.',
     all: { one: 'Rapporter den nå: {amount}, innenfor grensen.', other: 'Rapporter alle {n} nå: {amount}, innenfor grensen.' },
     bigOnly: 'Denne registreringen ({amount}) er over grensen alene, så det trekkes omtrent {cut} uansett når du rapporterer den. Rapporter den for seg.',
     big: {
@@ -1771,6 +2061,19 @@
     finalNote: 'Teller bare lønnen som venter på å bli rapportert. Inntektsskatt og USC regnes for hele året ut fra alt arbeid i kalenderen (alle arbeidsgivere) og dine tax credits og ditt rate band i innstillingene. For senere år teller bare arbeid som allerede står i kalenderen. Inntektsskatt som er trukket for mye under Week 1, kommer helt tilbake etter årsskiftet; PRSI gjør ikke det.',
     notNow: 'Rapporteringsforslaget gjelder den nåværende lønnsperioden: trykk på «{now}» for å gå tilbake dit.',
     finalSameAll: 'Forslaget er å rapportere alt nå, så begge blir like.',
+    pastTitle: 'Blir det du rapporterte i denne lønnsperioden, skattlagt for hardt?',
+    pastNone: 'Ingenting ble rapportert i denne lønnsperioden (etter dagen hver registrering ble merket).',
+    pastClaimed: {
+      one: 'Du rapporterte {n} registrering i denne lønnsperioden: {amount} (etter dagen du merket den; den utbetales i denne perioden).',
+      other: 'Du rapporterte {n} registreringer i denne lønnsperioden: totalt {amount} (etter dagen du merket dem; de utbetales i denne perioden).',
+    },
+    pastOk: 'Innenfor grensen på {limit} per lønnsperiode: det trekkes verken inntektsskatt eller PRSI, så ingenting trekkes for mye.',
+    pastOver: '{over} over grensen på {limit} per lønnsperiode: det trekkes {tax} i inntektsskatt og {prsi} i PRSI, og {net} blir igjen.',
+    pastTaxW1: 'De {tax} i inntektsskatt holdes tilbake under Week 1. Etter årsskiftet regner Revenue ut hva du faktisk skylder for året, og betaler tilbake resten: se anslaget under «{whole}» nedenfor.',
+    pastTaxCum: 'Inntektsskatten er kumulativ, så de {tax} som trekkes her, jevnes ut i senere lønn i år.',
+    pastPrsi: 'De {prsi} i PRSI betales ikke tilbake.',
+    pastBetter: 'Hadde du bare rapportert opp til {limit} i denne lønnsperioden og resten i neste, hadde ingenting blitt trukket av denne lønnen.',
+    pastList: { one: 'Vis registreringen som ble rapportert i denne lønnsperioden', other: 'Vis de {n} registreringene som ble rapportert i denne lønnsperioden' },
   });
 
   add('fi', {
@@ -1779,7 +2082,7 @@
     hours: ' (≈ {n} h)',
     status: 'Tällä palkkakaudella ilmoitettu tähän mennessä: {already}. Rajaan {limit} asti ei peritä tuloveroa eikä PRSI:tä, joten vielä {room}{hours} mahtuu.',
     statusOver: 'Tällä palkkakaudella ilmoitettu tähän mennessä: {already}, eli jo yli rajan {limit}, jonka alle ei peritä tuloveroa eikä PRSI:tä.',
-    none: 'Mitään ei odota: kaikki valmis työ on merkitty ilmoitetuksi.',
+    none: 'Mitään ei odota: kaikki työ tämän palkkakauden loppuun asti on merkitty ilmoitetuksi.',
     all: { one: 'Ilmoita se nyt: {amount}, rajan sisällä.', other: 'Ilmoita kaikki {n} nyt: {amount}, rajan sisällä.' },
     bigOnly: 'Tämä merkintä ({amount}) ylittää rajan jo yksinään, joten noin {cut} peritään, ilmoititpa sen milloin tahansa. Ilmoita se erikseen.',
     big: {
@@ -1835,6 +2138,19 @@
     finalNote: 'Laskee vain ilmoitusta odottavan palkan. Tulovero ja USC lasketaan koko vuodelle kaikesta kalenterin työstä (kaikki työnantajat) sekä asetusten tax credits- ja rate band -tiedoista. Myöhemmille vuosille lasketaan vain työ, joka on jo kalenterissa. Week 1 -perusteella liikaa pidätetty tulovero palautuu kokonaan vuoden päätyttyä; PRSI ei palaudu.',
     notNow: 'Ilmoitusehdotus koskee nykyistä palkkakautta: palaa siihen painikkeella ”{now}”.',
     finalSameAll: 'Ehdotus on ilmoittaa kaikki nyt, joten molemmat ovat samat.',
+    pastTitle: 'Verotetaanko tällä palkkakaudella ilmoittamaasi liikaa?',
+    pastNone: 'Tällä palkkakaudella ei ilmoitettu mitään (sen päivän mukaan, jona kukin merkintä merkittiin).',
+    pastClaimed: {
+      one: 'Ilmoitit tällä palkkakaudella {n} merkinnän: {amount} (sen päivän mukaan, jona merkitsit sen; se maksetaan tällä kaudella).',
+      other: 'Ilmoitit tällä palkkakaudella {n} merkintää: yhteensä {amount} (sen päivän mukaan, jona merkitsit ne; ne maksetaan tällä kaudella).',
+    },
+    pastOk: 'Palkkakauden rajan {limit} sisällä: tuloveroa tai PRSI:tä ei peritä, joten mitään ei peritä liikaa.',
+    pastOver: 'Palkkakauden raja {limit} ylittyy summalla {over}: tuloveroa peritään {tax} ja PRSI:tä {prsi}, jolloin jää {net}.',
+    pastTaxW1: 'Tuloveroa pidätetään {tax} Week 1 -perusteella. Vuoden päätyttyä Revenue laskee, paljonko sinun todella kuuluu maksaa vuodelta, ja palauttaa loput: katso arvio alempaa kohdasta ”{whole}”.',
+    pastTaxCum: 'Tulovero lasketaan kumulatiivisesti, joten tässä pidätetty {tax} tasoittuu myöhemmissä palkoissa tänä vuonna.',
+    pastPrsi: 'PRSI:tä ({prsi}) ei palauteta.',
+    pastBetter: 'Jos olisit ilmoittanut tällä palkkakaudella vain rajaan {limit} asti ja loput seuraavalla, tästä palkasta ei olisi peritty mitään.',
+    pastList: { one: 'Näytä tällä palkkakaudella ilmoitettu merkintä', other: 'Näytä {n} tällä palkkakaudella ilmoitettua merkintää' },
   });
 
   add('pl', {
@@ -1843,7 +2159,7 @@
     hours: ' (≈ {n} godz.)',
     status: 'Rozliczone dotąd w tym okresie wypłaty: {already}. Do {limit} nie jest pobierany ani podatek dochodowy, ani PRSI, więc zmieści się jeszcze {room}{hours}.',
     statusOver: 'Rozliczone dotąd w tym okresie wypłaty: {already}, czyli już ponad {limit} wolne od podatku dochodowego i PRSI.',
-    none: 'Nic nie czeka: cała skończona praca jest zaznaczona jako rozliczona.',
+    none: 'Nic nie czeka: cała praca do końca tego okresu wypłaty jest zaznaczona jako rozliczona.',
     all: {
       one: 'Rozlicz go teraz: {amount}, w granicach limitu.',
       few: 'Rozlicz teraz wszystkie {n}: {amount}, w granicach limitu.',
@@ -1930,6 +2246,26 @@
     finalNote: 'Liczy tylko wynagrodzenie czekające na rozliczenie. Podatek dochodowy i USC są liczone za cały rok na podstawie całej pracy w kalendarzu (wszyscy pracodawcy) oraz tax credits i rate band z ustawień. W kolejnych latach liczy się tylko praca, która już jest w kalendarzu. Podatek dochodowy pobrany w nadmiarze w trybie Week 1 wraca w całości po końcu roku; PRSI nie.',
     notNow: 'Sugerowane rozliczenie dotyczy bieżącego okresu wypłaty: naciśnij „{now}”, aby do niego wrócić.',
     finalSameAll: 'Sugestia to rozliczyć wszystko teraz, więc oba warianty wychodzą tak samo.',
+    pastTitle: 'Czy od tego, co rozliczono w tym okresie wypłaty, zostanie pobrane za dużo?',
+    pastNone: 'W tym okresie wypłaty nic nie rozliczono (według dnia zaznaczenia każdego wpisu).',
+    pastClaimed: {
+      one: 'W tym okresie wypłaty rozliczono {n} wpis: {amount} (według dnia zaznaczenia; jest wypłacany w tym okresie).',
+      few: 'W tym okresie wypłaty rozliczono {n} wpisy: łącznie {amount} (według dnia zaznaczenia; są wypłacane w tym okresie).',
+      many: 'W tym okresie wypłaty rozliczono {n} wpisów: łącznie {amount} (według dnia zaznaczenia; są wypłacane w tym okresie).',
+      other: 'W tym okresie wypłaty rozliczono wpisy ({n}): łącznie {amount} (według dnia zaznaczenia; są wypłacane w tym okresie).',
+    },
+    pastOk: 'W granicach limitu {limit} na okres wypłaty: nie jest pobierany ani podatek dochodowy, ani PRSI, więc nic nie jest pobierane za dużo.',
+    pastOver: 'O {over} ponad limit {limit} na okres wypłaty: pobierane jest {tax} podatku dochodowego i {prsi} PRSI, zostaje {net}.',
+    pastTaxW1: 'Podatek dochodowy ({tax}) jest pobierany w trybie Week 1. Po końcu roku Revenue wylicza, ile naprawdę należy się za rok, i zwraca resztę: zobacz szacunek w sekcji „{whole}” poniżej.',
+    pastTaxCum: 'Podatek dochodowy jest liczony narastająco, więc pobrana tu kwota {tax} wyrównuje się w późniejszych wypłatach w tym roku.',
+    pastPrsi: 'PRSI ({prsi}) nie jest zwracane.',
+    pastBetter: 'Gdyby w tym okresie wypłaty rozliczyć tylko do {limit}, a resztę w następnym, z tej wypłaty nic by nie pobrano.',
+    pastList: {
+      one: 'Pokaż wpis rozliczony w tym okresie wypłaty',
+      few: 'Pokaż {n} wpisy rozliczone w tym okresie wypłaty',
+      many: 'Pokaż {n} wpisów rozliczonych w tym okresie wypłaty',
+      other: 'Pokaż wpisy rozliczone w tym okresie wypłaty ({n})',
+    },
   });
 
   add('cs', {
@@ -1938,7 +2274,7 @@
     hours: ' (≈ {n} h)',
     status: 'V tomto výplatním období zatím vykázáno: {already}. Do {limit} se nestrhává daň z příjmu ani PRSI, takže se vejde ještě {room}{hours}.',
     statusOver: 'V tomto výplatním období zatím vykázáno: {already}, tedy už víc než {limit} bez daně z příjmu a PRSI.',
-    none: 'Nic nečeká: veškerá hotová práce je zaškrtnutá jako vykázaná.',
+    none: 'Nic nečeká: veškerá práce do konce tohoto výplatního období je zaškrtnutá jako vykázaná.',
     all: {
       one: 'Vykažte ho teď: {amount}, v rámci limitu.',
       few: 'Vykažte teď všechny {n}: {amount}, v rámci limitu.',
@@ -2009,6 +2345,24 @@
     finalNote: 'Počítá jen výdělek, který čeká na vykázání. Daň z příjmu a USC se počítají za celý rok ze vší práce v kalendáři (všichni zaměstnavatelé) a z tax credits a rate band v nastavení. Za další roky se počítá jen práce, která už v kalendáři je. Daň z příjmu stržená navíc v režimu Week 1 se po skončení roku vrátí celá; PRSI ne.',
     notNow: 'Doporučené vykázání platí pro aktuální výplatní období: vrátíte se do něj tlačítkem „{now}“.',
     finalSameAll: 'Doporučení je vykázat vše teď, takže obě možnosti vyjdou stejně.',
+    pastTitle: 'Strhne se z toho, co jste vykázali v tomto výplatním období, příliš mnoho?',
+    pastNone: 'V tomto výplatním období se nic nevykázalo (podle dne zaškrtnutí jednotlivých záznamů).',
+    pastClaimed: {
+      one: 'V tomto výplatním období jste vykázali {n} záznam: {amount} (podle dne zaškrtnutí; vyplácí se v tomto období).',
+      few: 'V tomto výplatním období jste vykázali {n} záznamy: celkem {amount} (podle dne zaškrtnutí; vyplácejí se v tomto období).',
+      other: 'V tomto výplatním období jste vykázali {n} záznamů: celkem {amount} (podle dne zaškrtnutí; vyplácejí se v tomto období).',
+    },
+    pastOk: 'V rámci limitu {limit} na výplatní období: nestrhává se daň z příjmu ani PRSI, takže se nic nestrhává navíc.',
+    pastOver: 'O {over} nad limitem {limit} na výplatní období: strhne se {tax} daně z příjmu a {prsi} PRSI, zbude {net}.',
+    pastTaxW1: 'Daň z příjmu ({tax}) se strhává v režimu Week 1. Po skončení roku Revenue spočítá, kolik za rok skutečně dlužíte, a zbytek vrátí: viz odhad v části „{whole}“ níže.',
+    pastTaxCum: 'Daň z příjmu se počítá kumulativně, takže zde stržená částka {tax} se vyrovná v dalších výplatách letos.',
+    pastPrsi: 'PRSI ({prsi}) se nevrací.',
+    pastBetter: 'Kdybyste v tomto výplatním období vykázali jen do {limit} a zbytek v dalším, z této výplaty by se nic nestrhlo.',
+    pastList: {
+      one: 'Zobrazit záznam vykázaný v tomto výplatním období',
+      few: 'Zobrazit {n} záznamy vykázané v tomto výplatním období',
+      other: 'Zobrazit {n} záznamů vykázaných v tomto výplatním období',
+    },
   });
 
   add('sk', {
@@ -2017,7 +2371,7 @@
     hours: ' (≈ {n} h)',
     status: 'V tomto výplatnom období zatiaľ vykázané: {already}. Do {limit} sa nestrháva daň z príjmu ani PRSI, takže sa zmestí ešte {room}{hours}.',
     statusOver: 'V tomto výplatnom období zatiaľ vykázané: {already}, teda už viac než {limit} bez dane z príjmu a PRSI.',
-    none: 'Nič nečaká: všetka hotová práca je označená ako vykázaná.',
+    none: 'Nič nečaká: všetka práca do konca tohto výplatného obdobia je označená ako vykázaná.',
     all: {
       one: 'Vykážte ho teraz: {amount}, v rámci limitu.',
       few: 'Vykážte teraz všetky {n}: {amount}, v rámci limitu.',
@@ -2088,6 +2442,24 @@
     finalNote: 'Počíta len zárobok, ktorý čaká na vykázanie. Daň z príjmu a USC sa počítajú za celý rok zo všetkej práce v kalendári (všetci zamestnávatelia) a z tax credits a rate band v nastaveniach. Za ďalšie roky sa počíta len práca, ktorá už je v kalendári. Daň z príjmu strhnutá navyše v režime Week 1 sa po skončení roka vráti celá; PRSI nie.',
     notNow: 'Odporúčané vykázanie platí pre aktuálne výplatné obdobie: vrátite sa doň tlačidlom „{now}“.',
     finalSameAll: 'Odporúčanie je vykázať všetko teraz, takže obe možnosti vyjdú rovnako.',
+    pastTitle: 'Strhne sa z toho, čo ste vykázali v tomto výplatnom období, priveľa?',
+    pastNone: 'V tomto výplatnom období sa nič nevykázalo (podľa dňa označenia jednotlivých záznamov).',
+    pastClaimed: {
+      one: 'V tomto výplatnom období ste vykázali {n} záznam: {amount} (podľa dňa označenia; vypláca sa v tomto období).',
+      few: 'V tomto výplatnom období ste vykázali {n} záznamy: spolu {amount} (podľa dňa označenia; vyplácajú sa v tomto období).',
+      other: 'V tomto výplatnom období ste vykázali {n} záznamov: spolu {amount} (podľa dňa označenia; vyplácajú sa v tomto období).',
+    },
+    pastOk: 'V rámci limitu {limit} na výplatné obdobie: nestrháva sa daň z príjmu ani PRSI, takže sa nič nestrháva navyše.',
+    pastOver: 'O {over} nad limitom {limit} na výplatné obdobie: strhne sa {tax} dane z príjmu a {prsi} PRSI, zostane {net}.',
+    pastTaxW1: 'Daň z príjmu ({tax}) sa strháva v režime Week 1. Po skončení roka Revenue vypočíta, koľko za rok skutočne dlhujete, a zvyšok vráti: pozrite odhad v časti „{whole}“ nižšie.',
+    pastTaxCum: 'Daň z príjmu sa počíta kumulatívne, takže tu strhnutá suma {tax} sa vyrovná v ďalších výplatách tento rok.',
+    pastPrsi: 'PRSI ({prsi}) sa nevracia.',
+    pastBetter: 'Keby ste v tomto výplatnom období vykázali len do {limit} a zvyšok v ďalšom, z tejto výplaty by sa nič nestrhlo.',
+    pastList: {
+      one: 'Zobraziť záznam vykázaný v tomto výplatnom období',
+      few: 'Zobraziť {n} záznamy vykázané v tomto výplatnom období',
+      other: 'Zobraziť {n} záznamov vykázaných v tomto výplatnom období',
+    },
   });
 
   add('hu', {
@@ -2096,7 +2468,7 @@
     hours: ' (≈ {n} óra)',
     status: 'Ebben a fizetési időszakban eddig elszámolva: {already}. {limit} összegig nem vonnak le se jövedelemadót, se PRSI-t, így még {room}{hours} belefér.',
     statusOver: 'Ebben a fizetési időszakban eddig elszámolva: {already}, ami már több a jövedelemadó- és PRSI-mentes {limit} összegnél.',
-    none: 'Nincs függőben semmi: minden elvégzett munka elszámoltként van bejelölve.',
+    none: 'Nincs függőben semmi: a fizetési időszak végéig minden munka elszámoltként van bejelölve.',
     all: { one: 'Számolja el most: {amount}, a határon belül.', other: 'Számolja el most mindet ({n} db): {amount}, a határon belül.' },
     bigOnly: 'Ez a bejegyzés ({amount}) egymagában is túllépi a határt, így bármikor számolja el, kb. {cut} levonásra kerül. Számolja el külön.',
     big: {
@@ -2152,6 +2524,19 @@
     finalNote: 'Csak az elszámolásra váró bért számolja. A jövedelemadót és az USC-t az egész évre számolja a naptárban lévő összes munkából (minden munkáltató) és a beállításokban megadott tax credits és rate band alapján. A későbbi években csak a naptárban már szereplő munka számít. A Week 1 alapon túlvont jövedelemadó az év vége után teljes egészében visszajár; a PRSI nem.',
     notNow: 'Az elszámolási javaslat az aktuális fizetési időszakra szól: a visszatéréshez nyomja meg ezt a gombot: „{now}”.',
     finalSameAll: 'A javaslat az, hogy most mindent számoljon el, így a kettő ugyanaz.',
+    pastTitle: 'Túl sokat vonnak le abból, amit ebben a fizetési időszakban elszámolt?',
+    pastNone: 'Ebben a fizetési időszakban nem számolt el semmit (a bejegyzések bejelölésének napja szerint).',
+    pastClaimed: {
+      one: 'Ebben a fizetési időszakban {n} bejegyzést számolt el: {amount} (a bejelölés napja szerint; ebben az időszakban fizetik ki).',
+      other: 'Ebben a fizetési időszakban {n} bejegyzést számolt el: összesen {amount} (a bejelölés napja szerint; ezeket ebben az időszakban fizetik ki).',
+    },
+    pastOk: 'A fizetési időszakonkénti határon ({limit}) belül: nem vonnak le se jövedelemadót, se PRSI-t, így semmit sem vonnak le feleslegesen.',
+    pastOver: 'A fizetési időszakonkénti határ ({limit}) túllépése: {over}. Levonás: jövedelemadó {tax}, PRSI {prsi}; marad {net}.',
+    pastTaxW1: 'A jövedelemadót ({tax}) Week 1 alapon tartják vissza. Az év vége után a Revenue kiszámolja, mennyi adót kell valójában fizetnie az évre, és a többit visszatéríti: lásd lent a becslést ennél a résznél: „{whole}”.',
+    pastTaxCum: 'A jövedelemadó halmozottan számít, így az itt levont összeg ({tax}) az év későbbi béreiben kiegyenlítődik.',
+    pastPrsi: 'A PRSI ({prsi}) nem jár vissza.',
+    pastBetter: 'Ha ebben a fizetési időszakban csak {limit} összegig számolt volna el, a többit pedig a következőben, ebből a bérből semmit sem vontak volna le.',
+    pastList: { one: 'Az ebben a fizetési időszakban elszámolt bejegyzés mutatása', other: 'Az ebben a fizetési időszakban elszámolt {n} bejegyzés mutatása' },
   });
 
   add('ro', {
@@ -2160,7 +2545,7 @@
     hours: ' (≈ {n} h)',
     status: 'Raportat până acum în această perioadă de plată: {already}. Până la {limit} nu se reține nici impozit pe venit, nici PRSI, așa că mai încap {room}{hours}.',
     statusOver: 'Raportat până acum în această perioadă de plată: {already}, deja peste pragul {limit} fără impozit pe venit și PRSI.',
-    none: 'Nimic în așteptare: toată munca terminată e bifată ca raportată.',
+    none: 'Nimic în așteptare: toată munca până la sfârșitul acestei perioade de plată e bifată ca raportată.',
     all: {
       one: 'Raportați-o acum: {amount}, în limită.',
       few: 'Raportați acum toate cele {n}: {amount}, în limită.',
@@ -2235,6 +2620,24 @@
     finalNote: 'Ia în calcul doar plata care așteaptă să fie raportată. Impozitul pe venit și USC se calculează pentru tot anul din toată munca din calendar (toți angajatorii) și din tax credits și rate band din setări. Pentru anii următori se ia în calcul doar munca aflată deja în calendar. Impozitul pe venit reținut în plus pe Week 1 revine integral după sfârșitul anului; PRSI nu.',
     notNow: 'Raportarea sugerată se referă la perioada de plată curentă: apăsați „{now}” ca să reveniți la ea.',
     finalSameAll: 'Sugestia este să raportați totul acum, așa că ambele variante ies la fel.',
+    pastTitle: 'Ce ați raportat în această perioadă de plată va fi impozitat prea mult?',
+    pastNone: 'Nu s-a raportat nimic în această perioadă de plată (după ziua în care a fost bifată fiecare înregistrare).',
+    pastClaimed: {
+      one: 'Ați raportat {n} înregistrare în această perioadă de plată: {amount} (după ziua în care ați bifat-o; se plătește în această perioadă).',
+      few: 'Ați raportat {n} înregistrări în această perioadă de plată: în total {amount} (după ziua în care le-ați bifat; se plătesc în această perioadă).',
+      other: 'Ați raportat {n} de înregistrări în această perioadă de plată: în total {amount} (după ziua în care le-ați bifat; se plătesc în această perioadă).',
+    },
+    pastOk: 'În limita de {limit} pe perioadă de plată: nu se reține nici impozit pe venit, nici PRSI, deci nu se reține nimic în plus.',
+    pastOver: 'Cu {over} peste limita de {limit} pe perioadă de plată: se rețin {tax} impozit pe venit și {prsi} PRSI, rămân {net}.',
+    pastTaxW1: 'Impozitul pe venit de {tax} se reține pe Week 1. După sfârșitul anului, Revenue calculează cât datorați de fapt pentru an și vă rambursează restul: vedeți estimarea din „{whole}” mai jos.',
+    pastTaxCum: 'Impozitul pe venit este cumulativ, așa că suma de {tax} reținută aici se compensează în salariile următoare din acest an.',
+    pastPrsi: 'PRSI de {prsi} nu se rambursează.',
+    pastBetter: 'Dacă ați fi raportat în această perioadă de plată doar până la {limit} și restul în următoarea, din această plată nu s-ar fi reținut nimic.',
+    pastList: {
+      one: 'Arată înregistrarea raportată în această perioadă de plată',
+      few: 'Arată cele {n} înregistrări raportate în această perioadă de plată',
+      other: 'Arată cele {n} de înregistrări raportate în această perioadă de plată',
+    },
   });
 
   add('ru', {
@@ -2243,7 +2646,7 @@
     hours: ' (≈ {n} ч)',
     status: 'Уже заявлено в этом расчётном периоде: {already}. До {limit} не удерживаются ни подоходный налог, ни PRSI, так что поместится ещё {room}{hours}.',
     statusOver: 'Уже заявлено в этом расчётном периоде: {already} — это уже больше {limit}, до которых не удерживаются ни подоходный налог, ни PRSI.',
-    none: 'Ничего не ждёт: вся завершённая работа отмечена как заявленная.',
+    none: 'Ничего не ждёт: вся работа до конца этого расчётного периода отмечена как заявленная.',
     all: {
       one: 'Заявите сейчас {n} запись: {amount}, в пределах лимита.',
       few: 'Заявите сейчас все {n} записи: {amount}, в пределах лимита.',
@@ -2330,6 +2733,26 @@
     finalNote: 'Учитывается только оплата, которую ещё нужно заявить. Подоходный налог и USC считаются за весь год по всей работе в календаре (все работодатели) и по tax credits и rate band из настроек. За следующие годы учитывается только работа, которая уже есть в календаре. Подоходный налог, удержанный сверх нужного при Week 1, после конца года возвращается полностью; PRSI — нет.',
     notNow: 'Совет по заявке относится к текущему расчётному периоду: нажмите «{now}», чтобы вернуться к нему.',
     finalSameAll: 'Совет и есть заявить всё сейчас, поэтому оба варианта совпадают.',
+    pastTitle: 'Не удержат ли слишком много с того, что заявлено в этом расчётном периоде?',
+    pastNone: 'В этом расчётном периоде ничего не заявлено (по дню, когда отмечена каждая запись).',
+    pastClaimed: {
+      one: 'В этом расчётном периоде вы заявили {n} запись: {amount} (по дню отметки; оплачивается в этом периоде).',
+      few: 'В этом расчётном периоде вы заявили {n} записи: всего {amount} (по дню отметки; оплачиваются в этом периоде).',
+      many: 'В этом расчётном периоде вы заявили {n} записей: всего {amount} (по дню отметки; оплачиваются в этом периоде).',
+      other: 'В этом расчётном периоде вы заявили записи ({n}): всего {amount} (по дню отметки; оплачиваются в этом периоде).',
+    },
+    pastOk: 'В пределах лимита {limit} на расчётный период: ни подоходный налог, ни PRSI не удерживаются, так что лишнего не удержат.',
+    pastOver: 'На {over} больше лимита {limit} на расчётный период: удерживается {tax} подоходного налога и {prsi} PRSI, остаётся {net}.',
+    pastTaxW1: 'Подоходный налог ({tax}) удерживается по Week 1. После конца года Revenue рассчитает, сколько вы на самом деле должны за год, и вернёт остальное: см. оценку в разделе «{whole}» ниже.',
+    pastTaxCum: 'Подоходный налог считается нарастающим итогом, поэтому удержанная здесь сумма {tax} выровняется в следующих выплатах в этом году.',
+    pastPrsi: 'PRSI ({prsi}) не возвращается.',
+    pastBetter: 'Если бы вы заявили в этом расчётном периоде только до {limit}, а остальное в следующем, с этой оплаты ничего бы не удержали.',
+    pastList: {
+      one: 'Показать {n} запись, заявленную в этом расчётном периоде',
+      few: 'Показать {n} записи, заявленные в этом расчётном периоде',
+      many: 'Показать {n} записей, заявленных в этом расчётном периоде',
+      other: 'Показать записи, заявленные в этом расчётном периоде ({n})',
+    },
   });
 
   add('uk', {
@@ -2338,7 +2761,7 @@
     hours: ' (≈ {n} год)',
     status: 'Уже заявлено в цьому розрахунковому періоді: {already}. До {limit} не утримують ні податку на доходи, ні PRSI, тож поміститься ще {room}{hours}.',
     statusOver: 'Уже заявлено в цьому розрахунковому періоді: {already} — це вже більше за {limit}, до яких не утримують ні податку на доходи, ні PRSI.',
-    none: 'Нічого не чекає: уся завершена робота позначена як заявлена.',
+    none: 'Нічого не чекає: уся робота до кінця цього розрахункового періоду позначена як заявлена.',
     all: {
       one: 'Заявіть зараз {n} запис: {amount}, у межах ліміту.',
       few: 'Заявіть зараз усі {n} записи: {amount}, у межах ліміту.',
@@ -2425,6 +2848,26 @@
     finalNote: 'Враховується лише оплата, яку ще треба заявити. Податок на доходи та USC рахуються за весь рік за всією роботою в календарі (усі роботодавці) і за tax credits та rate band з налаштувань. За наступні роки враховується лише робота, яка вже є в календарі. Податок на доходи, утриманий понад потрібне за Week 1, після кінця року повертається повністю; PRSI — ні.',
     notNow: 'Порада щодо заявки стосується поточного розрахункового періоду: натисніть «{now}», щоб повернутися до нього.',
     finalSameAll: 'Порада й полягає в тому, щоб заявити все зараз, тож обидва варіанти однакові.',
+    pastTitle: 'Чи не утримають забагато з того, що заявлено в цьому розрахунковому періоді?',
+    pastNone: 'У цьому розрахунковому періоді нічого не заявлено (за днем, коли позначено кожен запис).',
+    pastClaimed: {
+      one: 'У цьому розрахунковому періоді ви заявили {n} запис: {amount} (за днем позначки; оплачується в цьому періоді).',
+      few: 'У цьому розрахунковому періоді ви заявили {n} записи: усього {amount} (за днем позначки; оплачуються в цьому періоді).',
+      many: 'У цьому розрахунковому періоді ви заявили {n} записів: усього {amount} (за днем позначки; оплачуються в цьому періоді).',
+      other: 'У цьому розрахунковому періоді ви заявили записи ({n}): усього {amount} (за днем позначки; оплачуються в цьому періоді).',
+    },
+    pastOk: 'У межах ліміту {limit} на розрахунковий період: не утримують ні податку на доходи, ні PRSI, тож зайвого не утримають.',
+    pastOver: 'На {over} більше за ліміт {limit} на розрахунковий період: утримують {tax} податку на доходи і {prsi} PRSI, лишається {net}.',
+    pastTaxW1: 'Податок на доходи ({tax}) утримується за Week 1. Після кінця року Revenue розрахує, скільки ви насправді винні за рік, і поверне решту: див. оцінку в розділі «{whole}» нижче.',
+    pastTaxCum: 'Податок на доходи рахується наростаючим підсумком, тож утримана тут сума {tax} вирівняється в наступних виплатах цього року.',
+    pastPrsi: 'PRSI ({prsi}) не повертається.',
+    pastBetter: 'Якби ви заявили в цьому розрахунковому періоді лише до {limit}, а решту в наступному, з цієї оплати нічого б не утримали.',
+    pastList: {
+      one: 'Показати {n} запис, заявлений у цьому розрахунковому періоді',
+      few: 'Показати {n} записи, заявлені в цьому розрахунковому періоді',
+      many: 'Показати {n} записів, заявлених у цьому розрахунковому періоді',
+      other: 'Показати записи, заявлені в цьому розрахунковому періоді ({n})',
+    },
   });
 
   add('bg', {
@@ -2433,7 +2876,7 @@
     hours: ' (≈ {n} ч)',
     status: 'Отчетено досега в този период на заплащане: {already}. До {limit} не се удържат нито данък върху доходите, нито PRSI, така че се побират още {room}{hours}.',
     statusOver: 'Отчетено досега в този период на заплащане: {already}, вече над {limit}, до които не се удържат данък върху доходите и PRSI.',
-    none: 'Няма чакащи: цялата завършена работа е отбелязана като отчетена.',
+    none: 'Няма чакащи: цялата работа до края на този период на заплащане е отбелязана като отчетена.',
     all: { one: 'Отчетете го сега: {amount}, в рамките на лимита.', other: 'Отчетете всички {n} сега: {amount}, в рамките на лимита.' },
     bigOnly: 'Този запис ({amount}) сам по себе си е над лимита, така че ще бъдат удържани около {cut}, когато и да го отчетете. Отчетете го отделно.',
     big: {
@@ -2489,6 +2932,19 @@
     finalNote: 'Брои се само заплащането, което чака да бъде отчетено. Данъкът върху доходите и USC се изчисляват за цялата година от цялата работа в календара (всички работодатели) и от tax credits и rate band в настройките. За следващите години се брои само работа, която вече е в календара. Данъкът върху доходите, удържан в повече при Week 1, се връща изцяло след края на годината; PRSI – не.',
     notNow: 'Предложението за отчитане е за текущия период на заплащане: натиснете „{now}“, за да се върнете към него.',
     finalSameAll: 'Предложението е да отчетете всичко сега, така че двата варианта излизат еднакво.',
+    pastTitle: 'Ще бъде ли удържано твърде много от отчетеното в този период на заплащане?',
+    pastNone: 'В този период на заплащане нищо не е отчетено (по деня, в който е отбелязан всеки запис).',
+    pastClaimed: {
+      one: 'В този период на заплащане сте отчели {n} запис: {amount} (по деня на отбелязване; изплаща се в този период).',
+      other: 'В този период на заплащане сте отчели {n} записа: общо {amount} (по деня на отбелязване; изплащат се в този период).',
+    },
+    pastOk: 'В рамките на лимита от {limit} за период на заплащане: не се удържат нито данък върху доходите, нито PRSI, така че нищо не се удържа в повече.',
+    pastOver: 'С {over} над лимита от {limit} за период на заплащане: удържат се {tax} данък върху доходите и {prsi} PRSI, остават {net}.',
+    pastTaxW1: 'Данъкът върху доходите ({tax}) се удържа по Week 1. След края на годината Revenue изчислява колко наистина дължите за годината и връща остатъка: вижте оценката в „{whole}“ по-долу.',
+    pastTaxCum: 'Данъкът върху доходите е кумулативен, затова удържаните тук {tax} се изравняват с по-късните заплати тази година.',
+    pastPrsi: 'PRSI ({prsi}) не се възстановява.',
+    pastBetter: 'Ако в този период на заплащане бяхте отчели само до {limit}, а останалото в следващия, от това заплащане нямаше да бъде удържано нищо.',
+    pastList: { one: 'Показване на записа, отчетен в този период на заплащане', other: 'Показване на записите, отчетени в този период на заплащане ({n})' },
   });
 
   add('hr', {
@@ -2497,7 +2953,7 @@
     hours: ' (≈ {n} h)',
     status: 'Dosad prijavljeno u ovom obračunskom razdoblju: {already}. Do {limit} ne odbija se ni porez na dohodak ni PRSI, pa stane još {room}{hours}.',
     statusOver: 'Dosad prijavljeno u ovom obračunskom razdoblju: {already}, što je već više od {limit} bez poreza na dohodak i bez PRSI.',
-    none: 'Ništa ne čeka: sav završeni rad označen je kao prijavljen.',
+    none: 'Ništa ne čeka: sav rad do kraja ovog obračunskog razdoblja označen je kao prijavljen.',
     all: {
       one: 'Prijavite sada {n} unos: {amount}, unutar ograničenja.',
       few: 'Prijavite sada sva {n} unosa: {amount}, unutar ograničenja.',
@@ -2568,6 +3024,24 @@
     finalNote: 'Računa se samo plaća koja čeka prijavu. Porez na dohodak i USC računaju se za cijelu godinu iz svog rada u kalendaru (svi poslodavci) te iz tax credits i rate band u postavkama. Za kasnije godine računa se samo rad koji je već u kalendaru. Porez na dohodak odbijen previše uz Week 1 vraća se u cijelosti nakon kraja godine; PRSI ne.',
     notNow: 'Preporučena prijava odnosi se na tekuće obračunsko razdoblje: pritisnite „{now}” za povratak na njega.',
     finalSameAll: 'Preporuka je prijaviti sve sada, pa obje mogućnosti ispadaju jednako.',
+    pastTitle: 'Hoće li se od onoga što ste prijavili u ovom obračunskom razdoblju odbiti previše?',
+    pastNone: 'U ovom obračunskom razdoblju ništa nije prijavljeno (prema danu kad je svaki unos označen).',
+    pastClaimed: {
+      one: 'U ovom obračunskom razdoblju prijavili ste {n} unos: {amount} (prema danu označavanja; isplaćuje se u ovom razdoblju).',
+      few: 'U ovom obračunskom razdoblju prijavili ste {n} unosa: ukupno {amount} (prema danu označavanja; isplaćuju se u ovom razdoblju).',
+      other: 'U ovom obračunskom razdoblju prijavili ste {n} unosa: ukupno {amount} (prema danu označavanja; isplaćuju se u ovom razdoblju).',
+    },
+    pastOk: 'Unutar ograničenja od {limit} po obračunskom razdoblju: ne odbija se ni porez na dohodak ni PRSI, pa se ništa ne odbija previše.',
+    pastOver: '{over} iznad ograničenja od {limit} po obračunskom razdoblju: odbija se {tax} poreza na dohodak i {prsi} za PRSI, ostaje {net}.',
+    pastTaxW1: 'Porez na dohodak ({tax}) zadržava se uz Week 1. Nakon kraja godine Revenue izračuna koliko stvarno dugujete za godinu i vrati ostatak: pogledajte procjenu pod „{whole}” niže.',
+    pastTaxCum: 'Porez na dohodak računa se kumulativno, pa se ovdje odbijeni iznos od {tax} izravnava u kasnijim plaćama ove godine.',
+    pastPrsi: 'PRSI ({prsi}) se ne vraća.',
+    pastBetter: 'Da ste u ovom obračunskom razdoblju prijavili samo do {limit}, a ostatak u sljedećem, od ove plaće ništa se ne bi odbilo.',
+    pastList: {
+      one: 'Prikaži {n} unos prijavljen u ovom obračunskom razdoblju',
+      few: 'Prikaži {n} unosa prijavljena u ovom obračunskom razdoblju',
+      other: 'Prikaži {n} unosa prijavljenih u ovom obračunskom razdoblju',
+    },
   });
 
   add('el', {
@@ -2576,7 +3050,7 @@
     hours: ' (≈ {n} ώρ.)',
     status: 'Δηλωμένα μέχρι τώρα σε αυτή την περίοδο μισθοδοσίας: {already}. Έως {limit} δεν κρατείται ούτε φόρος εισοδήματος ούτε PRSI, οπότε χωράνε ακόμη {room}{hours}.',
     statusOver: 'Δηλωμένα μέχρι τώρα σε αυτή την περίοδο μισθοδοσίας: {already}, ήδη πάνω από το όριο {limit} χωρίς φόρο εισοδήματος και PRSI.',
-    none: 'Τίποτα σε αναμονή: όλη η ολοκληρωμένη εργασία είναι σημειωμένη ως δηλωμένη.',
+    none: 'Τίποτα σε αναμονή: όλη η εργασία ως το τέλος αυτής της περιόδου μισθοδοσίας είναι σημειωμένη ως δηλωμένη.',
     all: { one: 'Δηλώστε τη τώρα: {amount}, εντός του ορίου.', other: 'Δηλώστε και τις {n} τώρα: {amount}, εντός του ορίου.' },
     bigOnly: 'Αυτή η καταχώριση ({amount}) ξεπερνά μόνη της το όριο, οπότε θα κρατηθούν περίπου {cut} όποτε κι αν τη δηλώσετε. Δηλώστε τη χωριστά.',
     big: {
@@ -2632,6 +3106,19 @@
     finalNote: 'Μετρά μόνο η αμοιβή που περιμένει να δηλωθεί. Ο φόρος εισοδήματος και το USC υπολογίζονται για όλο το έτος από όλη την εργασία στο ημερολόγιο (όλοι οι εργοδότες) και από τα tax credits και το rate band στις ρυθμίσεις. Για τα επόμενα έτη μετρά μόνο η εργασία που υπάρχει ήδη στο ημερολόγιο. Ο φόρος εισοδήματος που παρακρατήθηκε επιπλέον με Week 1 επιστρέφει ολόκληρος μετά το τέλος του έτους· το PRSI όχι.',
     notNow: 'Η προτεινόμενη δήλωση αφορά την τρέχουσα περίοδο μισθοδοσίας: πατήστε «{now}» για να επιστρέψετε σε αυτήν.',
     finalSameAll: 'Η πρόταση είναι να τα δηλώσετε όλα τώρα, οπότε και τα δύο βγαίνουν ίδια.',
+    pastTitle: 'Θα παρακρατηθούν περισσότερα από όσα πρέπει από ό,τι δηλώσατε σε αυτή την περίοδο μισθοδοσίας;',
+    pastNone: 'Δεν δηλώθηκε τίποτα σε αυτή την περίοδο μισθοδοσίας (με βάση την ημέρα που σημειώθηκε κάθε καταχώριση).',
+    pastClaimed: {
+      one: 'Δηλώσατε {n} καταχώριση σε αυτή την περίοδο μισθοδοσίας: {amount} (με βάση την ημέρα που τη σημειώσατε· πληρώνεται σε αυτή την περίοδο).',
+      other: 'Δηλώσατε {n} καταχωρίσεις σε αυτή την περίοδο μισθοδοσίας: συνολικά {amount} (με βάση την ημέρα που τις σημειώσατε· πληρώνονται σε αυτή την περίοδο).',
+    },
+    pastOk: 'Εντός του ορίου των {limit} ανά περίοδο μισθοδοσίας: δεν κρατείται ούτε φόρος εισοδήματος ούτε PRSI, οπότε δεν κρατείται τίποτα παραπάνω.',
+    pastOver: '{over} πάνω από το όριο των {limit} ανά περίοδο μισθοδοσίας: κρατούνται {tax} φόρος εισοδήματος και {prsi} PRSI, μένουν {net}.',
+    pastTaxW1: 'Ο φόρος εισοδήματος ({tax}) παρακρατείται με Week 1. Μετά το τέλος του έτους, η Revenue υπολογίζει πόσα πραγματικά οφείλετε για το έτος και επιστρέφει τα υπόλοιπα: δείτε την εκτίμηση στο «{whole}» παρακάτω.',
+    pastTaxCum: 'Ο φόρος εισοδήματος υπολογίζεται σωρευτικά, οπότε τα {tax} που κρατήθηκαν εδώ συμψηφίζονται σε επόμενους μισθούς φέτος.',
+    pastPrsi: 'Το PRSI ({prsi}) δεν επιστρέφεται.',
+    pastBetter: 'Αν είχατε δηλώσει σε αυτή την περίοδο μισθοδοσίας μόνο έως {limit} και τα υπόλοιπα στην επόμενη, δεν θα είχε κρατηθεί τίποτα από αυτή την αμοιβή.',
+    pastList: { one: 'Εμφάνιση της καταχώρισης που δηλώθηκε σε αυτή την περίοδο μισθοδοσίας', other: 'Εμφάνιση των {n} καταχωρίσεων που δηλώθηκαν σε αυτή την περίοδο μισθοδοσίας' },
   });
 
   add('tr', {
@@ -2640,7 +3127,7 @@
     hours: ' (≈ {n} sa)',
     status: 'Bu ödeme döneminde şimdiye kadar bildirilen: {already}. {limit} tutarına kadar gelir vergisi de PRSI de kesilmez, yani {room}{hours} daha sığar.',
     statusOver: 'Bu ödeme döneminde şimdiye kadar bildirilen: {already}; gelir vergisi ve PRSI kesilmeyen {limit} sınırı zaten aşıldı.',
-    none: 'Bekleyen bir şey yok: bitmiş tüm işler bildirildi olarak işaretli.',
+    none: 'Bekleyen bir şey yok: bu ödeme döneminin sonuna kadarki tüm işler bildirildi olarak işaretli.',
     all: { one: 'Şimdi bildirin: {amount}, sınırın içinde.', other: '{n} kaydın hepsini şimdi bildirin: {amount}, sınırın içinde.' },
     bigOnly: 'Bu kayıt ({amount}) tek başına sınırı aşıyor, bu yüzden ne zaman bildirirseniz bildirin yaklaşık {cut} kesilir. Bunu ayrı bildirin.',
     big: {
@@ -2696,5 +3183,18 @@
     finalNote: 'Yalnızca bildirilmeyi bekleyen ücret hesaba katılır. Gelir vergisi ve USC, takvimdeki tüm işlerden (tüm işverenler) ve ayarlardaki tax credits ile rate band değerlerinden tüm yıl için hesaplanır. Sonraki yıllarda yalnızca takvimde zaten bulunan işler sayılır. Week 1 esasında fazla kesilen gelir vergisi yıl bittikten sonra tamamen geri gelir; PRSI gelmez.',
     notNow: 'Bildirim önerisi yalnızca geçerli ödeme dönemi içindir: oraya dönmek için “{now}” düğmesine basın.',
     finalSameAll: 'Öneri zaten hepsini şimdi bildirmek, bu yüzden ikisi de aynı çıkar.',
+    pastTitle: 'Bu ödeme döneminde bildirdiklerinizden fazla kesinti yapılacak mı?',
+    pastNone: 'Bu ödeme döneminde hiçbir şey bildirilmedi (her kaydın işaretlendiği güne göre).',
+    pastClaimed: {
+      one: 'Bu ödeme döneminde {n} kayıt bildirdiniz: {amount} (işaretlediğiniz güne göre; bu dönemde ödenir).',
+      other: 'Bu ödeme döneminde {n} kayıt bildirdiniz: toplam {amount} (işaretlediğiniz güne göre; bu dönemde ödenir).',
+    },
+    pastOk: 'Ödeme dönemi başına {limit} sınırı içinde: gelir vergisi de PRSI de kesilmez, yani fazla kesinti yok.',
+    pastOver: 'Ödeme dönemi başına {limit} sınırının {over} üzerinde: {tax} gelir vergisi ve {prsi} PRSI kesilir, geriye {net} kalır.',
+    pastTaxW1: 'Gelir vergisi ({tax}) Week 1 esasına göre kesilir. Yıl bittikten sonra Revenue o yıl için gerçekten ne kadar borçlu olduğunuzu hesaplar ve kalanını iade eder: aşağıdaki “{whole}” bölümündeki tahmine bakın.',
+    pastTaxCum: 'Gelir vergisi kümülatif hesaplanır, bu yüzden burada kesilen {tax} bu yılın sonraki maaşlarında dengelenir.',
+    pastPrsi: 'PRSI ({prsi}) iade edilmez.',
+    pastBetter: 'Bu ödeme döneminde yalnızca {limit} tutarına kadar bildirip kalanını sonrakine bıraksaydınız, bu ücretten hiçbir şey kesilmezdi.',
+    pastList: { one: 'Bu ödeme döneminde bildirilen kaydı göster', other: 'Bu ödeme döneminde bildirilen {n} kaydı göster' },
   });
 })();
