@@ -11,6 +11,8 @@
  *   可以展开每一期的明细，点一行跳到那一期。一期跨年时算在结束的那一年（工资在那一年发，按那一年交税）。
  * · 最下面收起来的「雇主和税务设置」：每个雇主发哪几种工作、按周还是按月发、计税方式（Cumulative / Week 1）、
  *   分到的全年 tax credits 和 rate band、holiday pay 的比例、调整过的结算期，以及某一年没记在日历里的工资。
+ *   holiday pay 的比例改了只从生效那天起算（默认今天，可以改日期），以前的工作照旧按原来的比例：
+ *   存成一段段 holidayHist，每一条工作按它那天的比例算（holidayAt）。
  *   存在数据里（app.js 的 settings.tax），跟着备份文件和云同步；以前只存在这台设备的，第一次打开时搬过去。
  * 按日历里的全部工作算，不管筛的是全部、未申报还是已申报。
  * 规则：rate band 以内 20%、以上 40%，再减去 tax credits；Week 1 每一期单独算（全年额度 ÷ 52 或 12），
@@ -86,6 +88,38 @@
     return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : 0;
   };
 
+  // holiday pay 的比例可以从某天起改，以前的工作照旧按原来的比例算。存成一段段 { from, pct }：
+  // 第一段 from 是 ''（一开始），后面每段从它的日期起生效，按日期排好。只有一段（从没改过）时不存，
+  // 数据和以前一样；holiday 一直是最后一段的比例（旧版页面、申报建议只认这一项）
+  const HOL_STEPS_MAX = 40;
+  function cleanHol(list, holiday) {
+    const sorted = (Array.isArray(list) ? list : [])
+      .filter(x => x && (x.from === '' || isDate(x.from)) && x.pct !== '' && Number.isFinite(Number(x.pct)))
+      .map(x => ({ from: x.from, pct: num(x.pct, 100) }))
+      .sort((a, b) => a.from.localeCompare(b.from));       // '' 排在最前
+    const out = [];
+    for (const x of sorted) {
+      if (out.length && out[out.length - 1].from === x.from) out[out.length - 1] = x;   // 同一天的取后一个
+      else out.push(x);
+    }
+    if (!out.length || out[0].from !== '') out.unshift({ from: '', pct: out.length ? out[0].pct : holiday });
+    return out.length > HOL_STEPS_MAX ? [out[0], ...out.slice(out.length - HOL_STEPS_MAX + 1)] : out;
+  }
+  const holSteps = job => job.holidayHist || [{ from: '', pct: job.holiday }];
+  // 某一天的 holiday pay 比例（%）：到那天为止最后生效的一段
+  function holidayAt(job, date) {
+    const st = holSteps(job);
+    let pct = st[0].pct;
+    for (const x of st) if (x.from <= date) pct = x.pct;
+    return pct;
+  }
+  // 换成新的几段（holiday 跟着最后一段）；只剩一段时不存 holidayHist
+  function setHol(job, steps) {
+    const st = cleanHol(steps, job.holiday);
+    job.holiday = st[st.length - 1].pct;
+    job.holidayHist = st.length > 1 ? st : undefined;
+  }
+
   // 调整过的结算期：一段段 { from, to }，按日期排好、互不重叠
   function cleanCustom(list) {
     if (!Array.isArray(list)) return [];
@@ -119,9 +153,14 @@
         credit: s.credit === undefined ? d.credit : num(s.credit),
         band: s.band === undefined ? d.band : num(s.band),
         holiday: s.holiday === undefined ? d.holiday : num(s.holiday, 100),
+        holidayHist: undefined,          // 下面 setHol 填上（从没改过比例时一直是 undefined，不存）
         custom: cleanCustom(s.custom),
         prior,
       };
+    });
+    jobs.forEach((job, i) => {
+      const s = src[i] && typeof src[i] === 'object' ? src[i] : {};
+      if (Array.isArray(s.holidayHist)) setHol(job, s.holidayHist);
     });
     return { jobs };
   }
@@ -224,12 +263,13 @@
     const from = `${Math.min(...years) - 1}-01-01`, to = `${Math.max(...years) + 1}-12-31`;
 
     return settings.jobs.map((job, i) => {
-      const P = PER[job.freq], k = job.holiday / 100;
+      const P = PER[job.freq];
       const periods = periodList(job, from, to).map(p => ({
         ...p,
         year: Number(p.to.slice(0, 4)),        // 一期算在结束的那一年
         idx: job.freq === 'month' ? Number(p.to.slice(5, 7)) : Math.min(PER.week, Math.ceil(dayOfYear(p.to) / 7)),
         base: 0, hol: 0, holH: 0, gross: 0, qty: {}, n: 0, open: 0, weeks: new Map(),
+        holBy: new Map(),        // holiday pay 的比例 → 按这个比例算的工资（一期里改过比例时有两个）
         paye: 0, prsi: 0, net: 0, cumBefore: 0,
       }));
       // 记录按日期排好，结算期首尾相接：一路往后放
@@ -239,7 +279,9 @@
         while (pi < periods.length - 1 && periods[pi].to < e.date) pi++;
         const p = periods[pi];
         const pay = A.payOf(e), q = A.qtyOf(e);
+        const k = holidayAt(job, e.date) / 100;    // 这一天的比例：改比例以前的工作照旧
         p.base += pay;
+        p.holBy.set(k, (p.holBy.get(k) || 0) + pay);
         p.holH += q * k;          // 和工资单上的 HOLIDAY PAY HOURS 一样：小时和份数都乘这个比例
         p.qty[e.type] = (p.qty[e.type] || 0) + q;
         p.n++;
@@ -254,7 +296,8 @@
       const run = new Map();     // 年 → { gross: 到这一期之前的税前, paid: 到这一期之前扣的所得税 }
       for (const p of periods) {
         p.base = round2(p.base);
-        p.hol = round2(p.base * k);
+        // 一期里只有一个比例时和以前一样（工资 × 比例）；这一期里改过比例的，前后两段各按各的
+        p.hol = round2([...p.holBy].reduce((sum, [k, b]) => sum + round2(b) * k, 0));
         p.gross = round2(p.base + p.hol);
         let r = run.get(p.year);
         if (!r) { const pr = priorOf(job, p.year); run.set(p.year, (r = { gross: pr.gross, paid: pr.tax })); }
@@ -321,11 +364,19 @@
     : spanLabel(p.from, p.to, withYear || p.from.slice(0, 4) !== p.to.slice(0, 4)));
   const jobName = (job, i) => job.name || t('tax.job', { n: i + 1 });
   const jobMeta = job => `${t(job.freq === 'week' ? 'tax.weekly' : 'tax.monthly')} · ${t(job.basis === 'week1' ? 'tax.week1' : 'tax.cum')}`;
-  // 按小时算的那种工作每小时税前多少（含 holiday pay），用来把「还差多少钱」换算成大约几小时
+  // 按小时算的那种工作每小时税前多少（含今天的 holiday pay 比例），用来把「还差多少钱」换算成大约几小时
   function hourly(job) {
     const k = job.types.find(x => TYPES[x].unit === 'h' && A.settings.rates[x] > 0);
-    return k ? A.settings.rates[k] * (1 + job.holiday / 100) : 0;
+    return k ? A.settings.rates[k] * (1 + holidayAt(job, ymd(today())) / 100) : 0;
   }
+  // 一期用的 holiday pay 比例：这一期里改过比例的写两个（「8.64% / 10%」）；没有工作的写这一期最后一天的
+  const holPct = (job, p) => (p.holBy.size ? [...p.holBy.keys()] : [holidayAt(job, p.to) / 100]).map(k => pct(k)).join(' / ');
+  // 一年里用过的比例，按先后：年初那天的，加上这一年里改的
+  const yearHol = (job, year) => {
+    const ks = [holidayAt(job, `${year}-01-01`)];
+    for (const x of holSteps(job)) if (x.from > `${year}-01-01` && x.from <= `${year}-12-31` && x.pct !== ks[ks.length - 1]) ks.push(x.pct);
+    return ks;
+  };
   const hoursText = (amount, job) => {
     const h = hourly(job);
     return h > 0 ? t('tax.hours', { n: A.F.num.format(Math.floor((amount / h) * 10) / 10) }) : '';
@@ -356,7 +407,7 @@
       `<div${cls ? ` class="${cls}"` : ''}><dt>${esc(t(key))}</dt><dd class="num">${esc(value)}${sub ? `<small>${esc(sub)}</small>` : ''}</dd></div>`;
     return `<dl class="tax-kv">` +
       cell('tax.base', money(p.base)) +
-      cell('tax.holiday', money(p.hol), t('tax.holSub', { hours: numFmt(p.holH), pct: pct(m.job.holiday / 100) })) +
+      cell('tax.holiday', money(p.hol), t('tax.holSub', { hours: numFmt(p.holH), pct: holPct(m.job, p) })) +
       cell('tax.gross', money(p.gross)) +
       cell('tax.paye', money(p.paye), '', p.paye > 0 ? 'is-bad' : '') +
       cell('tax.prsi', money(p.prsi), '', p.prsi > 0 ? 'is-bad' : '') +
@@ -519,9 +570,12 @@
         bands: R.usc.map(([, r]) => pct(r)).join(' / '), tops: R.usc.slice(0, -1).map(([top]) => money(top)).join(' / '),
       }),
       t('tax.prsiNote'),
-      ...settings.jobs.filter(j => j.holiday > 0 && j.types.length).map(j => t('tax.holNote', {
-        name: jobName(j, settings.jobs.indexOf(j)), pct: pct(j.holiday / 100), share: pct(j.holiday / (100 + j.holiday)),
-      })),
+      ...settings.jobs.filter(j => j.types.length && yearHol(j, year).some(k => k > 0)).map(j => {
+        const ks = yearHol(j, year), last = ks[ks.length - 1];
+        return t('tax.holNote', {
+          name: jobName(j, settings.jobs.indexOf(j)), pct: ks.map(k => pct(k / 100)).join(' → '), share: pct(last / (100 + last)),
+        });
+      }),
       t('tax.crossYear'),
       t('tax.allWork'),
       t('tax.guide'),
@@ -559,9 +613,15 @@
       `<label class="field"><span class="field-label">${esc(t('tax.credit'))}</span>${moneyInput('credit', job.credit)}</label>` +
       `<label class="field"><span class="field-label">${esc(t('tax.band'))}</span>${moneyInput('band', job.band)}</label>` +
       `</div>` +
-      `<label class="field"><span class="field-label">${esc(t('tax.holiday'))}</span>` +
-      `<span class="input-unit"><input type="number" data-k="holiday" min="0" max="100" step="0.01" inputmode="decimal" value="${job.holiday || ''}" placeholder="0"><span class="unit">%</span></span>` +
-      `<span class="hint">${esc(t('tax.holidayHint'))}</span></label>` +
+      // holiday pay：框里是现在的比例；改了它就是从今天起换新的比例（旁边的日期可以改），以前的工作照旧。
+      // 以前用过的比例列在下面（updateSettingsBits 填），每次修改都可以删掉
+      `<div class="field tax-hol"><label class="field-label" for="tax-hol-${i}">${esc(t('tax.holiday'))}</label>` +
+      `<div class="tax-hol-now"><span class="input-unit"><input id="tax-hol-${i}" type="number" data-k="holiday" min="0" max="100" step="0.01" inputmode="decimal" value="${job.holiday || ''}" placeholder="0"><span class="unit">%</span></span>` +
+      `<label class="tax-hol-from" data-hol-from hidden><span>${esc(t('tax.holFrom'))}</span>` +
+      `<input class="input" type="date" data-k="hol-from" value=""></label>` +
+      `<button type="button" class="icon-btn tax-hol-del" data-tx="holDel" data-hol-last hidden aria-label="${esc(t('tax.holUndo'))}" title="${esc(t('tax.holUndo'))}">${ICON_X}</button></div>` +
+      `<ul class="tax-hol-past" data-hol-past hidden></ul>` +
+      `<span class="hint">${esc(t('tax.holidayHint'))} ${esc(t('tax.holChangeHint'))}</span></div>` +
       `<div class="field"><span class="field-label">${esc(t('tax.periodSet'))}</span>` +
       `<div class="tax-pset"><span data-pset></span>` +
       `<button type="button" class="btn btn-sm btn-plain" data-tx="resetAll" hidden>${esc(t('tax.resetAll'))}</button></div>` +
@@ -577,10 +637,35 @@
       `<p class="muted">${esc(t('tax.jobsDesc'))}</p><div class="tax-jobs">${jobs}</div><p class="hint" data-tax-sum></p></details>`;
   }
 
-  // 设置里跟着变的几处：结算期那一行、选的那一年没记在日历里的工资、合计那一行
+  const ICON_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+  const dayText = d => dFmt(true).format(parseYmd(d));
+
+  // holiday pay 那一格：框里现在的比例、从哪天起，以及以前用过的比例（每一段一行，改过的可以删掉）
+  function updateHol(el, job) {
+    const st = holSteps(job), last = st[st.length - 1];
+    const pctIn = $('[data-k="holiday"]', el), fromIn = $('[data-k="hol-from"]', el);
+    if (document.activeElement !== pctIn && num(pctIn.value, 100) !== job.holiday) pctIn.value = job.holiday || '';
+    $('[data-hol-from]', el).hidden = !last.from;
+    $('[data-hol-last]', el).hidden = !last.from;
+    if (document.activeElement !== fromIn) fromIn.value = last.from;
+    const past = st.slice(0, -1).map((x, n) => {
+      const until = shift(st[n + 1].from, -1);
+      const text = x.from
+        ? t('tax.holSpan', { pct: pct(x.pct / 100), from: dayText(x.from), to: dayText(until) })
+        : t('tax.holUntil', { pct: pct(x.pct / 100), date: dayText(until) });
+      return `<li><span>${esc(text)}</span>` + (n ? `<button type="button" class="icon-btn tax-hol-del" data-tx="holDel" data-step="${n}" ` +
+        `aria-label="${esc(t('tax.holDel'))}" title="${esc(t('tax.holDel'))}">${ICON_X}</button>` : '') + '</li>';
+    }).join('');
+    const ul = $('[data-hol-past]', el);
+    ul.hidden = !past;
+    if (ul.innerHTML !== past) ul.innerHTML = past;
+  }
+
+  // 设置里跟着变的几处：结算期那一行、holiday pay、选的那一年没记在日历里的工资、合计那一行
   function updateSettingsBits() {
     for (const el of $$('[data-job]', box)) {
       const job = settings.jobs[Number(el.dataset.job)];
+      updateHol(el, job);
       $('[data-pset]', el).textContent = t(job.freq === 'week' ? 'tax.periodAutoWeek' : 'tax.periodAutoMonth') +
         (job.custom.length ? ` · ${t('tax.customN', { n: job.custom.length })}` : '');
       $('[data-tx="resetAll"]', el).hidden = !job.custom.length;
@@ -667,11 +752,27 @@
     job.basis = v('basis') === 'cum' ? 'cum' : 'week1';
     job.credit = num(v('credit'));
     job.band = num(v('band'));
-    job.holiday = num(v('holiday'), 100);
+    readHol(job, v('holiday'), v('hol-from'));
     const prior = { gross: num(v('prior-gross')), tax: num(v('prior-tax')), prsi: num(v('prior-prsi')) };
     if (prior.gross || prior.tax || prior.prsi) job.prior[ui.year] = prior;
     else delete job.prior[ui.year];
   }
+  // holiday pay：先看日期（挪最后这次修改从哪天起），再看比例。比例和现在的不一样时：最后这次修改是今天或以后才生效的，
+  // 直接改它；不然从今天起加一段新的。改回和前一段一样时这次修改作废。以前的工作都照旧
+  function readHol(job, pctText, fromText) {
+    const st = holSteps(job).map(x => ({ ...x }));
+    const last = st[st.length - 1];
+    if (last.from && isDate(fromText) && fromText !== last.from && fromText > st[st.length - 2].from) last.from = fromText;
+    const want = num(pctText, 100);
+    if (want !== last.pct) {
+      const td = ymd(today());
+      if (last.from && last.from >= td) last.pct = want;
+      else st.push({ from: td, pct: want });
+      if (st.length > 1 && st[st.length - 1].pct === st[st.length - 2].pct) st.pop();
+    }
+    setHol(job, st);
+  }
+
   function commit() {
     save();
     builtSettings = sigOf(settings);
@@ -715,6 +816,21 @@
     if (!el || el.tagName === 'SELECT' || el.tagName === 'INPUT') return;
     const tx = el.dataset.tx;
     if (tx === 'row') { pickRow(el); return; }
+    if (tx === 'holDel') {
+      // 删掉一次修改：那一段并回前一段的比例（最后一次的就回到修改以前）
+      const j = Number(el.closest('[data-job]').dataset.job);
+      const job = settings.jobs[j];
+      const st = holSteps(job).map(x => ({ ...x }));
+      const n = el.dataset.step ? Number(el.dataset.step) : st.length - 1;
+      if (n < 1 || n >= st.length) return;
+      st.splice(n, 1);
+      setHol(job, st);
+      commit();
+      // 框里换成现在的比例（焦点可能还在框里，updateHol 不会去动它），再把焦点放回去
+      const input = $(`[data-job="${j}"] [data-k="holiday"]`, box);
+      if (input) { input.value = settings.jobs[j].holiday || ''; input.focus(); }
+      return;
+    }
     if (tx === 'resetAll') {
       const j = Number(el.closest('[data-job]').dataset.job);
       const ok = await A.ask({
@@ -826,6 +942,8 @@
     get settings() { return clean(A.tax); },
     compute() { settings = clean(A.tax); return compute(); },
     periodList, incomeTax, taxFreeUpTo, prsiWeek, prsiRate, weeksIn, ratesFor, jobName, hourly,
+    holidayAt,       // holidayAt(job, 'YYYY-MM-DD')：那一天的 holiday pay 比例（%），改比例以前的工作照旧用原来的
+    uscOf,           // uscOf(全年总收入, ratesFor(年))：全年的 USC
     PER, PRSI_FREE, PRSI_TOP,
     refresh() { if (!page.hidden && !box.hidden && $('[data-tax-emps]', box)) renderResults(); },
     cardExtra: null,
