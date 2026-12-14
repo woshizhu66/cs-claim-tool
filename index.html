@@ -196,6 +196,12 @@
           <button type="button" class="pill" data-preset="last-month" data-i18n="preset.lastMonth"></button>
           <button type="button" class="pill" data-preset="all" data-i18n="preset.all"></button>
         </div>
+        <!-- 申报状态：只看未申报 / 已申报的（app.js 的 renderClaimSeg）。卡片、表格、复制汇总和导出 CSV 都跟着它；数字是这段时间里各有几条 -->
+        <div class="segmented claim-seg" role="group" data-i18n-aria="clm.aria">
+          <button type="button" data-claim-view="all" aria-pressed="true"><span data-i18n="flt.all"></span><span class="flt-n"></span></button>
+          <button type="button" data-claim-view="open" aria-pressed="false"><span data-i18n="clm.open"></span><span class="flt-n"></span></button>
+          <button type="button" data-claim-view="done" aria-pressed="false"><span data-i18n="clm.done"></span><span class="flt-n"></span></button>
+        </div>
       </div>
       <div id="stats-body"></div>
     </section>
@@ -601,6 +607,12 @@
           <p class="hint" id="repeat-last"></p>
         </div>
 
+        <!-- 已申报：在申报网页上交过以后打勾（申报统计页的表格里也可以直接打勾） -->
+        <label class="check-row">
+          <input type="checkbox" name="claimed">
+          <span data-i18n="clm.done"></span>
+        </label>
+
         <div class="preview" id="entry-preview"></div>
         <p class="form-error" id="entry-error" role="alert" hidden></p>
       </div>
@@ -751,6 +763,8 @@
   <script src="modules-lang.js"></script>
   <!-- 日历上按工作类型筛选的文字，同样排在 app.js 之前 -->
   <script src="filter-lang.js"></script>
+  <!-- 「已申报」打勾和申报统计页「全部 / 未申报 / 已申报」的文字，同样排在 app.js 之前 -->
+  <script src="claim-lang.js"></script>
   <script src="app.js"></script>
   <script src="side.js"></script>
   <script src="plans.js"></script>
