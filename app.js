@@ -540,7 +540,7 @@
 
   function chip(e) {
     const T = TYPES[e.type];
-    const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), e.note, e.location, isClaimed(e) ? t('clm.done') : '']
+    const tip = [timeLabel(e), T.label, fmtQty(e.type, qtyOf(e)), noteLabel(e.note), e.location, isClaimed(e) ? t('clm.done') : '']
       .filter(Boolean).join(' · ');
     return `<button type="button" class="chip t-${e.type}${isClaimed(e) ? ' is-claimed' : ''}" data-action="edit" data-id="${esc(e.id)}" title="${esc(tip)}">` +
       `<span class="chip-name">${T.short}</span><span class="chip-qty">${fmtQty(e.type, qtyOf(e))}</span></button>`;
@@ -550,7 +550,7 @@
     const T = TYPES[e.type];
     const time = timeLabel(e);
     const detail = e.type === 'correction' ? `<small>${esc(scriptsLabel(e))}</small>` : '';
-    const note = [e.note, e.location].filter(Boolean).join(' · ');
+    const note = [noteLabel(e.note), e.location].filter(Boolean).join(' · ');
     return `<button type="button" class="entry t-${e.type}" data-action="edit" data-id="${esc(e.id)}">` +
       `<span class="entry-time${time ? '' : ' is-empty'}">${time || esc(t('cal.noTime'))}</span>` +
       `<span class="entry-main"><span class="entry-type">${T.label}` +
@@ -835,13 +835,23 @@
     return out;
   }
 
-  // 申报统计的明细和导出的 CSV 里只写课程：备注里第一个像课程代码的词（几个字母加 3–5 位数字，例如 COMP101、
-  // COMP10020、STAT 20230），统一写成大写、去掉中间的空格；备注里找不到课程代码时照写整条备注。
+  // 申报统计的明细和导出的 CSV 里只写课程：备注里第一个像课程代码的词（几个字母加 3–5 位数字，例如 COMP10010、
+  // COMP 20230、STAT20230），统一写成大写、去掉中间的空格；UCD 官网的模块列表（modules.js 的 ClaimModules）里有
+  // 这门课时，后面跟上官方名称（COMP10010 Introduction to Programming I）。备注里找不到课程代码时照写整条备注。
   // 明细里鼠标停在上面能看到整条备注
   const COURSE_RE = /(?:^|[^A-Za-z0-9])([A-Za-z]{2,6})[\s-]?(\d{3,5}[A-Za-z]?)(?![A-Za-z0-9])/;
   const courseOf = note => {
     const m = COURSE_RE.exec(note);
-    return m ? (m[1] + m[2]).toUpperCase() : note;
+    if (!m) return note;
+    const code = (m[1] + m[2]).toUpperCase();
+    const title = window.ClaimModules ? window.ClaimModules.title(code) : '';
+    return title ? `${code} ${title}` : code;
+  };
+  // 日历里显示的备注：只写了课程代码（comp 10010、COMP10010）时，和申报统计一样写成「代码 官方名称」；
+  // 还写了别的字时照原样
+  const noteLabel = note => {
+    const m = COURSE_RE.exec(note);
+    return m && !note.replace(m[0], '').trim() ? courseOf(note) : note;
   };
 
   function detailTable(list, s) {
