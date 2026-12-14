@@ -58,7 +58,11 @@
   const pretty = code => code.replace(/(.{5})(?=.)/g, '$1-');
 
   const noGens = () => ({ plans: '', notes: '' });
-  const offStore = () => ({ on: false, id: '', base: null, gens: noGens(), rev: 0, last: 0, seal: null });
+  // req：更换同步码的申请（忘了查看口令时用，见「更换同步码」一节），at 是申请的时刻（0 = 没有），by 是哪台设备；
+  // 它跟着数据同步，其他设备都看得到、都能取消。dev：这台设备的随机编号，只用来认出「是不是我申请的」
+  const NO_REQ = () => ({ at: 0, by: '' });
+  const cleanReq = v => (isObj(v) && Number.isFinite(v.at) && v.at >= 0 && typeof v.by === 'string' ? { at: v.at, by: v.by.slice(0, 40) } : null);
+  const offStore = () => ({ on: false, id: '', base: null, gens: noGens(), rev: 0, last: 0, seal: null, req: NO_REQ(), dev: '' });
   // seal：加密保存的同步码。m 是保护方式：prf = 本机的指纹 / 面容 / PIN，pw = 查看口令
   const validSeal = s => {
     if (!isObj(s) || !str(s.salt) || !str(s.iv) || !str(s.ct)) return null;
@@ -81,6 +85,8 @@
       rev: Number.isInteger(s.rev) ? s.rev : 0,         // 云端那一版的版本号
       last: Number.isFinite(s.last) ? s.last : 0,       // 上次同步成功的时刻
       seal: validSeal(s.seal),
+      req: cleanReq(s.req) || NO_REQ(),
+      dev: typeof s.dev === 'string' ? s.dev : '',
     };
   }
   function saveStore() {
@@ -151,7 +157,7 @@
   // 按 id 对齐、按字段合的列表，和它们在云端的代号字段（见 readRemote）
   const LISTS = { plans: 'plansGen', notes: 'notesGen' };
   // 整块合的设置：本机没有上次同步完的可比时（第一次连上，或者刚加上这一项），跟云端一样
-  const PARTS = ['look', 'rem', 'alert'];
+  const PARTS = ['look', 'rem', 'alert', 'req'];
   const ACKS = ['weeklyAck', 'monthlyAck'];
 
   const THEMES = ['auto', 'light', 'dark'];
@@ -162,6 +168,7 @@
     if (look) d.look = look;
     if (A.sideNotices) d.notes = A.sideNotices.get();
     if (A.sideNotices && A.sideNotices.getAlert) d.alert = A.sideNotices.getAlert();
+    if (store.on) d.req = store.req || NO_REQ();
     return d;
   }
 
@@ -209,7 +216,9 @@
     if (rem) remote.rem = rem;
     const alert = isObj(r.alert) && A.sideNotices && A.sideNotices.cleanAlert ? A.sideNotices.cleanAlert(r.alert) : null;
     if (alert) remote.alert = alert;
-    return { remote, gens, missing: { look: !look, rem: !rem, alert: !alert } };
+    const req = cleanReq(r.req);
+    if (req) remote.req = req;
+    return { remote, gens, missing: { look: !look, rem: !rem, alert: !alert, req: !req } };
   }
   const newGen = () => toB64u(randomBytes(9));
   const freshGens = () => ({ plans: newGen(), notes: newGen() });
@@ -415,16 +424,20 @@
     const r = await call('DELETE', k, '');
     if (r.status !== 200 && !missing(r)) throw httpError('DELETE', r);
   }
-  // 换了同步码以后，旧同步码那一份不删，换成这个记号（明文，不是密文）。其他设备下次同步时看到它，
-  // 就把这个网站在本机的数据全部清掉（见 wipeSite）。没刷新的旧版页面解不开它，只会报错重试，不会把旧数据写回去。
+  // 换了同步码以后，旧同步码那一份不删，换成一个记号（明文，不是密文）。其他设备下次同步时看到它：
+  //   rotated:keep  停止同步，数据留在本机，提示输入新的同步码（默认）；
+  //   rotated:wipe  把这个网站在本机的数据全部清掉（见 wipeSite），换码时勾了「同时清空其他设备」才用；
+  //   rotated:1     上一版写的，当作 wipe。
+  // 没刷新的旧版页面解不开它，只会报错重试，不会把旧数据写回去。
   // _worker.js 看到这个开头时也会顺带清掉这一份的推送提醒。开头的 "rotated:" 不要改
-  const TOMB = 'rotated:1';
+  const TOMB_KEEP = 'rotated:keep';
+  const TOMB_WIPE = 'rotated:wipe';
   const isTomb = c => typeof c === 'string' && c.startsWith('rotated:');
-  async function tombstone(k) {
+  async function tombstone(k, mark = TOMB_KEEP) {
     for (let attempt = 0; attempt < 4; attempt++) {
       const doc = await getDoc(k);
       if (!doc || isTomb(doc.c)) return;
-      const res = await putDoc(k, TOMB, doc.rev);
+      const res = await putDoc(k, mark, doc.rev);
       if (!res.conflict) return;
     }
     throw new SyncError('http', 'tombstone conflict');
@@ -481,13 +494,14 @@
     const fresh = loadStore();                   // 别的标签页可能刚同步过，以存下来的为准
     if (!fresh.on || fresh.id !== store.id) return 'stale';
     store.base = fresh.base; store.gens = fresh.gens; store.rev = fresh.rev; store.last = fresh.last; store.seal = fresh.seal;
+    store.req = fresh.req; store.dev = fresh.dev;
     const k = await ensureKeys();
     if (!k) return 'nokeys';
     for (let attempt = 0; attempt < 4; attempt++) {
       const doc = await getDoc(k);
       if (!store.on || store.id !== k.id) return 'stale';
       if (!doc) return 'gone';
-      if (isTomb(doc.c)) return 'rotated';         // 同步码在另一台设备上换掉了
+      if (isTomb(doc.c)) return doc.c === TOMB_KEEP ? 'rotated-keep' : 'rotated';   // 同步码在另一台设备上换掉了
       const { remote, gens, missing } = readRemote(await decrypt(k, doc.c));
       const local = localDoc();
       // 云端缺了哪一块：先用本机的，下面传上去
@@ -499,6 +513,7 @@
       if (stateKey(merged) !== stateKey(local)) {
         if (typing()) return 'defer';
         applyDoc(merged);
+        store.req = cleanReq(merged.req) || NO_REQ();   // 下面的 localDoc() 从 store.req 取申请，先换成合并后的
         merged = localDoc();
       }
       let rev = doc.rev;
@@ -513,6 +528,7 @@
       }
       if (!store.on || store.id !== k.id) return 'stale';
       store.base = merged; store.gens = nextGens; store.rev = rev; store.last = Date.now();
+      store.req = cleanReq(merged.req) || NO_REQ();
       saveStore();
       return 'ok';
     }
@@ -536,6 +552,7 @@
     running = true;
     again = false;
     const before = status;
+    const reqBefore = JSON.stringify(store.req);
     setStatus('syncing');
     let result;
     try {
@@ -545,9 +562,20 @@
       result = err && err.kind === 'network' && navigator.onLine === false ? 'offline' : 'error';
     }
     running = false;
-    if (result === 'ok') { failures = 0; setStatus('ok'); cleanupRetired(); }
+    if (result === 'ok') {
+      failures = 0; setStatus('ok'); cleanupRetired();
+      // 申请更换的状态变了（别的设备申请或取消了）才重画卡片，免得打断正在输入的口令
+      if (JSON.stringify(store.req) !== reqBefore && !view.rot) render();
+      noticeRequest();
+    }
     else if (result === 'gone') { forget(); A.toast(t('sync.gone')); return; }
     else if (result === 'rotated') { forget(); wipeSite(); return; }
+    else if (result === 'rotated-keep') {
+      // 同步码在别的设备上换了，没勾「清空其他设备」：停下来，数据留着，输入新的同步码就能接着用
+      forget();
+      A.ask({ title: t('sync.rotatedKeepTitle'), text: t('sync.rotatedKeep'), ok: t('btn.ok') });
+      return;
+    }
     else if (result === 'nokeys') { forget(); A.toast(t('sync.stopped')); return; }   // 浏览器把密钥清掉了
     else if (result === 'defer') { setStatus(before === 'syncing' ? 'idle' : before); schedule(2500); }
     else if (result === 'offline') setStatus('offline');
@@ -605,6 +633,7 @@
     verifyFailed: false,
     pwAsk: false,           // 正在问查看口令（为了显示同步码）
     pwSet: false,           // 正在设查看口令（为了保存同步码）
+    rot: null,              // 正在更换同步码：{ step: 'verify-pw' | 'verify-prf' | 'forgot' | 'confirm', code }
   });
   let view = blankView();
   let renderedLang = '';
@@ -666,10 +695,13 @@
         `<p class="sync-status" data-state="${status}" role="status"><span class="sync-dot" aria-hidden="true"></span><span class="sync-status-text">${esc(statusText())}</span></p>` +
         `<div class="data-actions"><button type="button" class="btn" data-sync="now"${status === 'syncing' ? ' disabled' : ''}>${esc(t('sync.now'))}</button>` +
         (canShow ? `<button type="button" class="btn" data-sync="show" aria-expanded="${view.revealed}"${off}>${esc(t(view.revealed ? 'sync.hide' : 'sync.show'))}</button>` : '') +
-        `<button type="button" class="btn" data-sync="rotate"${off}>${esc(t('sync.rotate'))}</button>` +
+        (view.rot ? '' : `<button type="button" class="btn" data-sync="rotate"${off}>${esc(t('sync.rotate'))}</button>`) +
         '</div>');
 
-      if (view.revealed && liveCode) {
+      h.push(requestLine(off));
+      if (view.rot) {
+        h.push(rotPanel(off));
+      } else if (view.revealed && liveCode) {
         h.push(
           `<div class="sync-reveal"><code class="sync-code" dir="ltr">${esc(pretty(liveCode))}</code>` +
           `<button type="button" class="btn btn-sm" data-sync="copy">${esc(t('sync.copy'))}</button></div>` +
@@ -685,7 +717,7 @@
       }
 
       // 同步码还在内存里、但没加密保存：请用户选一种保护方式
-      if (liveCode && !store.seal) {
+      if (liveCode && !store.seal && !view.rot) {
         h.push(`<div class="sync-protect"><p class="hint">${esc(t('sync.sealIntro'))}</p>`);
         if (view.pwSet) {
           h.push(pwForm('seal', t('btn.save'), off));
@@ -772,7 +804,7 @@
       await dbGet();                     // 先确认这个浏览器存得了密钥，免得云端建好了本机却记不住
       const made = await createVault(localDoc());
       await adoptKeys(made.k);
-      store = { on: true, id: made.k.id, base: made.local, gens: made.gens, rev: made.rev, last: Date.now(), seal: null };
+      store = { on: true, id: made.k.id, base: made.local, gens: made.gens, rev: made.rev, last: Date.now(), seal: null, req: NO_REQ(), dev: newDev() };
       saveStore();
       liveCode = made.code;
       view = blankView();
@@ -813,7 +845,7 @@
           || await A.ask({ title: t('sync.mergeTitle'), text: t('sync.mergeText', { n }), ok: t('sync.mergeOk') });
         if (go) {
           await adoptKeys(k);
-          store = { on: true, id: k.id, base: null, gens: noGens(), rev: 0, last: 0, seal: null };
+          store = { on: true, id: k.id, base: null, gens: noGens(), rev: 0, last: 0, seal: null, req: NO_REQ(), dev: newDev() };
           saveStore();
           liveCode = code;
           view = blankView();
@@ -941,18 +973,182 @@
   }
 
   /* ---------- 更换同步码 ---------- */
-  // 找不到同步码、或者担心它泄露时用：先同步一次（把别的设备已经传上去的改动合进来），再用这台设备上的数据
-  // 建一份新同步码的云端数据，换过去，最后把旧同步码的那份换成「已更换」的记号（tombstone）。
-  // 其他设备下次同步时看到记号，就把这个网站在它们上面的数据全部清掉（wipeSite），要继续用得输入新的同步码。
+  // 找不到同步码、或者担心它泄露时用。为了不被误点、也不被拿到这台设备的人悄悄换掉，分几步：
+  //   1. 这台设备保存过同步码（设过查看口令，或用指纹 / 面容 / PIN 保护）：先通过同样的验证。
+  //      忘了口令可以「申请更换」：申请跟着数据同步到其他设备，24 小时后才能在这台设备上换，
+  //      这期间任何一台设备都能取消。没保存过同步码的设备（忘了同步码的那种情况）不用验证。
+  //   2. 显示新的同步码，要用户手动输入一遍（不能粘贴），证明已经存下来了；
+  //      还可以勾「同时清空其他设备上的数据」（设备丢了时用，默认不勾）。
+  //   3. 点「确认更换」才真正换：先同步一次（把别的设备已经传上去的改动合进来），用这台设备上的数据建一份
+  //      新同步码的云端数据，换过去，再把旧同步码那份换成记号（rotated:keep 或 rotated:wipe，见 tombstone）。
+  //   在第 3 步之前，误点、关掉页面、无痕窗口被关掉都没关系：旧同步码照常能用，什么都没变。
   // 旧的那份换不掉（比如刚好断网）就把旧密钥记在 IndexedDB 的 'retired' 里，之后每次同步成功时再换
-  async function rotateCode() {
-    if (!store.on || view.busy) return;
-    const ok = await A.ask({ title: t('sync.rotateTitle'), text: t('sync.rotateText'), ok: t('sync.rotate') });
-    if (!ok || !store.on) return;
+  const REQ_WAIT = 24 * 3600000;
+  const REQ_SEEN_KEY = 'cs-claim-tool:req-seen';   // 别的设备的申请，这台设备已经提示过哪一条
+  const newDev = () => toB64u(randomBytes(9));
+  const mineReq = () => !!(store.req && store.req.at && store.dev && store.req.by === store.dev);
+  const reqReady = () => mineReq() && Date.now() - store.req.at >= REQ_WAIT;
+  const when = ms => {
+    const d = A.zoned(new Date(ms));
+    return `${A.F.md.format(d)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+
+  // 卡片上关于「申请更换」的那一行
+  function requestLine(off) {
+    if (!store.req || !store.req.at) return '';
+    const cancel = `<button type="button" class="btn btn-sm" data-sync="req-cancel"${off}>${esc(t('sync.reqCancel'))}</button>`;
+    if (mineReq()) {
+      return reqReady()
+        ? `<p class="hint">${esc(t('sync.reqReady'))}</p>`
+        : `<div class="sync-req"><p class="hint">${esc(t('sync.reqMine', { time: when(store.req.at + REQ_WAIT) }))}</p>${cancel}</div>`;
+    }
+    return `<div class="sync-req is-other" role="alert"><p>${esc(t('sync.reqOther', { time: when(store.req.at), until: when(store.req.at + REQ_WAIT) }))}</p>${cancel}</div>`;
+  }
+
+  function rotPanel(off) {
+    const r = view.rot;
+    const cancel = `<button type="button" class="btn" data-sync="rot-cancel"${off}>${esc(t('btn.cancel'))}</button>`;
+    const forgot = `<button type="button" class="btn btn-plain" data-sync="rot-forgot"${off}>${esc(t('sync.rotForgot'))}</button>`;
+    const head = `<div class="sync-rot"><h3 class="sync-rot-h">${esc(t('sync.rotate'))}</h3>`;
+    if (r.step === 'verify-pw') {
+      return head + `<p class="hint">${esc(t('sync.rotVerify'))}</p>` +
+        '<form class="sync-form" data-form="rot-pw" novalidate>' +
+        `<label class="field"><span class="field-label">${esc(t('sync.pwLabel'))}</span>` +
+        `<input class="input" name="pw" type="password" autocomplete="current-password" maxlength="200"${off}></label>` +
+        errLine() +
+        `<div class="data-actions"><button type="submit" class="btn btn-primary"${off}>${esc(t('sync.rotVerifyBtn'))}</button>${cancel}${forgot}</div></form></div>`;
+    }
+    if (r.step === 'verify-prf') {
+      return head + `<p class="hint">${esc(t('sync.rotVerify'))}</p>` + errLine() +
+        `<div class="data-actions"><button type="button" class="btn btn-primary" data-sync="rot-prf"${off}>${esc(t('sync.rotVerifyBtn'))}</button>${cancel}${forgot}</div></div>`;
+    }
+    if (r.step === 'forgot') {
+      return head + `<p class="hint">${esc(t('sync.rotForgotText'))}</p>` + errLine() +
+        `<div class="data-actions"><button type="button" class="btn btn-primary" data-sync="rot-request"${off}>${esc(t('sync.rotRequest'))}</button>${cancel}</div></div>`;
+    }
+    // confirm：新的同步码 + 手动输入一遍 + 「同时清空其他设备」
+    return head + `<p class="hint">${esc(t('sync.rotConfirmIntro'))}</p>` +
+      `<div class="sync-reveal"><code class="sync-code" dir="ltr">${esc(pretty(r.code))}</code></div>` +
+      `<p class="hint sync-warn">${esc(t('sync.rotPrivate'))}</p>` +
+      '<form class="sync-form" data-form="rot-confirm" novalidate>' +
+      `<label class="field"><span class="field-label">${esc(t('sync.rotTypeBack'))}</span>` +
+      `<input class="input sync-input" name="code" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" value="${esc(r.typed || '')}"${off}></label>` +
+      `<label class="sync-check"><input type="checkbox" name="wipe"${r.wipe ? ' checked' : ''}${off}><span>${esc(t('sync.rotWipeOthers'))}</span></label>` +
+      `<p class="hint">${esc(t('sync.rotWipeHint'))}</p>` +
+      errLine() +
+      `<div class="data-actions"><button type="submit" class="btn btn-primary"${off}>${esc(t('sync.rotConfirmBtn'))}</button>${cancel}</div></form></div>`;
+  }
+
+  function rotateCode() {
+    if (!store.on || view.busy) return undefined;
+    hideCode();
+    view.err = '';
+    view.pwAsk = false; view.verifyFailed = false;
+    // 没保存过同步码，或者自己的申请已经满 24 小时：直接到输入新码那一步
+    if (!store.seal || reqReady()) return beginConfirm();
+    view.rot = { step: store.seal.m === 'pw' ? 'verify-pw' : 'verify-prf' };
+    render();
+    return focusField('form[data-form="rot-pw"] [name="pw"]');
+  }
+  function beginConfirm() {
+    view.rot = { step: 'confirm', code: newCode(), typed: '', wipe: false };
+    view.err = '';
+    render();
+    focusField('form[data-form="rot-confirm"] [name="code"]');
+  }
+  function rotCancel() {
+    view.rot = null;
+    view.err = '';
+    render();
+  }
+
+  async function rotVerifyPw(password) {
+    if (!store.seal || store.seal.m !== 'pw' || view.busy) return;
+    view.busy = true; view.err = '';
+    render();
+    let code = '';
+    try { code = await sealDecrypt(await passwordKey(password, fromB64(store.seal.salt), store.seal.iter), store.seal); } catch { code = ''; }
+    view.busy = false;
+    if (code) return beginConfirm();
+    view.err = t('sync.pwWrong');
+    render();
+    focusField('form[data-form="rot-pw"] [name="pw"]');
+  }
+  async function rotVerifyPrf() {
+    if (!store.seal || store.seal.m !== 'prf' || view.busy) return;
+    view.busy = true; view.err = '';
+    render();
+    let code = '';
+    try {
+      const out = await prfGet(store.seal.cred, fromB64(store.seal.salt));
+      if (out) code = await sealDecrypt(await prfKey(out), store.seal);
+    } catch { code = ''; }
+    view.busy = false;
+    if (code) return beginConfirm();
+    view.err = t('sync.verifyFail');
+    render();
+  }
+
+  // 忘了口令：申请更换。跟着数据同步出去，其他设备会看到、能取消
+  function rotRequest() {
+    if (!store.on) return;
+    if (!store.dev) store.dev = newDev();
+    store.req = { at: Date.now(), by: store.dev };
+    saveStore();
+    view.rot = null;
+    render();
+    A.toast(t('sync.reqSent'));
+    schedule(0);
+  }
+  function reqCancel() {
+    if (!store.on) return;
+    store.req = NO_REQ();
+    saveStore();
+    render();
+    A.toast(t('sync.reqCancelled'));
+    schedule(0);
+  }
+
+  // 别的设备申请了更换：弹窗问一次（每条申请只问一次），可以直接取消
+  const reqDlg = document.createElement('dialog');
+  reqDlg.className = 'dialog dialog-sm';
+  reqDlg.setAttribute('aria-labelledby', 'req-title');
+  reqDlg.innerHTML = '<div class="dialog-body"><h2 id="req-title"></h2><p class="muted" id="req-text"></p></div>' +
+    '<footer class="dialog-foot"><span class="spacer"></span><button type="button" class="btn" data-req="later"></button>' +
+    '<button type="button" class="btn btn-danger" data-req="cancel"></button></footer>';
+  document.body.appendChild(reqDlg);
+  reqDlg.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-req]');
+    if (!b) return;
+    reqDlg.close();
+    if (b.dataset.req === 'cancel') reqCancel();
+  });
+  function noticeRequest() {
+    if (!store.req || !store.req.at || mineReq() || Date.now() - store.req.at > REQ_WAIT * 7) return;
+    let seen = 0;
+    try { seen = Number(localStorage.getItem(REQ_SEEN_KEY)) || 0; } catch { seen = 0; }
+    if (seen === store.req.at || reqDlg.open) return;
+    try { localStorage.setItem(REQ_SEEN_KEY, String(store.req.at)); } catch { /* 忽略 */ }
+    reqDlg.querySelector('#req-title').textContent = t('sync.reqOtherTitle');
+    reqDlg.querySelector('#req-text').textContent = t('sync.reqOther', { time: when(store.req.at), until: when(store.req.at + REQ_WAIT) });
+    reqDlg.querySelector('[data-req="later"]').textContent = t('rem.dismiss');
+    reqDlg.querySelector('[data-req="cancel"]').textContent = t('sync.reqCancel');
+    try { reqDlg.showModal(); } catch { reqDlg.show(); }
+  }
+
+  async function rotConfirm(typed, wipe) {
+    const r = view.rot;
+    if (!r || r.step !== 'confirm' || view.busy || !store.on) return undefined;
+    r.typed = typed; r.wipe = wipe;
+    if (cleanCode(typed) !== r.code) {
+      view.err = t('sync.rotMismatch');
+      render();
+      return focusField('form[data-form="rot-confirm"] [name="code"]');
+    }
     view.busy = true; view.err = '';
     render();
     // 刚好在同步：等它做完（最多 15 秒），不要悄悄跳过
-    for (let i = 0; i < 150 && running; i++) await new Promise(r => setTimeout(r, 100));
+    for (let i = 0; i < 150 && running; i++) await new Promise(res => setTimeout(res, 100));
     await syncNow();
     if (status !== 'ok' || !store.on) {
       view.busy = false;
@@ -964,14 +1160,20 @@
       await withLock(async () => {
         const old = await ensureKeys();
         if (!old) throw new SyncError('http', 'no keys');
-        const made = await createVault(localDoc());
-        await adoptKeys(made.k);
-        store = { on: true, id: made.k.id, base: made.local, gens: made.gens, rev: made.rev, last: Date.now(), seal: null };
+        const k = await derive(r.code);
+        const local = localDoc();
+        local.req = NO_REQ();                    // 新的同步码从没有申请开始
+        const gens = freshGens();
+        const res = await putDoc(k, await encrypt(k, pack(local, gens)), 0, k.authRaw);
+        if (res.conflict || !res.rev) throw new SyncError('http', 'could not create');
+        await adoptKeys(k);
+        store = { on: true, id: k.id, base: local, gens, rev: res.rev, last: Date.now(), seal: null, req: NO_REQ(), dev: store.dev || newDev() };
         saveStore();
-        liveCode = made.code;
-        try { await tombstone(old); } catch (err) {
+        liveCode = r.code;
+        const mark = wipe ? TOMB_WIPE : TOMB_KEEP;
+        try { await tombstone(old, mark); } catch (err) {
           console.warn('[sync] old copy not replaced yet', err);
-          await retire(old);
+          await retire(old, mark);
         }
       });
       rotating = false;
@@ -990,10 +1192,10 @@
     }
   }
 
-  async function retire(k) {
+  async function retire(k, mark) {
     try {
       const list = (await dbGet('retired')) || [];
-      list.push({ id: k.id, authKey: k.authKey });
+      list.push({ id: k.id, authKey: k.authKey, mark });
       await dbSet(list, 'retired');
     } catch { /* 存不下就算了：旧的那份只有密文，没有同步码谁也解不开 */ }
   }
@@ -1003,7 +1205,7 @@
     if (!Array.isArray(list) || !list.length) return;
     const left = [];
     for (const k of list) {
-      try { await tombstone(k); } catch { left.push(k); }
+      try { await tombstone(k, k.mark === TOMB_KEEP ? TOMB_KEEP : TOMB_WIPE); } catch { left.push(k); }   // 上一版记下的没有 mark：当时是清空
     }
     try { await dbSet(left.length ? left : null, 'retired'); } catch { /* 下次再试 */ }
   }
@@ -1045,6 +1247,11 @@
       case 'seal-pw': view.pwSet = true; view.err = ''; render(); return focusField('form[data-form="seal"] [name="pw"]');
       case 'pw-cancel': view.pwSet = false; view.pwAsk = false; view.err = ''; return render();
       case 'rotate': return rotateCode();
+      case 'rot-cancel': return rotCancel();
+      case 'rot-forgot': view.rot = { step: 'forgot' }; view.err = ''; return render();
+      case 'rot-prf': return rotVerifyPrf();
+      case 'rot-request': return rotRequest();
+      case 'req-cancel': return reqCancel();
       case 'stop': return stopSync();
       case 'wipe': return wipeCloud();
       default: return undefined;
@@ -1058,9 +1265,20 @@
     if (form.dataset.form === 'join') { view.typed = value('code'); joinSync(view.typed); }
     else if (form.dataset.form === 'seal') sealWithPassword(value('pw'));
     else if (form.dataset.form === 'reveal') revealWithPassword(value('pw'));
+    else if (form.dataset.form === 'rot-pw') rotVerifyPw(value('pw'));
+    else if (form.dataset.form === 'rot-confirm') rotConfirm(value('code'), !!(form.querySelector('[name="wipe"]') || {}).checked);
   });
   card.addEventListener('input', ev => {
-    if (ev.target.name === 'code') view.typed = ev.target.value;
+    if (ev.target.name !== 'code') return;
+    if (ev.target.form && ev.target.form.dataset.form === 'rot-confirm') { if (view.rot) view.rot.typed = ev.target.value; }
+    else view.typed = ev.target.value;
+  });
+  card.addEventListener('change', ev => {
+    if (ev.target.name === 'wipe' && view.rot) view.rot.wipe = ev.target.checked;
+  });
+  // 新的同步码要手动输入一遍：不能粘贴，确认真的存下来了（存进密码管理器的话，从那里照着输入）
+  card.addEventListener('paste', ev => {
+    if (ev.target.closest && ev.target.closest('form[data-form="rot-confirm"]')) ev.preventDefault();
   });
 
   /* ================= 什么时候同步 ================= */
