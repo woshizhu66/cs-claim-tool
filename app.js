@@ -293,6 +293,10 @@
     // 发工资的国家 / 地区（fx.js 用它决定货币和汇率换算）
     if (typeof s.country === 'string' && /^[A-Z]{2}$/.test(s.country)) base.settings.country = s.country;
     for (const k of TYPE_KEYS) base.settings.rates[k] = num(s.rates && s.rates[k]);
+    // 雇主和税务设置（申报统计页的税后估算，tax.js 读的时候再逐项整理）：只收一个不太大的对象
+    if (s.tax && typeof s.tax === 'object' && !Array.isArray(s.tax) && JSON.stringify(s.tax).length < 100000) {
+      base.settings.tax = JSON.parse(JSON.stringify(s.tax));
+    }
     if (Array.isArray(raw.entries)) {
       const seen = new Set();
       for (const e of raw.entries) {
@@ -2305,8 +2309,20 @@
     setEntries(list) { state.entries = list; save(); refresh(); },
     findOverlap, isClaimed, setClaimed, md, openEntry,
     get editingId() { return editingId; },
-    // 申报统计页选的这段时间 { from, to }（税后估算 tax.js 用）
+    // 税后估算（tax.js）用：申报统计页选的这段时间 { from, to } 和工作类型筛选；雇主和税务设置（存在数据里，
+    // 跟着备份和云同步）；把统计页换成某一期（filter 不是 undefined 时也换掉类型筛选），回到页面顶上
     get range() { return ui.range; },
+    get filter() { return ui.filter; },
+    get tax() { return state.settings.tax || null; },
+    saveTax(v) { state.settings.tax = v; save(); },
+    showRange(from, to, filter) {
+      if (!isDate(from) || !isDate(to)) return;
+      ui.range = { from, to };
+      if (filter !== undefined) ui.filter = TYPES[filter] ? filter : '';
+      syncRangeInputs();
+      refresh();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
     get locale() { return locale; },
     get F() { return F; },
     // 左边小窗里的 UCD 校历卡片（HTML；设置里关掉了校历时是 ''）
