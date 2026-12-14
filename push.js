@@ -3,8 +3,9 @@
  *   打开时：检查浏览器支不支持（iPhone / iPad 要先「添加到主屏幕」）、云同步开没开、通知许不许，
  *   然后装上后台脚本（sw.js）、向浏览器要推送地址、登记到服务器（_worker.js 的 /api/push）。
  *   关上时：向服务器取消登记、退订浏览器的推送。
- * - 时刻表：任何开着云同步的设备，只要这份数据下有设备开了推送，日程变了就把「接下来 14 天要提醒的时刻 + 编号」
- *   交给服务器（只有时刻，没有内容），所以在电脑上加的事，手机照样按时收到。
+ * - 时刻表：任何开着云同步的设备，只要这份数据下有设备开了推送，日程变了就把「接下来 14 天要提醒的时刻 + 编号
+ *   + 加密的说明」交给服务器（服务器只看得到时刻，说明它解不开），所以在电脑上加的事，手机照样按时收到。
+ * - 手机的后台脚本显示不出是哪件事时会记下原因，这里下次打开页面时报给服务器，记进推送记录（查问题用）。
  * - 平时什么都不运行：手机上只在推送到达时由系统叫醒 sw.js 几秒钟。
  * 依赖 app.js 的 window.ClaimApp、side.js 的 A.sideNotices、push-core.js 的 window.PushCore；文字在 side-lang.js（side.push*）。
  */
@@ -22,6 +23,7 @@
   const STATE_KEY = 'cs-claim-tool:push';     // 这台设备上记的：这份数据下有几台设备开了推送、上次交的时刻表
   const HORIZON = 14 * 86400000;              // 时刻表交多远
   const CHECK_MS = 6 * 3600000;               // 多久问一次服务器「有几台设备开了推送」
+  const NOTE_BUDGET = 34000;                  // 一次交的说明最多这么长（字符）：整个请求要在 64 KB 以内，太多时远处的时刻不带说明
 
   let syncBase;
   try { syncBase = new URL((window.CLAIM_SYNC && window.CLAIM_SYNC.endpoint) || '/api/sync', location.href).href.replace(/\/+$/, ''); } catch { return; }
@@ -154,10 +156,19 @@
       st.checked = now;
     }
     if (!st.subs) { saveState(st); return; }
-    const items = (await P.alertsFrom(currentDoc(), keys, { tz: zone(), from: now, to: now + HORIZON })).map(a => ({ at: a.at, ref: a.ref }));
-    const hash = JSON.stringify(items);
+    const list = await P.alertsFrom(currentDoc(), keys, { tz: zone(), from: now, to: now + HORIZON });
+    // 说明每次加密都不一样，所以「变没变」按加密前的内容算（存的是摘要，不存内容）
+    const plain = JSON.stringify(list.map(a => [a.at, a.ref, a.id, a.title, a.text, a.start, a.endAt]));
+    const hash = P.b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(plain)));
     // 内容没变、时刻表也还够远：不用再交
     if (!force && hash === st.hash && (st.until || 0) - now > HORIZON / 2) { saveState(st); return; }
+    const items = [];
+    let size = 0;
+    for (const a of list) {
+      const it = { at: a.at, ref: a.ref };
+      if (size < NOTE_BUDGET) { it.n = await P.sealNote(keys, a); size += it.n.length; }
+      items.push(it);
+    }
     const res = await P.pushCall(pushBase, keys, 'due', { items }, { keepalive });
     if (res.status !== 200) return;
     st.subs = res.data.subs || 0;
@@ -197,8 +208,19 @@
         await P.setMeta({ tz: zone(), lang: document.documentElement.lang, generic: t('side.pushGeneric') });
       }
     }
+    await report(vault).catch(() => {});   // 报不上下次再报，不耽误交时刻表
     await upload(false, keepalive);
     render();
+  }
+
+  // 后台脚本上次没显示出是哪件事（sw.js 记在 'push' 设置的 miss 里）：报给服务器，报上了就清掉
+  async function report(vault) {
+    const { miss } = await P.getMeta();
+    if (!miss || !vault) return;
+    const keys = await P.getKeys();
+    if (!keys || keys.id !== vault) return;
+    const res = await P.pushCall(pushBase, keys, 'info', { miss }).catch(() => null);
+    if (res && res.status === 200) await P.setMeta({ miss: null });
   }
 
   document.addEventListener('claim:update', () => { render(); soon(); });

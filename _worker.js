@@ -121,17 +121,18 @@ async function api(request, env, url) {
  * 页面关着、手机锁屏时，到了「开始前提醒」的时刻，给开了推送的设备发一条 Web Push。
  * 这里只存三样东西：
  *   push_subs  每台开了推送的设备的推送地址（浏览器给的），挂在哪份同步数据（vault）下面；
- *   push_due   这份数据接下来要提醒的时刻，每个时刻配一个编号 ref。ref 是设备用同步密钥算出来的，
- *              这里看不出是哪件事；标题、内容都不在这里；
+ *   push_due   这份数据接下来要提醒的时刻，每个时刻配一个编号 ref，和一段说明 note。ref 是设备用同步密钥算出来的，
+ *              这里看不出是哪件事；note 是设备用同步的加密密钥加密的（名称、时间、备注），这里没有那把钥匙，解不开；
  *   push_keys  发推送用的 VAPID 密钥，第一次用到时自动生成。
- * 推送的内容只有 { ref, at }（按 RFC 8291 加密，只有那台设备解得开）。设备的后台脚本（sw.js）收到后，
- * 用本机的同步密钥取回、解开云端数据，按 ref 找到是哪件事，再显示通知。
+ * 推送的内容是 { ref, at, n }（n 就是 note；整条再按 RFC 8291 加密，只有那台设备解得开）。设备的后台脚本（sw.js）
+ * 收到后用本机的同步密钥解开 n，显示通知；没有 n 时取回、解开云端数据，按 ref 找到是哪件事。
  *
  *   GET  /api/push                    VAPID 公钥
  *   POST /api/push/v/<编号>/sub       登记这台设备  body: { endpoint, p256dh, auth }
  *   POST /api/push/v/<编号>/unsub     取消登记      body: { endpoint }
- *   POST /api/push/v/<编号>/due       换上新的提醒时刻表  body: { items: [{ at, ref }, …] }（没有设备登记时不存）
- *   POST /api/push/v/<编号>/info      这份数据下登记了几台设备
+ *   POST /api/push/v/<编号>/due       换上新的提醒时刻表  body: { items: [{ at, ref, n? }, …] }（没有设备登记时不存）
+ *   POST /api/push/v/<编号>/info      这份数据下登记了几台设备。body 里可以带 { miss: { t, why } }：
+ *                                     某台设备的通知没显示出是哪件事，原因记进推送记录（push_state 的 log）
  *   POST /api/push/tick               发出到点的推送。Cloudflare 上另有一个每分钟运行的小 Worker 来调它
  *                                     （代码见 cron/push-tick.js）；谁调都一样，20 秒内只真正跑一次
  * 带编号的请求和同步一样要签名，只是签的内容不同：「方法 + push/动作 + 编号 + 请求体」，同步的签名拿来用不了。
@@ -143,7 +144,7 @@ const PUSH_TABLES = [
   )`,
   'CREATE INDEX IF NOT EXISTS push_subs_vault ON push_subs (vault)',
   `CREATE TABLE IF NOT EXISTS push_due (
-    vault TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (vault, ref)
+    vault TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL, note TEXT, PRIMARY KEY (vault, ref)
   )`,
   'CREATE INDEX IF NOT EXISTS push_due_at ON push_due (at)',
   'CREATE TABLE IF NOT EXISTS push_keys (id TEXT PRIMARY KEY, jwk TEXT NOT NULL, pub TEXT NOT NULL)',
@@ -154,6 +155,7 @@ const PUSH_MAX_DUE = 400;                 // 一份数据最多存多少个提�
 const PUSH_HORIZON = 32 * 86400000;       // 最远存到多久以后
 const PUSH_LATE = 15 * 60000;             // 错过这么久的就不发了（比如定时任务停过一阵）
 const REF_RE = /^[A-Za-z0-9_-]{16,43}$/;
+const NOTE_RE = /^[A-Za-z0-9_-]{40,2400}$/;   // 加密的说明（push-core.js 截短过），推送整条要在 4 KB 以内
 const KEY_RE = /^[A-Za-z0-9_-]{80,100}$/;  // 浏览器给的 p256dh 公钥（65 字节）
 const SECRET_RE = /^[A-Za-z0-9_-]{16,32}$/;
 let pushReady = false;
@@ -174,6 +176,8 @@ const concat = (...parts) => {
 async function preparePush(env) {
   if (pushReady) return;
   for (const sql of PUSH_TABLES) await env.DB.prepare(sql).run();
+  // 早先建的 push_due 没有 note 这一列：补上（已经有了会报错，不用管）
+  try { await env.DB.prepare('ALTER TABLE push_due ADD COLUMN note TEXT').run(); } catch { /* 已经有了 */ }
   pushReady = true;
 }
 
@@ -268,7 +272,7 @@ async function pushTick(env, origin) {
   const last = await env.DB.prepare("SELECT v FROM push_state WHERE k = 'tick'").first('v');
   if (last && now - Number(last) < 20000) return json(200, { ok: true, skipped: true });
   await env.DB.prepare("INSERT INTO push_state (k, v) VALUES ('tick', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(String(now)).run();
-  const due = (await env.DB.prepare('SELECT vault, ref, at FROM push_due WHERE at <= ? ORDER BY at LIMIT 200').bind(now + 30000).all()).results || [];
+  const due = (await env.DB.prepare('SELECT vault, ref, at, note FROM push_due WHERE at <= ? ORDER BY at LIMIT 200').bind(now + 30000).all()).results || [];
   if (!due.length) return json(200, { ok: true, sent: 0 });
   // 先删掉再发：发得慢时下一次 tick 也不会重复发
   for (const d of due) await env.DB.prepare('DELETE FROM push_due WHERE vault = ? AND ref = ?').bind(d.vault, d.ref).run();
@@ -284,7 +288,8 @@ async function pushTick(env, origin) {
       for (const sub of subs) {
         let status = 0;
         let reason = '';
-        try { ({ status, reason } = await sendPush(sub, { ref: d.ref, at: d.at }, vapid, origin)); } catch (err) { reason = String(err).slice(0, 120); }
+        const payload = d.note ? { ref: d.ref, at: d.at, n: d.note } : { ref: d.ref, at: d.at };
+        try { ({ status, reason } = await sendPush(sub, payload, vapid, origin)); } catch (err) { reason = String(err).slice(0, 120); }
         if (status >= 200 && status < 300) sent++;
         log.push({ t: now, host: new URL(sub.endpoint).host, sub: sub.id.slice(0, 6), status, reason });
         // 404 / 410：这台设备取消了推送（或者卸载了浏览器），登记删掉
@@ -292,13 +297,17 @@ async function pushTick(env, origin) {
       }
     }
   }
-  if (log.length) {
-    let old = [];
-    try { old = JSON.parse(await env.DB.prepare("SELECT v FROM push_state WHERE k = 'log'").first('v') || '[]'); } catch { old = []; }
-    const v = JSON.stringify([...log, ...(Array.isArray(old) ? old : [])].slice(0, 20));
-    await env.DB.prepare("INSERT INTO push_state (k, v) VALUES ('log', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(v).run();
-  }
+  await addLog(env, log);
   return json(200, { ok: true, sent });
+}
+
+// 推送记录：push_state 的 log，新的在前，只留最近 20 条
+async function addLog(env, entries) {
+  if (!entries.length) return;
+  let old = [];
+  try { old = JSON.parse(await env.DB.prepare("SELECT v FROM push_state WHERE k = 'log'").first('v') || '[]'); } catch { old = []; }
+  const v = JSON.stringify([...entries, ...(Array.isArray(old) ? old : [])].slice(0, 20));
+  await env.DB.prepare("INSERT INTO push_state (k, v) VALUES ('log', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(v).run();
 }
 
 async function pushApi(request, env, url) {
@@ -349,11 +358,19 @@ async function pushApi(request, env, url) {
     await env.DB.prepare('DELETE FROM push_due WHERE vault = ?').bind(vault).run();
     if (n) {
       for (const it of good) {
-        await env.DB.prepare('INSERT INTO push_due (vault, ref, at) VALUES (?, ?, ?) ON CONFLICT (vault, ref) DO UPDATE SET at = excluded.at')
-          .bind(vault, it.ref, it.at).run();
+        const note = NOTE_RE.test(String(it.n)) ? it.n : null;
+        await env.DB.prepare('INSERT INTO push_due (vault, ref, at, note) VALUES (?, ?, ?, ?) ON CONFLICT (vault, ref) DO UPDATE SET at = excluded.at, note = excluded.note')
+          .bind(vault, it.ref, it.at, note).run();
       }
     }
     return json(200, { subs: n, stored: n ? good.length : 0 });
+  }
+  // info；顺带收下「通知没显示出是哪件事」的原因
+  const miss = data.miss && typeof data.miss === 'object' ? data.miss : null;
+  if (miss) {
+    const why = String(miss.why || '').replace(/[^\w .:-]/g, '').slice(0, 60);
+    const t = Number.isInteger(miss.t) && miss.t > now - 30 * 86400000 && miss.t <= now + 60000 ? miss.t : now;
+    if (why) await addLog(env, [{ t, vault: vault.slice(0, 6), miss: why }]);
   }
   return json(200, { subs: await count() });     // info
 }

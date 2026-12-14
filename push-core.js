@@ -4,7 +4,8 @@
  * - 给推送接口的请求签名（和同步一样用签名密钥，签的内容是「POST + push/动作 + 编号 + 请求体」）；
  * - 取回、解开云端那份同步数据（和 sync.js 同样的做法）；
  * - 从数据里算出接下来要提醒的时刻（开始时间减去「开始前提醒」），每个时刻配一个编号 ref：
- *   ref 用签名密钥算，只有拿着同步码的设备算得出来，服务器看不出是哪件事。
+ *   ref 用签名密钥算，服务器只看得到一串编号，看不出是哪件事；
+ * - 每个时刻再带一段加密的说明（名称、时间、备注），服务器原样放进推送里发来，后台脚本不用联网就能写出通知。
  * 没有依赖，网页里是 window.PushCore，后台脚本里是 self.PushCore。
  */
 (root => {
@@ -82,11 +83,36 @@
   // 取回、解开云端那份同步数据（密文 = 12 字节随机数 + AES-GCM，编号参与校验，见 sync.js）
   async function loadVault(syncBase, k) {
     const res = await fetch(`${syncBase}/v/${k.id}`, { cache: 'no-store', headers: { Authorization: `Sync ${await sign(k, `GET\n${k.id}\n`)}` } });
-    if (!res.ok) throw new Error(`vault ${res.status}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const { c } = await res.json();
     const raw = fromB64(c);
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(0, 12), additionalData: utf8.encode(k.id) }, k.dataKey, raw.subarray(12));
     return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  /* ---------- 推送里带的加密说明 ---------- */
+  // 手机锁屏前刚加的事，云端那份同步数据可能还没传上去（手机很快就把后台的页面停住），后台脚本去取也找不到。
+  // 所以交时刻表时每个时刻附一段说明，到点时服务器原样放进推送里。说明用同步的加密密钥加密（服务器没有这把钥匙，
+  // 它存的签名密钥解不开）；附加数据写明用途和 ref：拿不去冒充同步数据，也没法和别的时刻对调。
+  // 推送最多约 4 KB，名称、备注截短（按字符截，不会把一个字截成两半）
+  const cut = (s, n) => Array.from(String(s || '')).slice(0, n).join('');
+  const noteAd = (k, ref) => utf8.encode(`${k.id}\npush-note\n${ref}`);
+  async function sealNote(k, a) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const plain = JSON.stringify({ i: cut(a.id, 40), t: cut(a.title, 100), x: cut(a.text, 200), s: a.start, e: a.endAt || 0 });
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: noteAd(k, a.ref) }, k.dataKey, utf8.encode(plain)));
+    const out = new Uint8Array(12 + ct.length);
+    out.set(iv);
+    out.set(ct, 12);
+    return b64u(out);
+  }
+  // 解开 → { id, title, text, start, endAt }，可以直接交给 describe()
+  async function openNote(k, ref, n) {
+    const raw = fromB64u(n);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(0, 12), additionalData: noteAd(k, ref) }, k.dataKey, raw.subarray(12));
+    const o = JSON.parse(new TextDecoder().decode(pt));
+    if (!o || !Number.isFinite(o.s)) throw new Error('bad note');
+    return { id: String(o.i || ''), title: String(o.t || ''), text: String(o.x || ''), start: o.s, endAt: Number.isFinite(o.e) ? o.e : 0 };
   }
 
   /* ---------- 时间 ---------- */
@@ -128,7 +154,7 @@
     };
     for (const e of Array.isArray(doc.entries) ? doc.entries : []) {
       if (!e || !isDate(e.date) || !isTime(e.start)) continue;
-      await push('w', e.id, e.date, e.start, { title: e.note || TYPE_LABEL[e.type] || '', end: isTime(e.end) ? e.end : '', text: e.location || '', date: e.date });
+      await push('w', e.id, e.date, e.start, { title: e.note || TYPE_LABEL[e.type] || '', endAt: isTime(e.end) ? zonedToUtc(e.date, e.end, tz) : 0, text: e.location || '' });
     }
     // 通知：没有时间的不提醒；每周重复的从第一次起每 7 天一次。
     // 提醒的时刻在 [from, to] 里的，事情本身最晚在 to 之后再过 lead 分钟：日期要看到那么远
@@ -142,7 +168,7 @@
         date = addDays(date, Math.floor(days / 7) * 7);
       }
       for (let i = 0; i < 60 && date <= lastDay; i++) {
-        await push('n', n.id, date, n.time, { title: n.title || '', end: '', text: n.text || '', date });
+        await push('n', n.id, date, n.time, { title: n.title || '', endAt: 0, text: n.text || '' });
         if (!n.weekly) break;
         date = addDays(date, 7);
       }
@@ -151,15 +177,16 @@
     return out.sort((a, b) => a.at - b.at);
   }
 
-  // 通知里怎么写：标题是事情的名称，正文是「14:00–16:00 · 1 小时后」，再加一行备注 / 地点
-  function describe(a, { tz, lang, now }) {
+  // 通知里怎么写：标题是事情的名称，正文是「14:00–16:00 · 1 小时后」，再加一行备注 / 地点。
+  // a：alertsFrom() 的一项，或者 openNote() 解出来的说明
+  function describe(a, { tz = '', lang = 'en', now = Date.now() } = {}) {
     const opts = { hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) };
     let time = '';
     let soon = '';
     try {
       const f = new Intl.DateTimeFormat(lang, opts);
       time = f.format(a.start);
-      if (a.end) time += `–${f.format(zonedToUtc(a.date, a.end, tz))}`;
+      if (a.endAt) time += `–${f.format(a.endAt)}`;
       const min = Math.round((a.start - now) / 60000);
       const rel = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
       soon = Math.abs(min) < 120 && min % 60 ? rel.format(min, 'minute') : rel.format(Math.round(min / 60), 'hour');
@@ -171,5 +198,5 @@
     };
   }
 
-  root.PushCore = { b64u, fromB64u, getKeys, getMeta, setMeta, pushCall, loadVault, alertsFrom, zonedToUtc, cleanLead };
+  root.PushCore = { b64u, fromB64u, getKeys, getMeta, setMeta, pushCall, loadVault, sealNote, openNote, alertsFrom, describe, zonedToUtc, cleanLead };
 })(typeof self !== 'undefined' ? self : window);
