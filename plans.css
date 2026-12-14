@@ -124,17 +124,20 @@
 .plan-move { width: 28px; height: 28px; }
 [dir="rtl"] .plan-move svg { transform: scaleX(-1); }
 
-/* 接下来几天 */
-.plan-days { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.plan-day {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  width: 100%; padding: 6px 8px;
-  border: 0; border-radius: 2px; background: none;
-  font-size: 13px; text-align: start;
+/* 接下来：这一天的清单下面，今天以后有计划的日子一天一组（plans.js 的 laterHtml） */
+.plan-later {
+  display: flex; flex-direction: column; gap: 14px;
+  margin-top: 18px; padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
-.plan-day:hover { background: var(--surface-2); color: var(--accent-ink); }
-.plan-day[aria-current] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
-.plan-day-n { font: 12px var(--mono); color: var(--muted); }
+.plan-later-day { display: flex; flex-direction: column; gap: 2px; }
+.plan-later-date {
+  display: inline-flex; align-items: baseline; gap: 8px; align-self: flex-start;
+  padding: 2px 0; border: 0; background: none;
+  font-size: 13px; font-weight: 700; color: var(--text); text-align: start;
+}
+.plan-later-date small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.plan-later-date:hover span { color: var(--accent-ink); }
 
 /* ================= 窄屏 ================= */
 @media (max-width: 980px) {

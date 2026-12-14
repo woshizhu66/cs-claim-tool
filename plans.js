@@ -1,6 +1,7 @@
 /* 计划（每天的待办清单）
  * 「计划」页按天记要做的事：可以填一个时间，做完了打勾。打开时显示今天，可以往前往后翻、跳到某一天。
- * 旁边几张小卡片：以前没做完的（可以挪到今天）、这一天排的工作（来自日历）、接下来几天的计划。
+ * 这一天的清单下面接着列出今天以后各天的计划（「接下来」，没有就不显示）。
+ * 旁边几张小卡片：以前没做完的（可以挪到今天）、这一天排的工作（来自日历）。
  * 计划和记录存在一起（app.js 的 state.plans），所以会进备份文件，开了云同步时也会同步到其他设备。
  * 依赖 app.js 提供的 window.ClaimApp（plans / savePlans）；界面文字在 plan-lang.js，样式在 plans.css。
  */
@@ -17,7 +18,6 @@
 
   const MAX_TEXT = A.PLAN_MAX;
   const LEFT_MAX = 8;      // 「以前没做完的」最多列几条（全部挪到今天的按钮不受这个限制）
-  const COMING_MAX = 6;    // 「接下来」最多列几天
 
   const elTitle = $('#plan-title');
   const elDate = $('#plan-date');
@@ -155,25 +155,22 @@
       `<h3 class="plan-card-h">${esc(t('plan.work'))}</h3>${rows}</section>`;
   }
 
-  // 接下来几天（今天以后）有计划的日子，点一下跳过去
-  function comingCard(d) {
+  // 接下来：今天以后有计划的日子，一天一组，直接列出内容（打勾、改、删都和上面这一天的一样）。
+  // 正在看的那一天上面已经列了，这里不重复；今天以后一条计划也没有时整块不显示。点日期跳到那一天
+  function laterHtml(d) {
     const td = ymd(today());
-    const days = new Map();
-    for (const p of items()) {
-      if (p.date <= td) continue;
-      const c = days.get(p.date) || { n: 0, done: 0 };
-      c.n++;
-      if (p.done) c.done++;
-      days.set(p.date, c);
-    }
-    if (!days.size) return '';
-    const rows = [...days.keys()].sort().slice(0, COMING_MAX).map(k => {
-      const c = days.get(k);
-      return `<li><button type="button" class="plan-day" data-plan="go" data-date="${k}"${k === d ? ' aria-current="date"' : ''}>` +
-        `<span>${esc(shortDay(parseYmd(k)))}</span><span class="plan-day-n">${c.done}/${c.n}</span></button></li>`;
-    }).join('');
-    return `<section class="card plan-card"><span class="eyebrow" aria-hidden="true">queue</span>` +
-      `<h3 class="plan-card-h">${esc(t('plan.coming'))}</h3><ul class="plan-days">${rows}</ul></section>`;
+    const days = [...new Set(items().filter(p => p.date > td && p.date !== d).map(p => p.date))].sort();
+    if (!days.length) return '';
+    return `<section class="plan-later" aria-label="${esc(t('plan.coming'))}">` +
+      `<h3 class="plan-card-h">${esc(t('plan.coming'))}</h3>` +
+      days.map(k => {
+        const day = parseYmd(k);
+        const rel = relDay(day);
+        return `<div class="plan-later-day">` +
+          `<button type="button" class="plan-later-date" data-plan="go" data-date="${k}">` +
+          `<span>${esc(A.F.day.format(day))}</span>${rel ? `<small>${esc(rel)}</small>` : ''}</button>` +
+          `<ul class="plan-list">${onDay(k).map(itemRow).join('')}</ul></div>`;
+      }).join('') + `</section>`;
   }
 
   function render() {
@@ -193,8 +190,8 @@
     const focus = el && (elBody.contains(el) || elAside.contains(el))
       ? { plan: el.dataset.plan, id: el.dataset.id, date: el.dataset.date, check: el.classList.contains('plan-check'), name: el.name } : null;
 
-    elBody.innerHTML = bodyHtml(d);
-    elAside.innerHTML = leftoverCard() + workCard(d) + comingCard(d);
+    elBody.innerHTML = bodyHtml(d) + laterHtml(d);
+    elAside.innerHTML = leftoverCard() + workCard(d);
     elAside.hidden = !elAside.innerHTML;
 
     const edNow = $('.plan-edit', elBody);
