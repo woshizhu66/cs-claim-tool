@@ -11,8 +11,10 @@
   'use strict';
 
   const DB_NAME = 'cs-claim-tool-sync';
-  const LEADS = [0, 10, 30, 60, 120];
+  // 「开始前提醒」：分钟数，0 = 不提醒，最多 30 天；和 side.js 的规则一样（旧数据里不认得的值按 60 算）
   const LEAD_DEFAULT = 60;
+  const LEAD_MAX = 30 * 1440;
+  const cleanLead = v => (Number.isInteger(v) && v >= 0 && v <= LEAD_MAX ? v : LEAD_DEFAULT);
   const TYPE_LABEL = { invigilation: 'Invigilation', demonstration: 'Demonstration', correction: 'Correction' };   // 和 app.js 一样
   const utf8 = new TextEncoder();
 
@@ -113,7 +115,7 @@
   // doc：{ entries, notes, alert }（同步数据的样子）。返回 [{ at, ref, start, id, … }]，at 在 [from, to] 之间。
   // withText 为 true 时（后台脚本显示通知用）再带上标题、正文
   async function alertsFrom(doc, k, { tz = '', from, to, withText = false, lang = 'en', now = Date.now() } = {}) {
-    const lead = LEADS.includes(doc && doc.alert && doc.alert.lead) ? doc.alert.lead : LEAD_DEFAULT;
+    const lead = cleanLead(doc && doc.alert && doc.alert.lead);
     if (!lead || !doc) return [];
     const out = [];
     const push = async (kind, id, date, time, extra) => {
@@ -127,8 +129,9 @@
       if (!e || !isDate(e.date) || !isTime(e.start)) continue;
       await push('w', e.id, e.date, e.start, { title: e.note || TYPE_LABEL[e.type] || '', end: isTime(e.end) ? e.end : '', text: e.location || '', date: e.date });
     }
-    // 通知：没有时间的不提醒；每周重复的从第一次起每 7 天一次
-    const lastDay = new Date(to + 86400000).toISOString().slice(0, 10);
+    // 通知：没有时间的不提醒；每周重复的从第一次起每 7 天一次。
+    // 提醒的时刻在 [from, to] 里的，事情本身最晚在 to 之后再过 lead 分钟：日期要看到那么远
+    const lastDay = new Date(to + lead * 60000 + 86400000).toISOString().slice(0, 10);
     const firstDay = new Date(from - 2 * 86400000).toISOString().slice(0, 10);
     for (const n of Array.isArray(doc.notes) ? doc.notes : []) {
       if (!n || !isDate(n.date) || !isTime(n.time)) continue;
@@ -167,5 +170,5 @@
     };
   }
 
-  root.PushCore = { b64u, fromB64u, getKeys, getMeta, setMeta, pushCall, loadVault, alertsFrom, zonedToUtc, LEADS };
+  root.PushCore = { b64u, fromB64u, getKeys, getMeta, setMeta, pushCall, loadVault, alertsFrom, zonedToUtc, cleanLead };
 })(typeof self !== 'undefined' ? self : window);

@@ -205,3 +205,8 @@
 .alert-name { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
 .alert-when { font-size: 13px; color: var(--c-ink, var(--muted)); font-variant-numeric: tabular-nums; }
 .alert-text { font-size: 13px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* 设置里的「开始前提醒」：数字 + 单位（分钟 / 小时 / 天 / 不提醒），side.js 建的那一行 */
+.lead-controls { gap: 8px; }
+.lead-num { width: 78px; height: 34px; padding: 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; text-align: end; }
+.lead-num:disabled { opacity: .45; }

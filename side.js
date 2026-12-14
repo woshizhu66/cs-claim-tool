@@ -25,8 +25,11 @@
   const REM_KEY = 'cs-claim-tool:reminders';   // 只读：「系统通知」开没开
   const KINDS = ['meeting', 'task', 'note'];
   const SOON_MIN = 60;    // 一小时内开始的通知亮起来
-  const LEADS = [0, 10, 30, 60, 120];   // 开始前多久弹出提示窗口（分钟；0 = 不弹）
+  // 开始前多久弹出提示窗口：分钟数，0 = 不弹，最多 30 天（设置里填数字、选单位，见「开始前提醒」）。
+  // push-core.js、remind-out.js 用同样的规则
   const LEAD_DEFAULT = 60;
+  const LEAD_MAX = 30 * 1440;
+  const cleanLead = v => (Number.isInteger(v) && v >= 0 && v <= LEAD_MAX ? v : LEAD_DEFAULT);
   const GRACE_MIN = 60;   // 开始后一小时内还算「正在进行」，之后才算过去
   const NEXT_MAX = 4;     // 「接下来」里最多列几条工作（通知全都列出来）
 
@@ -42,7 +45,7 @@
   /* ================= 数据 ================= */
   function normalize(raw) {
     const r = raw && typeof raw === 'object' ? raw : {};
-    const out = { on: r.on !== false, lead: LEADS.includes(r.lead) ? r.lead : LEAD_DEFAULT, notices: [], workAlerted: {} };
+    const out = { on: r.on !== false, lead: cleanLead(r.lead), notices: [], workAlerted: {} };
     const seen = new Set();
     for (const n of Array.isArray(r.notices) ? r.notices : []) {
       if (!n || typeof n.title !== 'string' || !n.title.trim()) continue;
@@ -438,42 +441,78 @@
   }
 
   /* ---------- 设置里的「开始前提醒」 ---------- */
-  // 放在「侧边小窗」开关下面一行，由这里建（不改 index.html）；文字跟着界面语言
+  // 放在「侧边小窗」开关下面一行，由这里建（不改 index.html）；文字跟着界面语言。
+  // 填一个数字，再选单位（分钟 / 小时 / 天），或者选「不提醒」。存的还是分钟数（cleanLead），最多 30 天。
+  // 数字框带着 id="alert-lead"：push.js 靠它找到这一行，把「推送提醒」那一行插在后面
+  const UNITS = [['minute', 1], ['hour', 60], ['day', 1440]];
+  const unitFactor = u => (UNITS.find(x => x[0] === u) || UNITS[0])[1];
   const leadRow = toggle && toggle.closest('.pref-row') ? document.createElement('div') : null;
-  let leadSel = null;
+  let leadNum = null;
+  let leadUnit = null;
   let leadLang = '';
   if (leadRow) {
     leadRow.className = 'pref-row rem-row';
     leadRow.innerHTML = '<div class="rem-info"><span class="pref-label" id="alert-lead-label"></span>' +
       '<span class="rem-desc" id="alert-lead-desc"></span></div>' +
-      '<div class="rem-controls"><label class="select-wrap plain"><select id="alert-lead" aria-labelledby="alert-lead-label"></select>' +
+      '<div class="rem-controls lead-controls">' +
+      '<input class="input lead-num" type="number" id="alert-lead" min="1" step="1" inputmode="numeric" aria-labelledby="alert-lead-label">' +
+      '<label class="select-wrap plain"><select class="lead-unit" aria-labelledby="alert-lead-label"></select>' +
       '<svg class="i-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></label></div>';
     toggle.closest('.pref-row').insertAdjacentElement('afterend', leadRow);
-    leadSel = $('#alert-lead', leadRow);
-    leadSel.addEventListener('change', () => {
-      const v = Number(leadSel.value);
-      if (!LEADS.includes(v) || v === side.lead) return;
-      side.lead = v;
-      save();
-      render();
+    leadNum = $('#alert-lead', leadRow);
+    leadUnit = $('.lead-unit', leadRow);
+    // 改完（离开数字框、按回车、换了单位）才存：打字途中的数字不算
+    const commit = () => {
+      let v = 0;
+      if (leadUnit.value !== 'off') {
+        const n = Math.round(Number(leadNum.value));
+        if (!(n >= 1)) { syncLeadRow(true); return; }        // 空的、0、负数：退回原来的
+        v = Math.min(LEAD_MAX, n * unitFactor(leadUnit.value));
+      }
+      if (v !== side.lead) {
+        side.lead = v;
+        save();                                               // 会发 claim:prefs：云同步、推送提醒跟着更新
+        render();
+      }
+      syncLeadRow(true);                                      // 超过 30 天的改成 30 天，显示出来
+    };
+    leadNum.addEventListener('change', commit);
+    leadUnit.addEventListener('change', () => {
+      if (leadUnit.value !== 'off' && !(Number(leadNum.value) >= 1)) leadNum.value = '1';
+      commit();
     });
   }
-  // 「10 分钟」「1 小时」：用浏览器自带的单位格式，跟着界面语言
-  function leadLabel(min) {
-    if (!min) return t('side.alertOff');
-    const [n, unit] = min % 60 ? [min, 'minute'] : [min / 60, 'hour'];
-    try { return new Intl.NumberFormat(A.locale, { style: 'unit', unit, unitDisplay: 'long' }).format(n); }
-    catch { return `${n} ${unit === 'hour' ? 'h' : 'min'}`; }
+  // 单位的名称用浏览器自带的（「分钟」「小时」「天」，跟着界面语言），不用另外翻译
+  function unitName(unit) {
+    try {
+      const part = new Intl.NumberFormat(A.locale, { style: 'unit', unit, unitDisplay: 'long' }).formatToParts(5).find(p => p.type === 'unit');
+      if (part && part.value.trim()) return part.value.trim();
+    } catch { /* 很旧的浏览器 */ }
+    return { minute: 'min', hour: 'h', day: 'd' }[unit];
   }
-  function syncLeadRow() {
-    if (!leadSel) return;
+  // 分钟数 → 数字和单位：能整除天的写天，能整除小时的写小时，其余写分钟
+  function leadParts(min) {
+    if (!min) return [null, 'off'];
+    for (const [u, f] of [...UNITS].reverse()) if (min % f === 0) return [min / f, u];
+    return [min, 'minute'];
+  }
+  function syncLeadRow(force = false) {
+    if (!leadNum) return;
     if (leadLang !== A.locale) {
       leadLang = A.locale;
+      force = true;
       $('#alert-lead-label', leadRow).textContent = t('side.alertLead');
       $('#alert-lead-desc', leadRow).textContent = t('side.alertLeadDesc');
-      leadSel.innerHTML = LEADS.map(v => `<option value="${v}">${esc(leadLabel(v))}</option>`).join('');
+      leadUnit.innerHTML = UNITS.map(([u]) => `<option value="${u}">${esc(unitName(u))}</option>`).join('') +
+        `<option value="off">${esc(t('side.alertOff'))}</option>`;
     }
-    if (document.activeElement !== leadSel) leadSel.value = String(side.lead);
+    // 正在改的时候（焦点在这一行里）不要把输入框里的字换掉
+    if (!force && leadRow.contains(document.activeElement)) return;
+    const [n, unit] = leadParts(side.lead);
+    leadUnit.value = unit;
+    leadNum.disabled = unit === 'off';
+    if (n !== null) leadNum.value = String(n);
+    leadNum.max = String(LEAD_MAX / unitFactor(unit === 'off' ? 'minute' : unit));
   }
 
   /* ================= 添加 / 编辑通知 ================= */
@@ -597,7 +636,6 @@
   // 云同步（sync.js）用：取出通知、整理外来的通知、换上合并好的；「开始前多久提示」也一样（getAlert / cleanAlert / applyAlert）。
   // alerted、workAlerted（这台设备已经弹过提示的那一次）不同步：人在哪台设备前，哪台设备照样提示
   const shared = list => list.map(({ alerted, ...n }) => n);
-  const cleanLead = v => (LEADS.includes(v) ? v : LEAD_DEFAULT);
   A.sideNotices = {
     get: () => shared(side.notices),
     clean: list => shared(normalize({ notices: list }).notices),

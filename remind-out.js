@@ -38,7 +38,8 @@
   const out = { time: (v => (isTime(v) ? v : DEFAULT_TIME))(readJson(OUT_KEY).time) };
   // 带时间的通知提前几分钟提醒：和侧边小窗设置里的「开始前提醒」一样（side.js 存的 lead，默认 60）；
   // 那里选了「不提醒」时，这里就在开始的时候提醒
-  const leadMin = () => { const v = readJson(SIDE_KEY).lead; return [0, 10, 30, 60, 120].includes(v) ? v : 60; };
+  // 「开始前提醒」的分钟数（0 = 不提醒，最多 30 天），和 side.js 的规则一样
+  const leadMin = () => { const v = readJson(SIDE_KEY).lead; return Number.isInteger(v) && v >= 0 && v <= 43200 ? v : 60; };
   const saveOut = () => { try { localStorage.setItem(OUT_KEY, JSON.stringify(out)); } catch { /* 忽略 */ } };
 
   // app.js 打开页面时就把整理好的设置存下来了；这里的默认值和它保持一致
