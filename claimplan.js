@@ -166,7 +166,7 @@
       n++;
     }
     res.spread = { now: recNow, later, n, done: !left.length };
-    if (rest.length) res.final = finalOf(ctx, res);
+    res.final = finalOf(ctx, res);       // 有待报的就比一比（都放得下时两种报法一样，也照样列出来）
     return res;
   }
 
@@ -285,7 +285,7 @@
       `</tbody><tfoot><tr class="cp-final"><th scope="row">${esc(t('cp.rowFinal'))}</th>${nums(a.net, r.net)}</tr></tfoot></table></div>`;
 
     const diff = round2(r.net - a.net);
-    const verdict = Math.abs(diff) < 0.005 ? t('cp.finalSame')
+    const verdict = !res.rest.length ? t('cp.finalSameAll') : Math.abs(diff) < 0.005 ? t('cp.finalSame')
       : diff > 0 ? t('cp.finalMore', { diff: money(diff) }) : t('cp.finalLess', { diff: money(-diff) });
 
     // 差在哪里：只写两种报法不一样的那几样
@@ -308,7 +308,7 @@
         if (yr) why.push(t('cp.rUsc', { way, year: yr.y, free: money(yr.free) }));
       }
     }
-    if (F.y1 !== F.y0) why.push(t('cp.rYear', { n: res.rest.length, year: F.y1 }));
+    if (res.rest.length && F.y1 !== F.y0) why.push(t('cp.rYear', { n: res.rest.length, year: F.y1 }));
     why.push(t('cp.finalNote'));
 
     return `<div class="cp-final-box"><h5>${esc(t('cp.finalHead'))}</h5>${table}` +
@@ -336,7 +336,9 @@
   }
 
   function render(ctx) {
-    if (!ctx || !ctx.current || !ctx.job || !ctx.period) return '';
+    if (!ctx || !ctx.job || !ctx.period) return '';
+    // 看的不是本期：申报建议只给本期，提示点「本期」回去
+    if (!ctx.current) return `<p class="cp-away">${esc(t('cp.notNow', { now: t('tax.nowP') }))}</p>`;
     const i = ctx.index;
     const res = plan(ctx);
     const { job, lim } = res;
@@ -375,8 +377,9 @@
     if (res.now.length) {
       body += listHtml(res, i);
     }
+    // 对比表一直列出来：都放得下时「现在全部报」和「按建议」一样
+    body += tableHtml(res);
     if (res.rest.length) {
-      body += tableHtml(res);
       const all = res.all, s = addUp(res.rec.now, res.rec.later);
       const prsi = round2(all.prsi - s.prsi), tax = round2(all.paye - s.paye);
       // 少扣了什么就写什么：两样都有（只有 Week 1 才算所得税）/ 只有所得税 / 只有 PRSI
@@ -386,8 +389,8 @@
       if (w1 && lim.paye <= lim.prsi) {
         body += `<p class="cp-tip">${esc(t('cp.tipCredits', { name: K.jobName(job, i) }))}</p>`;
       }
-      body += finalHtml(res);
     }
+    body += finalHtml(res);
     const actions = res.now.length
       ? `<div class="cp-actions"><button type="button" class="btn btn-sm" data-cp="mark" data-cp-emp="${i}">${esc(t('cp.mark', { n: res.now.length }))}</button></div>`
       : '';

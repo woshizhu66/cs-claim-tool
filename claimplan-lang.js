@@ -21,6 +21,8 @@
  * finalSame / finalMore / finalLess   最后一样多 / 按建议多拿 {diff} / 少拿 {diff}
  * r40 / rTaxed / rCredit / rUsc / rYear   差在哪里（{way} 是报法的名字）：40% 那一档；超过 credits 能抵的 {free}、按 20%；credits 没用上；超过 USC 免缴线 {free}；其余的算到 {year} 年
  * finalNote          这一块怎么算的
+ * notNow             卡片看的不是本期时：申报建议只看本期，点「{now}」（tax.js 的「本期」按钮）回去
+ * finalSameAll       都放得下、建议就是全部现在报时：两种报法一样
  */
 (() => {
   'use strict';
@@ -91,6 +93,8 @@
       other: 'With the suggestion, the other {n} are paid in {year}, so they count as {year} income.',
     },
     finalNote: 'Counts only the pay waiting to be claimed. Income tax and USC are worked out for the whole year from all work in the calendar (every employer) and the tax credits and rate band in your settings. Later years only count work already in the calendar. Income tax over-deducted on Week 1 all comes back after the year ends; PRSI does not.',
+    notNow: 'The claim suggestion is for the current pay period: press "{now}" to go back to it.',
+    finalSameAll: 'The suggestion is to claim it all now, so both come out the same.',
   });
 
   add('zh-CN', {
@@ -144,6 +148,8 @@
     rUsc: '{way}：{year} 年总收入超过 {free}，那一年的全部收入都要交 USC。',
     rYear: '按建议，其余 {n} 条在 {year} 年发，算 {year} 年的收入。',
     finalNote: '只算这些待报的工资。全年的所得税和 USC 按日历里那一年的全部工作（包括其他雇主）和设置里的 tax credits、rate band 算，以后的年份只算日历里已经记下的工作；Week 1 下多扣的所得税过了年都会退回，PRSI 不退。',
+    notNow: '申报建议只看本期：点「{now}」回到今天所在的那一期。',
+    finalSameAll: '建议就是这期全部报，所以两种报法一样。',
   });
 
   add('zh-TW', {
@@ -197,6 +203,8 @@
     rUsc: '{way}：{year} 年總收入超過 {free}，那一年的全部收入都要繳 USC。',
     rYear: '按建議，其餘 {n} 筆在 {year} 年發，算 {year} 年的收入。',
     finalNote: '只算這些待報的薪資。全年的所得稅和 USC 按日曆裡那一年的全部工作（包括其他雇主）和設定裡的 tax credits、rate band 算，以後的年份只算日曆裡已經記下的工作；Week 1 下多扣的所得稅過了年都會退回，PRSI 不退。',
+    notNow: '申報建議只看本期：點「{now}」回到今天所在的那一期。',
+    finalSameAll: '建議就是這期全部報，所以兩種報法一樣。',
   });
 
   add('ja', {
@@ -250,6 +258,8 @@
     rUsc: '{way}：{year} 年の総収入が {free} を超えるため、その年の収入すべてに USC がかかります。',
     rYear: 'おすすめ通りにすると、残りの {n} 件は {year} 年に支払われるので、{year} 年の収入になります。',
     finalNote: '申請待ちの給与だけを計算しています。所得税と USC は、カレンダーにあるその年のすべての仕事（他の雇用主の分も含む）と、設定の tax credits・rate band から年間で計算します。以後の年は、カレンダーにすでに入っている仕事だけを数えます。Week 1 で多く引かれた所得税は年明けにすべて戻りますが、PRSI は戻りません。',
+    notNow: '申請の目安は今の給与期間だけが対象です。「{now}」を押すとその期間に戻ります。',
+    finalSameAll: 'おすすめは今すぐ全部申請することなので、どちらも同じ結果です。',
   });
 
   add('ko', {
@@ -303,6 +313,8 @@
     rUsc: '{way}: {year}년 총소득이 기준액({free})을 넘어서 그해 소득 전체에 USC가 부과됩니다.',
     rYear: '제안대로 하면 나머지 {n}건은 {year}년에 지급되므로 {year}년 소득으로 계산됩니다.',
     finalNote: '신청을 기다리는 급여만 계산합니다. 소득세와 USC는 캘린더에 있는 그해의 모든 업무(다른 고용주 포함)와 설정의 tax credits, rate band로 연간 기준으로 계산합니다. 이후 연도는 캘린더에 이미 있는 업무만 셉니다. Week 1로 더 떼인 소득세는 연말이 지나면 모두 돌려받지만 PRSI는 돌려받지 못합니다.',
+    notNow: '신청 제안은 현재 급여 기간에만 해당합니다. "{now}" 버튼을 눌러 돌아가세요.',
+    finalSameAll: '제안이 지금 모두 신청하는 것이므로 두 방법의 결과가 같습니다.',
   });
 
   add('vi', {
@@ -356,6 +368,8 @@
     rUsc: '{way}: tổng thu nhập năm {year} vượt {free}, nên toàn bộ thu nhập năm đó phải đóng USC.',
     rYear: 'Theo gợi ý, {n} mục còn lại được trả trong năm {year}, nên tính là thu nhập năm {year}.',
     finalNote: 'Chỉ tính phần lương đang chờ kê khai. Thuế thu nhập và USC được tính cho cả năm từ mọi công việc trong lịch (mọi chủ lao động) cùng tax credits và rate band trong phần cài đặt. Các năm sau chỉ tính công việc đã có trong lịch. Thuế thu nhập bị trừ thừa theo Week 1 sẽ được hoàn lại hết sau khi hết năm; PRSI thì không.',
+    notNow: 'Gợi ý kê khai chỉ dành cho kỳ lương hiện tại: bấm “{now}” để quay lại kỳ đó.',
+    finalSameAll: 'Gợi ý chính là kê khai tất cả ngay bây giờ, nên hai cách cho kết quả như nhau.',
   });
 
   add('th', {
@@ -409,6 +423,8 @@
     rUsc: '{way}: รายได้รวมปี {year} เกิน {free} จึงต้องเสีย USC จากรายได้ทั้งหมดของปีนั้น',
     rYear: 'ถ้าทำตามคำแนะนำ อีก {n} รายการจะได้รับเงินในปี {year} จึงนับเป็นรายได้ปี {year}',
     finalNote: 'คิดเฉพาะค่าจ้างที่รอเบิก ภาษีเงินได้และ USC คิดทั้งปีจากงานทั้งหมดในปฏิทิน (ทุกนายจ้าง) กับ tax credits และ rate band ในการตั้งค่า ปีต่อ ๆ ไปนับเฉพาะงานที่มีในปฏิทินแล้ว ภาษีเงินได้ที่ถูกหักเกินภายใต้ Week 1 จะได้คืนทั้งหมดหลังสิ้นปี แต่ PRSI ไม่ได้คืน',
+    notNow: 'คำแนะนำการเบิกใช้กับงวดค่าจ้างปัจจุบันเท่านั้น กด “{now}” เพื่อกลับไปงวดนั้น',
+    finalSameAll: 'คำแนะนำคือเบิกทั้งหมดตอนนี้ ทั้งสองแบบจึงได้ผลเท่ากัน',
   });
 
   add('id', {
@@ -462,6 +478,8 @@
     rUsc: '{way}: total penghasilan tahun {year} melewati {free}, jadi USC dikenakan atas seluruh penghasilan tahun itu.',
     rYear: 'Dengan saran ini, {n} entri lainnya dibayar pada tahun {year}, jadi dihitung sebagai penghasilan tahun {year}.',
     finalNote: 'Hanya menghitung gaji yang menunggu diklaim. Pajak penghasilan dan USC dihitung untuk setahun penuh dari semua pekerjaan di kalender (semua pemberi kerja) serta tax credits dan rate band di pengaturan. Tahun-tahun berikutnya hanya menghitung pekerjaan yang sudah ada di kalender. Pajak penghasilan yang terpotong lebih di Week 1 semuanya kembali setelah tahun berakhir; PRSI tidak.',
+    notNow: 'Saran klaim hanya untuk periode gaji saat ini: tekan “{now}” untuk kembali ke periode itu.',
+    finalSameAll: 'Sarannya adalah mengklaim semuanya sekarang, jadi hasil keduanya sama.',
   });
 
   add('ms', {
@@ -515,6 +533,8 @@
     rUsc: '{way}: jumlah pendapatan tahun {year} melebihi {free}, jadi USC dikenakan atas semua pendapatan tahun itu.',
     rYear: 'Dengan cadangan ini, {n} entri lagi dibayar pada tahun {year}, jadi dikira sebagai pendapatan tahun {year}.',
     finalNote: 'Hanya mengira gaji yang menunggu untuk dituntut. Cukai pendapatan dan USC dikira untuk setahun penuh daripada semua kerja dalam kalendar (semua majikan) serta tax credits dan rate band dalam tetapan. Tahun-tahun berikutnya hanya mengira kerja yang sudah ada dalam kalendar. Cukai pendapatan yang terlebih potong di bawah Week 1 semuanya dipulangkan selepas tahun berakhir; PRSI tidak.',
+    notNow: 'Cadangan tuntutan hanya untuk tempoh gaji semasa: tekan “{now}” untuk kembali kepadanya.',
+    finalSameAll: 'Cadangannya ialah menuntut semuanya sekarang, jadi kedua-duanya sama.',
   });
 
   add('fil', {
@@ -568,6 +588,8 @@
     rUsc: '{way}: lumampas sa {free} ang kabuuang kita sa {year}, kaya may USC ang lahat ng kita sa taong iyon.',
     rYear: 'Sa mungkahi, ang iba pang {n} ay babayaran sa {year}, kaya kita ito ng {year}.',
     finalNote: 'Ang sahod lang na naghihintay ma-claim ang binibilang. Kinukuwenta ang income tax at USC para sa buong taon mula sa lahat ng trabaho sa calendar (lahat ng employer) at sa tax credits at rate band sa settings. Sa mga susunod na taon, ang trabahong nasa calendar na lang ang binibilang. Lahat ng sobrang kaltas na income tax sa Week 1 ay ibinabalik pagkatapos ng taon; ang PRSI ay hindi.',
+    notNow: 'Para sa kasalukuyang pay period lang ang mungkahing i-claim: pindutin ang “{now}” para bumalik doon.',
+    finalSameAll: 'Ang mungkahi ay i-claim na ang lahat ngayon, kaya pareho lang ang dalawa.',
   });
 
   add('hi', {
@@ -630,6 +652,8 @@
       other: 'सुझाव मानने पर बाकी {n} का भुगतान वर्ष {year} में होता है, इसलिए वे वर्ष {year} की आय गिनी जाती हैं।',
     },
     finalNote: 'सिर्फ़ दावे के इंतज़ार वाला वेतन गिना जाता है। आयकर और USC पूरे साल के लिए कैलेंडर के सारे काम (हर नियोक्ता) और सेटिंग्स के tax credits और rate band से गिने जाते हैं। आगे के सालों में सिर्फ़ वही काम गिना जाता है जो कैलेंडर में पहले से है। Week 1 पर ज़्यादा कटा आयकर साल ख़त्म होने के बाद पूरा वापस मिलता है; PRSI नहीं।',
+    notNow: 'दावे का सुझाव सिर्फ़ मौजूदा वेतन अवधि के लिए है: उस पर लौटने के लिए "{now}" दबाएँ।',
+    finalSameAll: 'सुझाव यही है कि सब अभी दावा करें, इसलिए दोनों का नतीजा एक जैसा है।',
   });
 
   add('bn', {
@@ -692,6 +716,8 @@
       other: 'প্রস্তাব মানলে বাকি {n}টির টাকা {year} সালে দেওয়া হয়, তাই সেগুলো {year} সালের আয় হিসেবে ধরা হয়।',
     },
     finalNote: 'শুধু দাবির অপেক্ষায় থাকা বেতন গোনা হয়। আয়কর ও USC পুরো বছরের জন্য হিসাব হয় ক্যালেন্ডারের সব কাজ (সব নিয়োগকর্তা) এবং সেটিংসের tax credits ও rate band থেকে। পরের বছরগুলোতে শুধু ক্যালেন্ডারে আগে থেকে থাকা কাজই গোনা হয়। Week 1-এ বেশি কাটা আয়কর বছর শেষে পুরোটাই ফেরত আসে; PRSI আসে না।',
+    notNow: 'দাবির প্রস্তাব শুধু চলতি বেতন-পর্বের জন্য: সেখানে ফিরতে "{now}" চাপুন।',
+    finalSameAll: 'প্রস্তাবটাই হলো সব এখনই দাবি করা, তাই দুটোর ফল একই।',
   });
 
   add('ta', {
@@ -754,6 +780,8 @@
       other: 'பரிந்துரைப்படி, மீதமுள்ள {n} பதிவுகள் {year} ஆம் ஆண்டில் செலுத்தப்படுவதால், அவை {year} ஆம் ஆண்டின் வருமானமாகக் கணக்கிடப்படும்.',
     },
     finalNote: 'கோரக் காத்திருக்கும் சம்பளம் மட்டுமே கணக்கிடப்படுகிறது. வருமான வரியும் USC-யும் நாள்காட்டியில் உள்ள எல்லா வேலைகளையும் (எல்லா முதலாளிகளும்) அமைப்புகளில் உள்ள tax credits, rate band ஆகியவற்றையும் கொண்டு முழு ஆண்டுக்குக் கணக்கிடப்படுகின்றன. பிந்தைய ஆண்டுகளுக்கு நாள்காட்டியில் ஏற்கெனவே உள்ள வேலை மட்டுமே கணக்கில் வரும். Week 1 முறையில் கூடுதலாகப் பிடிக்கப்பட்ட வருமான வரி ஆண்டு முடிந்ததும் முழுவதும் திரும்பும்; PRSI திரும்பாது.',
+    notNow: 'கோரிக்கைப் பரிந்துரை நடப்புச் சம்பளக் காலத்துக்கு மட்டுமே: அதற்குத் திரும்ப "{now}" என்பதை அழுத்துங்கள்.',
+    finalSameAll: 'பரிந்துரையே எல்லாவற்றையும் இப்போதே கோருவதுதான், எனவே இரண்டும் ஒரே முடிவைத் தரும்.',
   });
 
   add('si', {
@@ -816,6 +844,8 @@
       other: 'යෝජනාව අනුව, ඉතිරි සටහන් {n} {year} වසරේ ගෙවන බැවින් ඒවා {year} වසරේ ආදායම ලෙස ගණන් වේ.',
     },
     finalNote: 'ඉල්ලීමට බලා සිටින වැටුප පමණක් ගණන් කෙරේ. ආදායම් බද්ද සහ USC මුළු වසරටම ගණනය කරන්නේ දින දර්ශනයේ ඇති සියලු වැඩ (සියලු සේවායෝජකයන්) සහ සැකසුම්වල ඇති tax credits සහ rate band අනුව ය. පසු වසරවලට ගණන් වන්නේ දැනටමත් දින දර්ශනයේ ඇති වැඩ පමණි. Week 1 යටතේ වැඩිපුර කැපූ ආදායම් බද්ද වසර අවසන් වූ පසු සියල්ලම ආපසු ලැබේ; PRSI නොලැබේ.',
+    notNow: 'ඉල්ලීම් යෝජනාව වත්මන් වැටුප් කාලයට පමණි: එයට ආපසු යාමට "{now}" ඔබන්න.',
+    finalSameAll: 'යෝජනාව වන්නේ සියල්ල දැන් ඉල්ලීම නිසා, දෙකම එකම ප්‍රතිඵලය දෙයි.',
   });
 
   add('ar', {
@@ -925,6 +955,8 @@
       other: 'مع المقترح تُدفع السجلات الباقية ({n}) في عام {year}، فتُحسب من دخل عام {year}.',
     },
     finalNote: 'لا يُحسب إلا الأجر الذي ينتظر المطالبة. تُحسب ضريبة الدخل و USC للعام كله من كل العمل في التقويم (كل أصحاب العمل) ومن tax credits و rate band في الإعدادات. ولا تُحسب في الأعوام اللاحقة إلا الأعمال المسجّلة في التقويم بالفعل. ضريبة الدخل المقتطعة زيادةً على أساس Week 1 تعود كلها بعد انتهاء العام؛ أما PRSI فلا.',
+    notNow: 'اقتراح المطالبة خاص بفترة الدفع الحالية: اضغط «{now}» للعودة إليها.',
+    finalSameAll: 'المقترح هو المطالبة بكل شيء الآن، لذا النتيجتان متطابقتان.',
   });
 
   add('he', {
@@ -998,6 +1030,8 @@
       other: 'לפי ההצעה, {n} הרשומות האחרות משולמות בשנת {year}, ולכן נחשבות להכנסה של שנת {year}.',
     },
     finalNote: 'נספר רק השכר שממתין לדיווח. מס הכנסה ו-USC מחושבים לכל השנה מכל העבודה בלוח השנה (כל המעסיקים) ומה-tax credits וה-rate band שבהגדרות. בשנים הבאות נספרת רק עבודה שכבר נמצאת בלוח השנה. מס הכנסה שנוכה ביתר ב-Week 1 חוזר כולו אחרי סוף השנה; PRSI לא.',
+    notNow: 'הצעת הדיווח היא לתקופת השכר הנוכחית: לחצו על "{now}" כדי לחזור אליה.',
+    finalSameAll: 'ההצעה היא לדווח על הכול עכשיו, ולכן שתי הדרכים יוצאות אותו דבר.',
   });
 
   add('fa', {
@@ -1060,6 +1094,8 @@
       other: 'با پیشنهاد، {n} مورد دیگر در سال {year} پرداخت می‌شوند و درآمد سال {year} حساب می‌شوند.',
     },
     finalNote: 'فقط حقوقی که در انتظار درخواست است حساب می‌شود. مالیات بر درآمد و USC برای کل سال از همهٔ کارهای تقویم (همهٔ کارفرماها) و tax credits و rate band تنظیمات حساب می‌شوند. برای سال‌های بعد فقط کارهایی حساب می‌شوند که از قبل در تقویم هستند. مالیات بر درآمدی که با Week 1 بیشتر کسر شده، بعد از پایان سال کامل برمی‌گردد؛ PRSI برنمی‌گردد.',
+    notNow: 'پیشنهاد درخواست فقط برای دورهٔ حقوق فعلی است: برای برگشتن به آن «{now}» را بزنید.',
+    finalSameAll: 'پیشنهاد همین است که همه را همین حالا درخواست کنید، پس هر دو یکی درمی‌آیند.',
   });
 
   add('ur', {
@@ -1122,6 +1158,8 @@
       other: 'تجویز کے مطابق باقی {n} اندراجات کی ادائیگی سال {year} میں ہوتی ہے، اس لیے وہ سال {year} کی آمدنی گنے جاتے ہیں۔',
     },
     finalNote: 'صرف وہ تنخواہ گنی جاتی ہے جس کا دعویٰ ابھی باقی ہے۔ انکم ٹیکس اور USC پورے سال کے لیے کیلنڈر کے تمام کام (ہر آجر) اور سیٹنگز کے tax credits اور rate band سے حساب ہوتے ہیں۔ بعد کے سالوں میں صرف وہی کام گنا جاتا ہے جو کیلنڈر میں پہلے سے موجود ہے۔ Week 1 پر زیادہ کٹا ہوا انکم ٹیکس سال ختم ہونے کے بعد پورا واپس ملتا ہے؛ PRSI نہیں۔',
+    notNow: 'دعوے کی تجویز صرف موجودہ تنخواہ کی مدت کے لیے ہے: اس پر واپس جانے کے لیے "{now}" دبائیں۔',
+    finalSameAll: 'تجویز یہی ہے کہ سب ابھی دعویٰ کریں، اس لیے دونوں کا نتیجہ ایک جیسا ہے۔',
   });
 
   add('fr', {
@@ -1184,6 +1222,8 @@
       other: 'Avec la suggestion, les {n} autres sont payées en {year} et comptent donc comme revenu de {year}.',
     },
     finalNote: 'Ne compte que la paie en attente de déclaration. L’impôt sur le revenu et l’USC sont calculés pour toute l’année à partir de tout le travail du calendrier (tous les employeurs) et des tax credits et de la rate band de vos réglages. Les années suivantes ne comptent que le travail déjà saisi dans le calendrier. L’impôt sur le revenu prélevé en trop sous Week 1 revient entièrement après la fin de l’année ; le PRSI, non.',
+    notNow: 'La déclaration conseillée concerne la période de paie en cours : appuyez sur « {now} » pour y revenir.',
+    finalSameAll: 'La suggestion est de tout déclarer maintenant, donc les deux reviennent au même.',
   });
 
   add('de', {
@@ -1246,6 +1286,8 @@
       other: 'Mit dem Vorschlag werden die übrigen {n} im Jahr {year} bezahlt und zählen daher als Einkommen des Jahres {year}.',
     },
     finalNote: 'Berücksichtigt nur den noch abzurechnenden Lohn. Einkommensteuer und USC werden für das ganze Jahr aus aller Arbeit im Kalender (alle Arbeitgeber) und den tax credits und dem rate band in Ihren Einstellungen berechnet. Für spätere Jahre zählt nur Arbeit, die schon im Kalender steht. Unter Week 1 zu viel einbehaltene Einkommensteuer kommt nach Jahresende vollständig zurück; PRSI nicht.',
+    notNow: 'Der Abrechnungsvorschlag gilt für den aktuellen Lohnzeitraum: Tippen Sie auf „{now}“, um dorthin zurückzukehren.',
+    finalSameAll: 'Der Vorschlag lautet, alles jetzt abzurechnen, daher kommt beides aufs Gleiche heraus.',
   });
 
   add('es', {
@@ -1308,6 +1350,8 @@
       other: 'Con la sugerencia, los otros {n} se pagan en {year}, así que cuentan como ingresos de {year}.',
     },
     finalNote: 'Solo cuenta la paga pendiente de declarar. El impuesto sobre la renta y el USC se calculan para todo el año con todo el trabajo del calendario (todos los empleadores) y los tax credits y la rate band de tus ajustes. Los años siguientes solo cuentan el trabajo que ya está en el calendario. El impuesto sobre la renta retenido de más con Week 1 se devuelve entero al acabar el año; el PRSI, no.',
+    notNow: 'La declaración sugerida es para el periodo de pago actual: pulsa «{now}» para volver a él.',
+    finalSameAll: 'La sugerencia es declararlo todo ahora, así que ambas opciones salen igual.',
   });
 
   add('it', {
@@ -1370,6 +1414,8 @@
       other: 'Con il suggerimento, le altre {n} vengono pagate nel {year}, quindi contano come reddito del {year}.',
     },
     finalNote: 'Conta solo la paga in attesa di dichiarazione. L’imposta sul reddito e l’USC sono calcolate per l’intero anno da tutto il lavoro nel calendario (tutti i datori di lavoro) e dai tax credits e dalla rate band nelle impostazioni. Per gli anni successivi conta solo il lavoro già presente nel calendario. L’imposta sul reddito trattenuta in eccesso con Week 1 torna tutta dopo la fine dell’anno; il PRSI no.',
+    notNow: 'La dichiarazione consigliata riguarda il periodo di paga attuale: premi «{now}» per tornarci.',
+    finalSameAll: 'Il suggerimento è dichiarare tutto ora, quindi le due opzioni si equivalgono.',
   });
 
   add('pt', {
@@ -1432,6 +1478,8 @@
       other: 'Com a sugestão, os outros {n} são pagos em {year}, por isso contam como rendimento de {year}.',
     },
     finalNote: 'Conta apenas o pagamento à espera de ser declarado. O imposto sobre o rendimento e o USC são calculados para o ano inteiro com todo o trabalho do calendário (todos os empregadores) e os tax credits e a rate band das definições. Nos anos seguintes só conta o trabalho que já está no calendário. O imposto sobre o rendimento retido a mais em Week 1 volta todo depois do fim do ano; o PRSI não.',
+    notNow: 'A declaração sugerida é para o período de pagamento atual: carregue em «{now}» para voltar a ele.',
+    finalSameAll: 'A sugestão é declarar tudo agora, por isso as duas opções dão o mesmo.',
   });
 
   add('nl', {
@@ -1494,6 +1542,8 @@
       other: 'Met het voorstel worden de andere {n} in {year} betaald, dus tellen ze als inkomen van {year}.',
     },
     finalNote: 'Telt alleen het loon dat nog gedeclareerd moet worden. Inkomstenbelasting en USC worden voor het hele jaar berekend uit al het werk in de kalender (alle werkgevers) en de tax credits en rate band in je instellingen. Voor latere jaren telt alleen werk dat al in de kalender staat. Inkomstenbelasting die onder Week 1 te veel is ingehouden, komt na het einde van het jaar helemaal terug; PRSI niet.',
+    notNow: 'De voorgestelde declaratie geldt voor de huidige loonperiode: druk op ‘{now}’ om ernaar terug te gaan.',
+    finalSameAll: 'Het voorstel is om alles nu te declareren, dus beide komen op hetzelfde uit.',
   });
 
   add('sv', {
@@ -1556,6 +1606,8 @@
       other: 'Med förslaget betalas de andra {n} ut år {year} och räknas därför som inkomst för år {year}.',
     },
     finalNote: 'Räknar bara lönen som väntar på att rapporteras. Inkomstskatt och USC räknas för hela året utifrån allt arbete i kalendern (alla arbetsgivare) och dina tax credits och ditt rate band i inställningarna. För senare år räknas bara arbete som redan finns i kalendern. Inkomstskatt som dragits för mycket med Week 1 kommer tillbaka i sin helhet efter årets slut; PRSI gör det inte.',
+    notNow: 'Rapporteringsförslaget gäller den aktuella löneperioden: tryck på ”{now}” för att gå tillbaka dit.',
+    finalSameAll: 'Förslaget är att rapportera allt nu, så båda blir likadana.',
   });
 
   add('da', {
@@ -1618,6 +1670,8 @@
       other: 'Med forslaget udbetales de andre {n} i {year} og tæller derfor som indkomst for {year}.',
     },
     finalNote: 'Medregner kun lønnen, der venter på at blive indberettet. Indkomstskat og USC beregnes for hele året ud fra alt arbejde i kalenderen (alle arbejdsgivere) og dine tax credits og dit rate band i indstillingerne. For senere år tæller kun arbejde, der allerede står i kalenderen. Indkomstskat, der er trukket for meget under Week 1, kommer helt tilbage efter årets udgang; PRSI gør ikke.',
+    notNow: 'Indberetningsforslaget gælder den aktuelle lønperiode: tryk på »{now}« for at gå tilbage til den.',
+    finalSameAll: 'Forslaget er at indberette alt nu, så begge dele giver det samme.',
   });
 
   add('nb', {
@@ -1680,6 +1734,8 @@
       other: 'Med forslaget utbetales de andre {n} i {year} og teller derfor som inntekt for {year}.',
     },
     finalNote: 'Teller bare lønnen som venter på å bli rapportert. Inntektsskatt og USC regnes for hele året ut fra alt arbeid i kalenderen (alle arbeidsgivere) og dine tax credits og ditt rate band i innstillingene. For senere år teller bare arbeid som allerede står i kalenderen. Inntektsskatt som er trukket for mye under Week 1, kommer helt tilbake etter årsskiftet; PRSI gjør ikke det.',
+    notNow: 'Rapporteringsforslaget gjelder den nåværende lønnsperioden: trykk på «{now}» for å gå tilbake dit.',
+    finalSameAll: 'Forslaget er å rapportere alt nå, så begge blir like.',
   });
 
   add('fi', {
@@ -1742,6 +1798,8 @@
       other: 'Ehdotuksella muut {n} maksetaan vuonna {year}, joten ne lasketaan vuoden {year} tuloiksi.',
     },
     finalNote: 'Laskee vain ilmoitusta odottavan palkan. Tulovero ja USC lasketaan koko vuodelle kaikesta kalenterin työstä (kaikki työnantajat) sekä asetusten tax credits- ja rate band -tiedoista. Myöhemmille vuosille lasketaan vain työ, joka on jo kalenterissa. Week 1 -perusteella liikaa pidätetty tulovero palautuu kokonaan vuoden päätyttyä; PRSI ei palaudu.',
+    notNow: 'Ilmoitusehdotus koskee nykyistä palkkakautta: palaa siihen painikkeella ”{now}”.',
+    finalSameAll: 'Ehdotus on ilmoittaa kaikki nyt, joten molemmat ovat samat.',
   });
 
   add('pl', {
@@ -1835,6 +1893,8 @@
       other: 'Według sugestii pozostałe wpisy ({n}) zostaną wypłacone w roku {year}, więc liczą się jako dochód z roku {year}.',
     },
     finalNote: 'Liczy tylko wynagrodzenie czekające na rozliczenie. Podatek dochodowy i USC są liczone za cały rok na podstawie całej pracy w kalendarzu (wszyscy pracodawcy) oraz tax credits i rate band z ustawień. W kolejnych latach liczy się tylko praca, która już jest w kalendarzu. Podatek dochodowy pobrany w nadmiarze w trybie Week 1 wraca w całości po końcu roku; PRSI nie.',
+    notNow: 'Sugerowane rozliczenie dotyczy bieżącego okresu wypłaty: naciśnij „{now}”, aby do niego wrócić.',
+    finalSameAll: 'Sugestia to rozliczyć wszystko teraz, więc oba warianty wychodzą tak samo.',
   });
 
   add('cs', {
@@ -1912,6 +1972,8 @@
       other: 'Podle doporučení se zbylých {n} záznamů vyplatí v roce {year}, takže se počítají jako příjem roku {year}.',
     },
     finalNote: 'Počítá jen výdělek, který čeká na vykázání. Daň z příjmu a USC se počítají za celý rok ze vší práce v kalendáři (všichni zaměstnavatelé) a z tax credits a rate band v nastavení. Za další roky se počítá jen práce, která už v kalendáři je. Daň z příjmu stržená navíc v režimu Week 1 se po skončení roku vrátí celá; PRSI ne.',
+    notNow: 'Doporučené vykázání platí pro aktuální výplatní období: vrátíte se do něj tlačítkem „{now}“.',
+    finalSameAll: 'Doporučení je vykázat vše teď, takže obě možnosti vyjdou stejně.',
   });
 
   add('sk', {
@@ -1989,6 +2051,8 @@
       other: 'Podľa odporúčania sa zvyšných {n} záznamov vyplatí v roku {year}, takže sa počítajú ako príjem roka {year}.',
     },
     finalNote: 'Počíta len zárobok, ktorý čaká na vykázanie. Daň z príjmu a USC sa počítajú za celý rok zo všetkej práce v kalendári (všetci zamestnávatelia) a z tax credits a rate band v nastaveniach. Za ďalšie roky sa počíta len práca, ktorá už je v kalendári. Daň z príjmu strhnutá navyše v režime Week 1 sa po skončení roka vráti celá; PRSI nie.',
+    notNow: 'Odporúčané vykázanie platí pre aktuálne výplatné obdobie: vrátite sa doň tlačidlom „{now}“.',
+    finalSameAll: 'Odporúčanie je vykázať všetko teraz, takže obe možnosti vyjdú rovnako.',
   });
 
   add('hu', {
@@ -2051,6 +2115,8 @@
       other: 'A javaslattal a többi {n} bejegyzést a {year}. évben fizetik ki, ezért ezek a {year}. évi jövedelembe számítanak.',
     },
     finalNote: 'Csak az elszámolásra váró bért számolja. A jövedelemadót és az USC-t az egész évre számolja a naptárban lévő összes munkából (minden munkáltató) és a beállításokban megadott tax credits és rate band alapján. A későbbi években csak a naptárban már szereplő munka számít. A Week 1 alapon túlvont jövedelemadó az év vége után teljes egészében visszajár; a PRSI nem.',
+    notNow: 'Az elszámolási javaslat az aktuális fizetési időszakra szól: a visszatéréshez nyomja meg ezt a gombot: „{now}”.',
+    finalSameAll: 'A javaslat az, hogy most mindent számoljon el, így a kettő ugyanaz.',
   });
 
   add('ro', {
@@ -2132,6 +2198,8 @@
       other: 'Cu sugestia, celelalte {n} de înregistrări se plătesc în anul {year}, deci contează ca venit al anului {year}.',
     },
     finalNote: 'Ia în calcul doar plata care așteaptă să fie raportată. Impozitul pe venit și USC se calculează pentru tot anul din toată munca din calendar (toți angajatorii) și din tax credits și rate band din setări. Pentru anii următori se ia în calcul doar munca aflată deja în calendar. Impozitul pe venit reținut în plus pe Week 1 revine integral după sfârșitul anului; PRSI nu.',
+    notNow: 'Raportarea sugerată se referă la perioada de plată curentă: apăsați „{now}” ca să reveniți la ea.',
+    finalSameAll: 'Sugestia este să raportați totul acum, așa că ambele variante ies la fel.',
   });
 
   add('ru', {
@@ -2225,6 +2293,8 @@
       other: 'По совету остальные записи ({n}) будут оплачены в {year} году, поэтому считаются доходом за {year} год.',
     },
     finalNote: 'Учитывается только оплата, которую ещё нужно заявить. Подоходный налог и USC считаются за весь год по всей работе в календаре (все работодатели) и по tax credits и rate band из настроек. За следующие годы учитывается только работа, которая уже есть в календаре. Подоходный налог, удержанный сверх нужного при Week 1, после конца года возвращается полностью; PRSI — нет.',
+    notNow: 'Совет по заявке относится к текущему расчётному периоду: нажмите «{now}», чтобы вернуться к нему.',
+    finalSameAll: 'Совет и есть заявить всё сейчас, поэтому оба варианта совпадают.',
   });
 
   add('uk', {
@@ -2318,6 +2388,8 @@
       other: 'За порадою решту записів ({n}) буде оплачено в {year} році, тож вони рахуються доходом за {year} рік.',
     },
     finalNote: 'Враховується лише оплата, яку ще треба заявити. Податок на доходи та USC рахуються за весь рік за всією роботою в календарі (усі роботодавці) і за tax credits та rate band з налаштувань. За наступні роки враховується лише робота, яка вже є в календарі. Податок на доходи, утриманий понад потрібне за Week 1, після кінця року повертається повністю; PRSI — ні.',
+    notNow: 'Порада щодо заявки стосується поточного розрахункового періоду: натисніть «{now}», щоб повернутися до нього.',
+    finalSameAll: 'Порада й полягає в тому, щоб заявити все зараз, тож обидва варіанти однакові.',
   });
 
   add('bg', {
@@ -2380,6 +2452,8 @@
       other: 'С предложението останалите {n} се изплащат през {year} г. и затова се броят за доход през {year} г.',
     },
     finalNote: 'Брои се само заплащането, което чака да бъде отчетено. Данъкът върху доходите и USC се изчисляват за цялата година от цялата работа в календара (всички работодатели) и от tax credits и rate band в настройките. За следващите години се брои само работа, която вече е в календара. Данъкът върху доходите, удържан в повече при Week 1, се връща изцяло след края на годината; PRSI – не.',
+    notNow: 'Предложението за отчитане е за текущия период на заплащане: натиснете „{now}“, за да се върнете към него.',
+    finalSameAll: 'Предложението е да отчетете всичко сега, така че двата варианта излизат еднакво.',
   });
 
   add('hr', {
@@ -2457,6 +2531,8 @@
       other: 'Prema preporuci preostalih {n} unosa isplaćuje se u {year}. godini, pa se računaju kao dohodak za {year}. godinu.',
     },
     finalNote: 'Računa se samo plaća koja čeka prijavu. Porez na dohodak i USC računaju se za cijelu godinu iz svog rada u kalendaru (svi poslodavci) te iz tax credits i rate band u postavkama. Za kasnije godine računa se samo rad koji je već u kalendaru. Porez na dohodak odbijen previše uz Week 1 vraća se u cijelosti nakon kraja godine; PRSI ne.',
+    notNow: 'Preporučena prijava odnosi se na tekuće obračunsko razdoblje: pritisnite „{now}” za povratak na njega.',
+    finalSameAll: 'Preporuka je prijaviti sve sada, pa obje mogućnosti ispadaju jednako.',
   });
 
   add('el', {
@@ -2519,6 +2595,8 @@
       other: 'Με την πρόταση, οι άλλες {n} πληρώνονται το {year}, οπότε μετρούν ως εισόδημα του {year}.',
     },
     finalNote: 'Μετρά μόνο η αμοιβή που περιμένει να δηλωθεί. Ο φόρος εισοδήματος και το USC υπολογίζονται για όλο το έτος από όλη την εργασία στο ημερολόγιο (όλοι οι εργοδότες) και από τα tax credits και το rate band στις ρυθμίσεις. Για τα επόμενα έτη μετρά μόνο η εργασία που υπάρχει ήδη στο ημερολόγιο. Ο φόρος εισοδήματος που παρακρατήθηκε επιπλέον με Week 1 επιστρέφει ολόκληρος μετά το τέλος του έτους· το PRSI όχι.',
+    notNow: 'Η προτεινόμενη δήλωση αφορά την τρέχουσα περίοδο μισθοδοσίας: πατήστε «{now}» για να επιστρέψετε σε αυτήν.',
+    finalSameAll: 'Η πρόταση είναι να τα δηλώσετε όλα τώρα, οπότε και τα δύο βγαίνουν ίδια.',
   });
 
   add('tr', {
@@ -2581,5 +2659,7 @@
       other: 'Öneriyle diğer {n} kayıt {year} yılında ödenir, bu yüzden {year} yılı geliri sayılır.',
     },
     finalNote: 'Yalnızca bildirilmeyi bekleyen ücret hesaba katılır. Gelir vergisi ve USC, takvimdeki tüm işlerden (tüm işverenler) ve ayarlardaki tax credits ile rate band değerlerinden tüm yıl için hesaplanır. Sonraki yıllarda yalnızca takvimde zaten bulunan işler sayılır. Week 1 esasında fazla kesilen gelir vergisi yıl bittikten sonra tamamen geri gelir; PRSI gelmez.',
+    notNow: 'Bildirim önerisi yalnızca geçerli ödeme dönemi içindir: oraya dönmek için “{now}” düğmesine basın.',
+    finalSameAll: 'Öneri zaten hepsini şimdi bildirmek, bu yüzden ikisi de aynı çıkar.',
   });
 })();
