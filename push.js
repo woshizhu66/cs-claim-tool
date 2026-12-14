@@ -50,6 +50,8 @@
   const msg = row.querySelector('#push-msg');
 
   let enabled = false;   // 这台设备开着推送
+  let announced = null;  // 上次告诉别的模块的「开没开」
+  A.pushOn = () => enabled;
   let busy = false;
   let msgKey = '';
   let lang = '';
@@ -62,6 +64,8 @@
     }
     sw.checked = enabled;
     sw.disabled = busy;
+    // 推送开没开，「提醒声音」（sound.js）要知道：没开推送时页面不出声
+    if (announced !== enabled) { announced = enabled; document.dispatchEvent(new Event('claim:push')); }
     msg.hidden = !msgKey;
     msg.textContent = msgKey ? t(msgKey) : '';
   }
@@ -135,7 +139,7 @@
   // 用这台设备上的数据算（和后台脚本用的同一套算法），所以和云端那份一致（同步完以后）
   const currentDoc = () => ({ entries: A.getState().entries, notes: A.sideNotices.get(), alert: A.sideNotices.getAlert() });
 
-  async function upload(force = false) {
+  async function upload(force = false, keepalive = false) {
     const vault = syncOn();
     if (!vault) return;
     const keys = await P.getKeys();
@@ -144,7 +148,7 @@
     if (st.vault !== vault) st = { vault };
     const now = Date.now();
     if (force || typeof st.subs !== 'number' || now - (st.checked || 0) > CHECK_MS) {
-      const res = await P.pushCall(pushBase, keys, 'info', {});
+      const res = await P.pushCall(pushBase, keys, 'info', {}, { keepalive });
       if (res.status !== 200) return;
       st.subs = res.data.subs || 0;
       st.checked = now;
@@ -154,7 +158,7 @@
     const hash = JSON.stringify(items);
     // 内容没变、时刻表也还够远：不用再交
     if (!force && hash === st.hash && (st.until || 0) - now > HORIZON / 2) { saveState(st); return; }
-    const res = await P.pushCall(pushBase, keys, 'due', { items });
+    const res = await P.pushCall(pushBase, keys, 'due', { items }, { keepalive });
     if (res.status !== 200) return;
     st.subs = res.data.subs || 0;
     st.hash = hash;
@@ -164,9 +168,15 @@
 
   // 改了日程、提醒设置、时区，或者换了同步码：过一会儿再交（连着改几下只交一次）
   let timer = 0;
-  const soon = (ms = 4000) => { clearTimeout(timer); timer = setTimeout(() => { refresh().catch(err => console.warn('[push]', err)); }, ms); };
+  const run = keepalive => { clearTimeout(timer); timer = 0; refresh(keepalive).catch(err => console.warn('[push]', err)); };
+  const soon = (ms = 1000) => { clearTimeout(timer); timer = setTimeout(() => run(false), ms); };
+  // 页面被切走（手机回到主屏幕、锁屏、关掉）：还没交的马上交。手机很快会把后台的页面停住，
+  // 等不到上面那一秒，刚加的事就收不到推送
+  const flush = () => { if (timer) run(true); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.addEventListener('pagehide', flush);
 
-  async function refresh() {
+  async function refresh(keepalive = false) {
     const meta = await P.getMeta();
     const vault = syncOn();
     // 这台设备开着推送，但同步码换了（或者刚停了同步）：跟着换，或者关掉。
@@ -187,7 +197,7 @@
         await P.setMeta({ tz: zone(), lang: document.documentElement.lang, generic: t('side.pushGeneric') });
       }
     }
-    await upload();
+    await upload(false, keepalive);
     render();
   }
 

@@ -2,7 +2,9 @@
  * - 设置里「推送提醒」下面一行（没有推送那一行就排在「开始前提醒」下面）：选一种声音或「不响」，旁边「试听」。
  *   每台设备自己选（存在这台设备上，不同步），默认不响。
  * - 声音由 Web Audio 当场合成，不用声音文件。
- * - 只在页面开着时有用（包括在后台标签页里）。浏览器要页面被点过一下才肯出声，所以第一次点页面任意处时顺便把声音准备好。
+ * - 要这台设备开着「推送提醒」才响（push.js 的 A.pushOn）：关了推送，页面一点声音都不出；没开推送时这一行变灰。
+ * - 只在提示窗口真的出现在眼前时响：页面在后台标签页、窗口最小化时不响（那时没有窗口可看，到点的提醒由推送
+ *   发系统通知，声音由系统决定）。有声音就一定有窗口。浏览器要页面被点过一下才肯出声，所以第一次点页面任意处时顺便把声音准备好。
  * - 页面关着时收到的推送通知（sw.js），声音和振动由手机 / 电脑系统的通知设置决定，网页管不了。
  * 怎么知道提示窗口弹出了：不改 side.js，看它的提示窗口（.alert-dialog）——
  *   窗口打开、或者开着时又多了几件事，就响；窗口开着时每分钟刷新一次文字，件数不变，不响。
@@ -20,6 +22,7 @@
   const { t } = A;
   const KEY = 'cs-claim-tool:sound';     // 这台设备选的声音
   const SOUNDS = ['chime', 'beeps', 'soft'];
+  const pushOn = () => !!(A.pushOn && A.pushOn());
   const choice = () => { try { const v = localStorage.getItem(KEY); return SOUNDS.includes(v) ? v : 'off'; } catch { return 'off'; } };
   const setChoice = v => { try { localStorage.setItem(KEY, v); } catch { /* 存不了就只管这一次 */ } };
 
@@ -61,7 +64,7 @@
     PLAY[name](c, c.currentTime + 0.03);
   }
 
-  // 浏览器要页面被点过才让出声：第一次点页面（或按键）时把声音准备好，之后在后台标签页里也能响
+  // 浏览器要页面被点过才让出声：第一次点页面（或按键）时把声音准备好，之后提示窗口弹出时就能直接响
   const unlockEvents = ['pointerup', 'touchend', 'keydown'];
   function unlock() {
     if (choice() === 'off') return;
@@ -83,7 +86,8 @@
       const n = dlg.open ? list.children.length : 0;
       // 刚打开（open 从没有变成有）：就算关上和再打开挤在同一刻、件数看着没变，也算新的一次
       const opened = records.some(r => r.attributeName === 'open' && r.oldValue === null);
-      if (n > 0 && (opened || n > shown)) play();
+      // 页面不在眼前（document.hidden）时不响：听得到却看不到窗口，只会让人摸不着头脑。件数照样记下，回来时不补响
+      if (n > 0 && (opened || n > shown) && !document.hidden && pushOn()) play();
       shown = n;
     }).observe(dlg, { attributes: true, attributeFilter: ['open'], attributeOldValue: true, childList: true, subtree: true });
   }
@@ -111,7 +115,9 @@
     }
     const v = choice();
     if (pick.value !== v) pick.value = v;
-    test.disabled = v === 'off';
+    const live = pushOn();
+    pick.disabled = !live;
+    test.disabled = !live || v === 'off';
   }
 
   pick.addEventListener('change', () => {
@@ -123,6 +129,7 @@
   // 别的标签页改了
   window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) render(); });
   document.addEventListener('claim:update', render);
+  document.addEventListener('claim:push', render);      // 推送开了 / 关了（push.js）
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   render();
 })();

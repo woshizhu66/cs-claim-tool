@@ -66,10 +66,11 @@
   /* ---------- 服务器 ---------- */
   const sign = async (k, message) => b64u(await crypto.subtle.sign('HMAC', k.authKey, utf8.encode(message)));
 
-  async function pushCall(base, k, action, data) {
+  // keepalive：页面正被切走（手机回到主屏幕）时也让这个请求发完
+  async function pushCall(base, k, action, data, { keepalive = false } = {}) {
     const body = JSON.stringify(data || {});
     const res = await fetch(`${base}/v/${k.id}/${action}`, {
-      method: 'POST', cache: 'no-store',
+      method: 'POST', cache: 'no-store', keepalive: keepalive && body.length < 60000,
       headers: { Authorization: `Sync ${await sign(k, `POST\npush/${action}\n${k.id}\n${body}`)}`, 'Content-Type': 'application/json' },
       body,
     });

@@ -258,7 +258,9 @@ async function sendPush(sub, data, vapid, subject) {
     },
     body,
   });
-  return res.status;
+  // 推送服务拒收时会说原因（例如苹果的 {"reason":"BadJwtToken"}），记下来查问题用
+  const reason = res.ok ? '' : (await res.text().catch(() => '')).slice(0, 120);
+  return { status: res.status, reason };
 }
 
 async function pushTick(env, origin) {
@@ -273,6 +275,7 @@ async function pushTick(env, origin) {
   const fresh = due.filter(d => d.at >= now - PUSH_LATE);
   let vapid = null;
   let sent = 0;
+  const log = [];        // 这次每一条的结果：哪家推送服务、回的状态，存进 push_state 的 log（只看最近 20 条）
   for (const vault of new Set(fresh.map(d => d.vault))) {
     const subs = (await env.DB.prepare('SELECT id, endpoint, p256dh, auth FROM push_subs WHERE vault = ?').bind(vault).all()).results || [];
     if (!subs.length) continue;
@@ -280,12 +283,20 @@ async function pushTick(env, origin) {
     for (const d of fresh.filter(x => x.vault === vault)) {
       for (const sub of subs) {
         let status = 0;
-        try { status = await sendPush(sub, { ref: d.ref, at: d.at }, vapid, origin); } catch { status = 0; }
+        let reason = '';
+        try { ({ status, reason } = await sendPush(sub, { ref: d.ref, at: d.at }, vapid, origin)); } catch (err) { reason = String(err).slice(0, 120); }
         if (status >= 200 && status < 300) sent++;
+        log.push({ t: now, host: new URL(sub.endpoint).host, sub: sub.id.slice(0, 6), status, reason });
         // 404 / 410：这台设备取消了推送（或者卸载了浏览器），登记删掉
         if (status === 404 || status === 410) await env.DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(sub.id).run();
       }
     }
+  }
+  if (log.length) {
+    let old = [];
+    try { old = JSON.parse(await env.DB.prepare("SELECT v FROM push_state WHERE k = 'log'").first('v') || '[]'); } catch { old = []; }
+    const v = JSON.stringify([...log, ...(Array.isArray(old) ? old : [])].slice(0, 20));
+    await env.DB.prepare("INSERT INTO push_state (k, v) VALUES ('log', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(v).run();
   }
   return json(200, { ok: true, sent });
 }

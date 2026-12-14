@@ -1301,7 +1301,12 @@
     if (store.on && document.visibilityState === 'visible' && Date.now() - store.last > WAKE_MS) schedule(0);
   };
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { if (view.revealed && !view.fresh) hideCode(); } else wake();
+    if (document.visibilityState === 'hidden') {
+      if (view.revealed && !view.fresh) hideCode();
+      // 切走了（手机上回到主屏幕、锁屏）：排着的上传马上做，手机很快就会把后台的页面停住。
+      // 推送提醒到点时后台脚本按云端这份显示内容，所以刚加的事要赶在这之前传上去
+      if (timer && store.on) schedule(0);
+    } else wake();
   });
   window.addEventListener('focus', wake);
   window.addEventListener('online', () => { if (store.on) schedule(0); });

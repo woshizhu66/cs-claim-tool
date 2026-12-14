@@ -22,7 +22,6 @@
   const pad = n => String(n).padStart(2, '0');
 
   const SIDE_KEY = 'cs-claim-tool:side';       // 小窗的开关和通知
-  const REM_KEY = 'cs-claim-tool:reminders';   // 只读：「系统通知」开没开
   const KINDS = ['meeting', 'task', 'note'];
   const SOON_MIN = 60;    // 一小时内开始的通知亮起来
   // 开始前多久弹出提示窗口：分钟数，0 = 不弹，最多 30 天（设置里填数字、选单位，见「开始前提醒」）。
@@ -77,10 +76,6 @@
   function save() {
     try { localStorage.setItem(SIDE_KEY, JSON.stringify(side)); } catch { /* 忽略 */ }
     document.dispatchEvent(new Event('claim:prefs'));   // 云同步（sync.js）把改动传给其他设备
-  }
-  // 提醒设置由 app.js 管，这里只读「系统通知」开没开
-  function remSettings() {
-    try { return JSON.parse(localStorage.getItem(REM_KEY)) || {}; } catch { return {}; }
   }
 
   let side = load();
@@ -295,9 +290,10 @@
 
   /* ================= 开始前弹出提示 ================= */
   // 填了时间的通知、日历里有开始时间的工作，开始前 side.lead 分钟（设置里选，默认 1 小时）弹出一个提示窗口，
-  // 点「知道了」才关；同一段时间里有几件事就列在一起。页面不在眼前、又开了「系统通知」的话，同时发一条系统通知。
+  // 点「知道了」才关；同一段时间里有几件事就列在一起。页面不在眼前（后台标签页、最小化、手机锁屏）时看不到这个窗口，
+  // 那时由「推送提醒」（push.js、sw.js）发系统通知；没开推送就不另外通知，回到页面时窗口在这里等着。
   // 每件事的每一次只提示一次：通知记在 alerted，工作记在 workAlerted（都只属于这台设备，人在哪台设备前哪台就提示）。
-  // 页面关着时弹不出来，那时靠 remind-out.js 交给 Windows 或日历 App 的提醒（用同一个提前时间）。
+  // 页面关着时弹不出来：开了「推送提醒」的设备收推送通知，也可以用 remind-out.js 交给 Windows 或日历 App 的提醒（用同一个提前时间）。
   let knownWork = null;    // 上一次检查时今天、明天的工作（id → 日期 + 开始时间）；null 表示页面刚打开
 
   // 提示时段里的工作。刚加上、或者刚把时间改到这个时段里的工作不弹窗（人就在跟前），只记下来；页面刚打开时照常提示
@@ -358,7 +354,6 @@
     ];
     if (!items.length) return;
     showAlert(items, now);
-    for (const it of items) systemNotify(it, now);
   }
 
   // 提示窗口：页面打开以后才建，样式和其他弹窗一样；「知道了」由 app.js 的 data-close 关掉
@@ -369,13 +364,16 @@
     '<footer class="dialog-foot"><span class="spacer"></span><button type="button" class="btn btn-primary" data-close="ok"></button></footer>';
   document.body.appendChild(alertDlg);
   let alertItems = [];
-  let alertNotes = [];      // 这次发出去、还停在屏幕上的系统通知
   let titleMarked = false;  // 页面不在眼前时，标签页标题前加了 🔔
-  // 点了「知道了」：系统通知一起收起，标签页标题换回来
+  // 点了「知道了」：推送发来、还停在屏幕上的提醒通知一起收起（sw.js 用 cs-claim-tool:alert: 开头的 tag），标签页标题换回来
   alertDlg.addEventListener('close', () => {
     alertItems = [];
-    for (const note of alertNotes) { try { note.close(); } catch { /* 已经关了 */ } }
-    alertNotes = [];
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration()
+        .then(reg => (reg ? reg.getNotifications() : []))
+        .then(list => { for (const note of list) if (String(note.tag).startsWith('cs-claim-tool:alert:')) note.close(); })
+        .catch(() => { /* 没有推送就没有要收的 */ });
+    }
     if (titleMarked) { titleMarked = false; document.title = t('app.name'); }
   });
 
@@ -422,23 +420,6 @@
     }
   }
 
-  // 页面在后台标签页或最小化时，提示窗口看不到：发一条系统通知（右下角 / 右上角那种），
-  // requireInteraction 让它停在屏幕上，点一下或点「知道了」才收起；点它就切回这个页面，提示窗口在那里等着。
-  // 要先在「提醒」里打开「系统通知」。手机浏览器会把后台的页面停掉，那时页面自己弹不出来
-  function systemNotify(it, now) {
-    if (!document.hidden && document.hasFocus()) return;
-    try {
-      if (!('Notification' in window) || Notification.permission !== 'granted' || remSettings().notify !== true) return;
-      const p = alertParts(it, now);
-      const note = new Notification(`${p.kind} · ${p.title}`, {
-        body: [p.when, p.text].filter(Boolean).join('\n'),
-        tag: `cs-claim-tool:alert:${it.work ? it.work.id : it.notice.id}`,
-        requireInteraction: true,
-      });
-      note.onclick = () => { window.focus(); note.close(); };
-      alertNotes.push(note);
-    } catch { /* 有的浏览器（例如手机）只能在 Service Worker 里发通知 */ }
-  }
 
   /* ---------- 设置里的「开始前提醒」 ---------- */
   // 放在「侧边小窗」开关下面一行，由这里建（不改 index.html）；文字跟着界面语言。
@@ -624,8 +605,8 @@
 
   // 同时开着几个标签页时，一个页面里改了通知或提醒设置，其他页面也跟着更新
   window.addEventListener('storage', ev => {
-    if (ev.key === SIDE_KEY) side = load();
-    else if (ev.key !== REM_KEY) return;
+    if (ev.key !== SIDE_KEY) return;
+    side = load();
     render();
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
