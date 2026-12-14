@@ -162,7 +162,14 @@
       const s = src[i] && typeof src[i] === 'object' ? src[i] : {};
       if (Array.isArray(s.holidayHist)) setHol(job, s.holidayHist);
     });
-    return { jobs };
+    // 「怎么分」那一块填的预计工作量：每种工作有工作的那几周每周多少（小时 / 份）、一年几周；没填过的种类不存
+    const plan = {};
+    const rp = raw && raw.plan && typeof raw.plan === 'object' ? raw.plan : {};
+    for (const k of Object.keys(TYPES)) {
+      const v = rp[k];
+      if (v && typeof v === 'object') plan[k] = { per: num(v.per, TYPES[k].unit === 'h' ? 168 : 100000), weeks: Math.round(num(v.weeks, 53)) };
+    }
+    return { jobs, plan };
   }
 
   let settings = clean(A.tax);
@@ -181,7 +188,7 @@
   const priorOf = (job, year) => job.prior[year] || { gross: 0, tax: 0, prsi: 0 };
 
   // sel：每张卡片选的那一期（存那一期里的一天；空的表示今天所在的那一期）。edit：正在调整日期的那一张
-  const ui = { sel: JOB_DEFAULTS.map(() => null), edit: null, year: thisYear(), detailOpen: false, settingsOpen: false };
+  const ui = { sel: JOB_DEFAULTS.map(() => null), edit: null, year: thisYear(), detailOpen: false, settingsOpen: false, adviceOpen: false };
 
   /* ================= 税 ================= */
   // 所得税：rate band 以内 20%，以上 40%，减去 tax credits（不会少于 0）
@@ -686,6 +693,220 @@
       t('tax.sumStd', { year: R.year, credit: money(R.credit), band: money(R.band) });
   }
 
+  /* ================= 怎么分：tax credits 和 rate band ================= */
+  // 按每种工作预计每周干多少、一年几周，建议两个雇主各分多少 tax credits 和 rate band：
+  // · 分配只改变每一期工资里先扣多少，全年该交的税按全年总收入算，过了年多退少补。
+  // · 一个雇主「一分不扣」要的：Week 1 是有工资的那一期税前 × 一年期数（rate band），再乘 20%（credits）；
+  //   Cumulative 是全年从它那里拿的税前（再乘 20%）。
+  // · credits 够：各自给足，剩下的按需要的比例分作余量。不够：Week 1 下没发工资的期分到的 credits 用不上，
+  //   先填满一年里有工资的期占比高的那个（UCD 大半年都有工资，Unijobs 只有考试那几周），剩下的给另一个；
+  //   用得上的程度一样（例如都是 Cumulative）就按需要的比例分。
+  // · rate band 够：各自给足，剩下的按比例分，哪一期都不按 40% 扣；不够就按比例分。
+  // 没有预计工作的雇主先不分。取整：credits 到 €10、rate band 到 €100，最后一个拿剩下的，合计不变
+  const yearAgo = () => { const td = today(); return ymd(new Date(td.getFullYear() - 1, td.getMonth(), td.getDate())); };
+  // 过去一年的记录：每种工作有几周干过、这几周平均每周多少
+  function planHistory() {
+    const weeks = {};
+    for (const k of Object.keys(TYPES)) weeks[k] = new Map();
+    for (const e of A.between(yearAgo(), ymd(today()))) {
+      const w = weekOf(e.date);
+      weeks[e.type].set(w, (weeks[e.type].get(w) || 0) + A.qtyOf(e));
+    }
+    const out = {};
+    for (const [k, m] of Object.entries(weeks)) {
+      const sum = [...m.values()].reduce((a, b) => a + b, 0);
+      out[k] = { per: m.size ? Math.round((sum / m.size) * 10) / 10 : 0, weeks: m.size };
+    }
+    return out;
+  }
+  const planOf = (k, hist) => settings.plan[k] || hist[k];
+  const typeYear = (k, job, pl) => pl.per * pl.weeks * (A.settings.rates[k] || 0) * (1 + holidayAt(job, ymd(today())) / 100);
+
+  function advise() {
+    const hist = planHistory();
+    const R = ratesFor(thisYear());
+    const credit = settings.jobs.reduce((s, j) => s + j.credit, 0) || R.credit;
+    const band = settings.jobs.reduce((s, j) => s + j.band, 0) || R.band;
+    const emps = settings.jobs.map((job, i) => {
+      const P = PER[job.freq];
+      let annual = 0, wk = 0;
+      const work = [];
+      for (const k of job.types) {
+        const pl = planOf(k, hist);
+        if (!(pl.per > 0 && pl.weeks > 0)) continue;
+        annual += typeYear(k, job, pl);
+        wk = Math.max(wk, pl.weeks);
+        work.push({ k, ...pl });
+      }
+      const n = !annual ? 0 : job.freq === 'week' ? Math.min(52, wk) : Math.min(12, Math.ceil((wk * 12) / 52));
+      const pp = n ? annual / n : 0;           // 有工资的那几期，平均每期税前
+      const cum = job.basis === 'cum';
+      return {
+        job, i, P, n, pp, annual, work, active: annual > 0, cum,
+        eff: cum ? 1 : n / P,                  // 分到的 credits 有多少能用上
+        needC: cum ? 0.2 * annual : 0.2 * pp * P,
+        needB: cum ? annual : pp * P,
+        recC: 0, recB: 0,
+      };
+    });
+    const act = emps.filter(e => e.active).sort((a, b) => b.eff - a.eff);
+    const needC = act.reduce((s, e) => s + e.needC, 0);
+    const needB = act.reduce((s, e) => s + e.needB, 0);
+    const cShort = needC > credit;
+    const greedy = cShort && act.length > 1 && act[0].eff - act[act.length - 1].eff > 1e-9;
+    if (act.length) {
+      if (!cShort) act.forEach(e => { e.recC = e.needC + (credit - needC) * (e.needC / needC); });
+      else if (!greedy) act.forEach(e => { e.recC = (credit * e.needC) / needC; });
+      else {
+        let rem = credit;
+        act.forEach(e => { e.recC = Math.min(e.needC, rem); rem -= e.recC; });
+      }
+      act.forEach(e => { e.recB = needB <= band ? e.needB + (band - needB) * (e.needB / needB) : (band * e.needB) / needB; });
+      // 取整：前面的往上取整（先填满的那个一定够），最后一个拿剩下的
+      let cLeft = credit, bLeft = band;
+      act.forEach((e, k) => {
+        if (k === act.length - 1) { e.recC = cLeft; e.recB = bLeft; return; }
+        e.recC = Math.min(cLeft, greedy ? Math.ceil(e.recC / 10) * 10 : Math.round(e.recC / 10) * 10);
+        e.recB = Math.min(bLeft, Math.round(e.recB / 100) * 100);
+        cLeft -= e.recC;
+        bLeft -= e.recB;
+      });
+    }
+    // 一年里工资里预计扣多少所得税：Week 1 每一期单独算；Cumulative 按全年算
+    const withheld = (e, C, B) => (!e.active ? 0
+      : e.cum ? incomeTax(e.annual, B, C) : e.n * incomeTax(e.pp, B / e.P, C / e.P));
+    emps.forEach(e => { e.wRec = round2(withheld(e, e.recC, e.recB)); e.wCur = round2(withheld(e, e.job.credit, e.job.band)); });
+    const total = act.reduce((s, e) => s + e.annual, 0);
+    return {
+      emps, act, hist, R, credit, band, needC, needB, cShort, greedy, total,
+      it: round2(incomeTax(total, band, credit)), usc: round2(uscOf(total, R)),
+      wRec: emps.reduce((s, e) => s + e.wRec, 0), wCur: emps.reduce((s, e) => s + e.wCur, 0),
+      same: emps.every(e => Math.abs(e.recC - e.job.credit) <= 20 && Math.abs(e.recB - e.job.band) <= 500),
+    };
+  }
+
+  const whole = n => money(Math.round(n)).replace(/[.,]00(?=\D*$)/, '');
+  // 预计工作量的输入框：每种工作一行（每周多少 × 一年几周），后面写这一种一年大约多少
+  function planInputsHtml(hist) {
+    return Object.keys(TYPES).map(k => {
+      const job = settings.jobs.find(j => j.types.includes(k));
+      const pl = planOf(k, hist);
+      const T = TYPES[k];
+      return `<div class="tax-plan-row t-${k}" data-plan="${k}">` +
+        `<span class="tax-plan-name"><span class="dot"></span>${esc(T.label)}` +
+        `<small>${esc(job ? jobName(job, settings.jobs.indexOf(job)) : t('tax.advNoJob'))}</small></span>` +
+        `<span class="input-unit"><input type="number" data-pk="per" min="0" step="0.5" inputmode="decimal" value="${pl.per || ''}" placeholder="0"` +
+        ` aria-label="${esc(t(T.unit === 'h' ? 'tax.advHoursWk' : 'tax.advItemsWk'))} · ${esc(T.label)}"><span class="unit">${esc(t(T.unit === 'h' ? 'tax.advHoursWk' : 'tax.advItemsWk'))}</span></span>` +
+        `<span class="tax-plan-x" aria-hidden="true">×</span>` +
+        `<span class="input-unit"><input type="number" data-pk="weeks" min="0" max="53" step="1" inputmode="numeric" value="${pl.weeks || ''}" placeholder="0"` +
+        ` aria-label="${esc(t('tax.advWeeksYr'))} · ${esc(T.label)}"><span class="unit">${esc(t('tax.advWeeksYr'))}</span></span>` +
+        `<span class="tax-plan-sum num" data-plan-sum></span></div>`;
+    }).join('') +
+      `<p class="hint tax-plan-hint">${esc(t('tax.advFromHist'))} <button type="button" class="link" data-tx="advHist">${esc(t('tax.advHist'))}</button></p>`;
+  }
+
+  function adviceOutHtml(a) {
+    if (!a.act.length) return `<p class="hint">${esc(t('tax.advEmpty'))}</p>`;
+    const cols = a.emps.filter(e => e.job.types.length);
+    const per = e => t(e.job.freq === 'week' ? 'tax.advPerWeek' : 'tax.advPerMonth');
+    const periods = e => t(e.job.freq === 'week' ? 'tax.advNWeeks' : 'tax.advNMonths', { n: e.n });
+    const pair = (c, b) => `${whole(c)} / ${whole(b)}`;
+    const row = (key, f, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${esc(t(key))}</th>` +
+      cols.map(e => `<td class="r num">${esc(e.active || key === 'tax.advNow' || key === 'tax.advRec' ? f(e) : '—')}</td>`).join('') + `</tr>`;
+    const table = `<div class="table-wrap"><table class="table tax-adv-table"><thead><tr><th></th>` +
+      cols.map(e => `<th class="r">${esc(jobName(e.job, e.i))}</th>`).join('') + `</tr></thead><tbody>` +
+      row('tax.advPay', e => t('tax.advPayV', { pay: money(e.pp), per: per(e) })) +
+      row('tax.advPeriods', periods) +
+      row('tax.advNeed', e => pair(e.needC, e.needB)) +
+      row('tax.advRec', e => pair(e.recC, e.recB), 'tax-adv-rec') +
+      row('tax.advNow', e => pair(e.job.credit, e.job.band)) +
+      row('tax.advWith', e => `${money(e.wRec)} / ${money(e.wCur)}`) +
+      `</tbody></table></div>`;
+
+    // 原因
+    const name = e => jobName(e.job, e.i);
+    const workText = e => e.work.map(w => t('tax.advWork', {
+      type: TYPES[w.k].label, qty: A.fmtQty(w.k, w.per), weeks: w.weeks,
+    })).join(t('tax.advJoin'));
+    const reasons = [];
+    reasons.push(t('tax.advR0', {
+      total: whole(a.total), it: money(a.it),
+      usc: a.usc > 0 ? t('tax.advUsc', { usc: money(a.usc) }) : t('tax.advUscFree', { free: whole(a.R.uscFree) }),
+    }));
+    for (const e of a.act) {
+      reasons.push(e.cum
+        ? t('tax.advRCum', { name: name(e), work: workText(e), annual: whole(e.annual), credit: whole(e.needC), band: whole(e.needB) })
+        : t('tax.advRW1', { name: name(e), work: workText(e), periods: periods(e), per: per(e), pay: money(e.pp), credit: whole(e.needC), band: whole(e.needB) }));
+    }
+    for (const e of a.emps) if (e.job.types.length && !e.active) reasons.push(t('tax.advRIdle', { name: name(e) }));
+    if (!a.cShort) {
+      reasons.push(t('tax.advRCOk', { total: whole(a.credit), need: whole(a.needC), spare: whole(a.credit - a.needC) }));
+    } else if (a.greedy) {
+      const [first, ...rest] = a.act;
+      const second = rest[rest.length - 1];
+      reasons.push(t('tax.advRCGreedy', {
+        total: whole(a.credit), need: whole(a.needC), first: name(first), second: name(second),
+        share1: pct(first.eff), share2: pct(second.eff), fill: whole(first.recC), rest: whole(a.credit - first.recC),
+      }));
+    } else if (a.act.length > 1) {
+      reasons.push(t('tax.advRCProp', { total: whole(a.credit), need: whole(a.needC) }));
+    } else {
+      reasons.push(t('tax.advRCOne', { total: whole(a.credit), need: whole(a.needC), name: name(a.act[0]) }));
+    }
+    reasons.push(t(a.needB <= a.band ? 'tax.advRBOk' : 'tax.advRBShort', { total: whole(a.band), need: whole(a.needB) }));
+    const refund = round2(a.wRec - a.it);
+    reasons.push(refund >= 0
+      ? t('tax.advRRes', { rec: money(a.wRec), cur: money(a.wCur), it: money(a.it), refund: money(refund) })
+      : t('tax.advRResOwe', { rec: money(a.wRec), cur: money(a.wCur), it: money(a.it), owe: money(-refund) }));
+    if (a.same) reasons.push(t('tax.advRSame'));
+    const w1 = a.act.filter(e => !e.cum);
+    if (w1.length) reasons.push(t('tax.advRBasis', { names: w1.map(name).join(t('tax.advJoin')) }));
+    reasons.push(t('tax.advRPrsi'));
+    reasons.push(t('tax.advRHow', { year: thisYear() }));
+
+    return table + `<ul class="tax-adv-why">${reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` +
+      `<div class="tax-adv-actions"><button type="button" class="btn btn-sm" data-tx="advApply"${a.same ? ' disabled' : ''}>${esc(t('tax.advApply'))}</button></div>`;
+  }
+
+  // 重画建议（输入框没在用时也重建，免得默认值跟不上新记录）
+  function renderAdvice() {
+    const plan = $('[data-tax-plan]', box), out = $('[data-tax-advice-out]', box);
+    if (!plan || !out) return;
+    const a = advise();
+    if (!plan.contains(document.activeElement)) plan.innerHTML = planInputsHtml(a.hist);
+    for (const row of $$('[data-plan]', plan)) {
+      const k = row.dataset.plan;
+      const job = settings.jobs.find(j => j.types.includes(k));
+      const pl = planOf(k, a.hist);
+      const y = job && pl.per > 0 && pl.weeks > 0 ? typeYear(k, job, pl) : 0;
+      $('[data-plan-sum]', row).textContent = y ? t('tax.advYear', { amount: whole(y) }) : '';
+    }
+    out.innerHTML = adviceOutHtml(a);
+  }
+
+  const adviceHtml = () => `<details class="tax-advice"${ui.adviceOpen ? ' open' : ''}><summary>${esc(t('tax.advTitle'))}</summary>` +
+    `<p class="hint">${esc(t('tax.advIntro'))}</p><div class="tax-plan" data-tax-plan></div><div data-tax-advice-out></div></details>`;
+
+  // 「用这个分法」：把上面设置里两个雇主的 credits 和 rate band 换成建议的（先问一下）
+  async function applyAdvice() {
+    const a = advise();
+    if (!a.act.length) return;
+    const list = a.emps.filter(e => e.job.types.length)
+      .map(e => t('tax.advApplyItem', { name: jobName(e.job, e.i), credit: whole(e.recC), band: whole(e.recB) })).join(t('tax.advJoin'));
+    const ok = await A.ask({ title: t('tax.advApply'), text: t('tax.advApplyAsk', { list }), ok: t('tax.advApply') });
+    if (!ok) return;
+    for (const e of a.emps) {
+      settings.jobs[e.i].credit = e.recC;
+      settings.jobs[e.i].band = e.recB;
+    }
+    save();
+    const el = $('[data-tax-settings]', box);
+    if (el) el.innerHTML = settingsHtml();
+    builtSettings = sigOf(settings);
+    renderResults();
+    A.toast(t('tax.advApplied'));
+  }
+
   /* ================= 重画 ================= */
   let builtFor = '', builtSettings = '';
   const sigOf = v => JSON.stringify(v);
@@ -694,7 +915,7 @@
     box.innerHTML = `<div class="card tax-card">` +
       `<div class="tax-head"><h2>${esc(t('tax.title'))}</h2><p class="hint">${esc(t('tax.intro'))}</p></div>` +
       `<div class="tax-emps" data-tax-emps></div><div class="tax-year" data-tax-year></div>` +
-      `<div data-tax-settings>${settingsHtml()}</div></div>`;
+      `<div data-tax-advice>${adviceHtml()}</div><div data-tax-settings>${settingsHtml()}</div></div>`;
     builtSettings = sigOf(settings);
   }
 
@@ -721,6 +942,7 @@
       : `<p class="hint">${esc(f && !model.some(m => m.job.types.includes(f)) ? t('tax.noneFor', { type: TYPES[f].label }) : t('tax.noTypes'))}</p>`;
     $('[data-tax-year]', box).innerHTML = yearHtml(model, visible.map(m => m.i));
     updateSettingsBits();
+    renderAdvice();
     restoreFocus(focus);
   }
 
@@ -831,6 +1053,16 @@
       if (input) { input.value = settings.jobs[j].holiday || ''; input.focus(); }
       return;
     }
+    if (tx === 'advHist') {
+      settings.plan = {};
+      save();
+      builtSettings = sigOf(settings);
+      const plan = $('[data-tax-plan]', box);
+      if (plan) plan.innerHTML = '';
+      renderAdvice();
+      return;
+    }
+    if (tx === 'advApply') { await applyAdvice(); return; }
     if (tx === 'resetAll') {
       const j = Number(el.closest('[data-job]').dataset.job);
       const ok = await A.ask({
@@ -918,6 +1150,17 @@
 
   box.addEventListener('input', ev => {
     const el = ev.target;
+    if (el.dataset.pk) {
+      const row = el.closest('[data-plan]');
+      settings.plan[row.dataset.plan] = {
+        per: num($('[data-pk="per"]', row).value, TYPES[row.dataset.plan].unit === 'h' ? 168 : 100000),
+        weeks: Math.round(num($('[data-pk="weeks"]', row).value, 53)),
+      };
+      save();
+      builtSettings = sigOf(settings);
+      renderAdvice();
+      return;
+    }
     if (el.dataset.tx === 'from' || el.dataset.tx === 'to') {
       if (ui.edit) ui.edit[el.dataset.tx] = el.value;
       const w = $('[data-tx-weeks]', box);
@@ -933,6 +1176,7 @@
   box.addEventListener('toggle', ev => {
     if (ev.target.classList.contains('tax-settings')) ui.settingsOpen = ev.target.open;
     else if (ev.target.classList.contains('tax-detail')) ui.detailOpen = ev.target.open;
+    else if (ev.target.classList.contains('tax-advice')) ui.adviceOpen = ev.target.open;
   }, true);
 
   // 给别的文件用的只读接口（申报建议等）：整理过的设置副本，算结算期和税的几个函数；
