@@ -998,6 +998,10 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 .field-label em.req { color: var(--accent-ink); font-weight: 600; }
 .select-wrap:has(select:disabled) { opacity: .45; }
 .select-wrap select:disabled { cursor: not-allowed; }
+/* 添加工作：结束时间不晚于开始时间时，结束时间框标红，时间那一行下面紧跟一句提示 */
+.input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--danger); }
+.input[aria-invalid="true"]:focus { box-shadow: inset 0 0 0 1px var(--danger), 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
+.field-error { margin: -8px 0 0; font-size: 12.5px; color: var(--danger); }
 /* 提醒声音（sound.js）：「试听」和旁边的下拉框一样高；选了「不响」时变淡 */
 .snd-controls .btn { height: 34px; }
 .snd-controls .btn:disabled { opacity: .45; cursor: not-allowed; }

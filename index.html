@@ -479,9 +479,11 @@
           </label>
           <label class="field">
             <span class="field-label"><span data-i18n="entry.end"></span> <em class="time-optional" data-i18n="entry.optional" hidden></em></span>
-            <input class="input" type="time" name="end">
+            <input class="input" type="time" name="end" aria-describedby="time-error">
           </label>
         </div>
+        <!-- 结束时间不晚于开始时间：离开时间框就提示（app.js 的 timesBad / showTimeError） -->
+        <p class="field-error" id="time-error" data-i18n="err.time" role="alert" hidden></p>
 
         <label class="field">
           <span class="field-label" data-i18n="entry.note"></span>

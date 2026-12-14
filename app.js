@@ -1475,6 +1475,7 @@
     $('#repeat-field').hidden = !!e;
     $('#entry-delete').hidden = !e;
     $('#entry-error').hidden = true;
+    showTimeError(false);
     fillList('note', 'note-list');
     fillList('location', 'location-list');
     refreshDialogText();
@@ -1529,6 +1530,22 @@
       : `<span>${esc(t(isItem ? 'prev.hintItems' : 'prev.hintHours'))}</span>`;
   }
 
+  // 结束时间要晚于开始时间。离开起止时间框时就检查（打字打到一半不提示），不对就把结束时间框标红、下面提示一句；
+  // 改对了马上收起。保存时再查一次
+  function timesBad() {
+    const f = form.elements;
+    return isTime(f.start.value) && isTime(f.end.value) && toMin(f.end.value) <= toMin(f.start.value);
+  }
+  function showTimeError(on) {
+    const end = form.elements.end;
+    if (on) end.setAttribute('aria-invalid', 'true'); else end.removeAttribute('aria-invalid');
+    $('#time-error').hidden = !on;
+  }
+  form.addEventListener('focusout', ev => {
+    const f = form.elements;
+    if (ev.target === f.start || ev.target === f.end) showTimeError(timesBad());
+  });
+
   form.addEventListener('input', ev => {
     const f = form.elements;
     const target = ev.target;
@@ -1537,6 +1554,7 @@
       const minutes = toMin(f.end.value) - toMin(f.start.value);
       if (minutes > 0) f.hours.value = round2(minutes / 60);
     }
+    if ((target === f.start || target === f.end) && !timesBad()) showTimeError(false);
     if (target === f.weight) { weightAuto = false; showWeightNote(); }
     if (target === f.repeatEvery) repeatPicked = true;
     if (target.name === 'type' && loadedRate.value !== '') {
@@ -1558,7 +1576,8 @@
     if (!isDate(f.date.value)) return fail('err.date');
     const start = isTime(f.start.value) ? f.start.value : '';
     const end = isTime(f.end.value) ? f.end.value : '';
-    if (start && end && toMin(end) <= toMin(start)) return fail('err.time');
+    // 提示就在时间那一行下面，不在表单底部重复
+    if (timesBad()) { showTimeError(true); f.end.focus(); return undefined; }
 
     const entry = {
       id: editingId || uid(),
