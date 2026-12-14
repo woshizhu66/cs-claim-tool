@@ -236,6 +236,20 @@
     oldTicks: 'この機能ができる前に付けたチェックには日付がありません。仕事の日付がこの給与期間内のものだけ、この期間の申請済みに数えます。',
     honest: '後で申請するのは、提出を遅らせるだけです。申請には必ず実際の勤務日を書き、雇用主の申請締め切りにも遅れないようにしましょう。',
     usc: 'USC は含みません。金額は税引き前で、「{settings}」の設定どおり holiday pay を含みます。',
+    finalHead: '還付がすべて戻った後（年明け）で比べると',
+    colRec: 'おすすめ通り',
+    rowTax: '所得税（年間）',
+    rowUsc: 'USC（年間）',
+    rowFinal: '最終的な手取り',
+    finalSame: '最終的には同じです。おすすめ通りにしても、お金を受け取る時期が変わるだけです。',
+    finalMore: 'おすすめ通りにすると、最終的に {diff} 多く受け取れます。',
+    finalLess: 'おすすめ通りにすると、最終的には {diff} 少なくなります。',
+    r40: '{way}：{year} 年はこの給与のうち {amount} が rate band を超えるため、40% で課税されます。',
+    rTaxed: '{way}：{year} 年の収入が tax credits でまかなえる {free} を超えるため、この給与のうち {amount} に 20% の税がかかります。',
+    rCredit: '{way}：{year} 年の tax credits が {amount} 使われずに残ります。credits は別の年に回せません。',
+    rUsc: '{way}：{year} 年の総収入が {free} を超えるため、その年の収入すべてに USC がかかります。',
+    rYear: 'おすすめ通りにすると、残りの {n} 件は {year} 年に支払われるので、{year} 年の収入になります。',
+    finalNote: '申請待ちの給与だけを計算しています。所得税と USC は、カレンダーにあるその年のすべての仕事（他の雇用主の分も含む）と、設定の tax credits・rate band から年間で計算します。以後の年は、カレンダーにすでに入っている仕事だけを数えます。Week 1 で多く引かれた所得税は年明けにすべて戻りますが、PRSI は戻りません。',
   });
 
   add('ko', {
@@ -275,6 +289,20 @@
     oldTicks: '이 제안 기능이 생기기 전에 한 표시에는 날짜가 없습니다. 업무 날짜가 이번 급여 기간에 있는 것만 이번 기간에 신청한 것으로 셉니다.',
     honest: '나중에 신청한다는 것은 제출을 늦춘다는 뜻일 뿐입니다. 신청서에는 항상 실제 근무 날짜를 적고, 고용주의 신청 마감을 놓치지 마세요.',
     usc: 'USC는 포함되지 않습니다. 금액은 세전이며, "{settings}"에서 설정한 대로 holiday pay를 포함합니다.',
+    finalHead: '모든 환급을 받은 뒤(연말 이후) 비교',
+    colRec: '제안대로',
+    rowTax: '소득세 (연간)',
+    rowUsc: 'USC (연간)',
+    rowFinal: '최종 실수령',
+    finalSame: '결국 똑같습니다. 제안대로 하면 돈을 받는 시기만 달라집니다.',
+    finalMore: '제안대로 하면 최종적으로 {diff} 더 받습니다.',
+    finalLess: '제안대로 하면 최종적으로 오히려 {diff} 덜 받습니다.',
+    r40: '{way}: {year}년에 이 급여 중 rate band를 넘는 부분({amount})은 40%로 과세됩니다.',
+    rTaxed: '{way}: {year}년 소득이 tax credits로 상쇄되는 한도({free})를 넘어서, 이 급여 중 일부({amount})가 20%로 과세됩니다.',
+    rCredit: '{way}: {year}년 tax credits 중 일부({amount})가 쓰이지 않고 남습니다. credits는 다른 해로 옮길 수 없습니다.',
+    rUsc: '{way}: {year}년 총소득이 기준액({free})을 넘어서 그해 소득 전체에 USC가 부과됩니다.',
+    rYear: '제안대로 하면 나머지 {n}건은 {year}년에 지급되므로 {year}년 소득으로 계산됩니다.',
+    finalNote: '신청을 기다리는 급여만 계산합니다. 소득세와 USC는 캘린더에 있는 그해의 모든 업무(다른 고용주 포함)와 설정의 tax credits, rate band로 연간 기준으로 계산합니다. 이후 연도는 캘린더에 이미 있는 업무만 셉니다. Week 1로 더 떼인 소득세는 연말이 지나면 모두 돌려받지만 PRSI는 돌려받지 못합니다.',
   });
 
   add('vi', {
@@ -314,6 +342,20 @@
     oldTicks: 'Các dấu đánh trước khi có gợi ý này không có ngày. Chúng chỉ được tính vào kỳ lương này nếu chính công việc nằm trong kỳ này.',
     honest: 'Kê khai sau chỉ có nghĩa là nộp muộn hơn. Luôn ghi đúng ngày làm việc thực tế khi kê khai, và đừng bỏ lỡ hạn kê khai của chủ lao động.',
     usc: 'Chưa tính USC. Số tiền là trước thuế, gồm cả holiday pay, theo thiết lập trong “{settings}”.',
+    finalHead: 'Sau khi nhận lại mọi khoản hoàn (khi hết năm)',
+    colRec: 'Theo gợi ý',
+    rowTax: 'Thuế thu nhập (cả năm)',
+    rowUsc: 'USC (cả năm)',
+    rowFinal: 'Thực nhận cuối cùng',
+    finalSame: 'Cuối cùng như nhau: theo gợi ý chỉ thay đổi thời điểm bạn nhận tiền.',
+    finalMore: 'Theo gợi ý, cuối cùng bạn được thêm hẳn {diff}.',
+    finalLess: 'Theo gợi ý, cuối cùng bạn lại nhận ít hơn {diff}.',
+    r40: '{way}: trong năm {year}, {amount} của khoản lương này vượt rate band, nên bị đánh thuế 40%.',
+    rTaxed: '{way}: thu nhập năm {year} vượt mức {free} mà tax credits bù được, nên {amount} của khoản lương này bị đánh thuế 20%.',
+    rCredit: '{way}: {amount} tax credits của năm {year} không được dùng đến, và credits không chuyển sang năm khác được.',
+    rUsc: '{way}: tổng thu nhập năm {year} vượt {free}, nên toàn bộ thu nhập năm đó phải đóng USC.',
+    rYear: 'Theo gợi ý, {n} mục còn lại được trả trong năm {year}, nên tính là thu nhập năm {year}.',
+    finalNote: 'Chỉ tính phần lương đang chờ kê khai. Thuế thu nhập và USC được tính cho cả năm từ mọi công việc trong lịch (mọi chủ lao động) cùng tax credits và rate band trong phần cài đặt. Các năm sau chỉ tính công việc đã có trong lịch. Thuế thu nhập bị trừ thừa theo Week 1 sẽ được hoàn lại hết sau khi hết năm; PRSI thì không.',
   });
 
   add('th', {
@@ -353,6 +395,20 @@
     oldTicks: 'เครื่องหมายที่ทำก่อนมีคำแนะนำนี้จะไม่มีวันที่ และจะนับในงวดค่าจ้างนี้ก็ต่อเมื่อตัวงานอยู่ในงวดนี้',
     honest: 'เบิกทีหลังหมายถึงส่งทีหลังเท่านั้น ใส่วันที่ทำงานจริงในการเบิกเสมอ และอย่าพลาดกำหนดส่งการเบิกของนายจ้าง',
     usc: 'ไม่ได้รวม USC จำนวนเงินเป็นยอดก่อนหักภาษี รวม holiday pay ตามที่ตั้งไว้ใน “{settings}”',
+    finalHead: 'เมื่อได้เงินคืนครบทุกอย่างแล้ว (หลังสิ้นปี)',
+    colRec: 'ตามคำแนะนำ',
+    rowTax: 'ภาษีเงินได้ (ทั้งปี)',
+    rowUsc: 'USC (ทั้งปี)',
+    rowFinal: 'รับสุทธิสุดท้าย',
+    finalSame: 'สุดท้ายได้เท่ากัน: ทำตามคำแนะนำแค่เปลี่ยนเวลาที่ได้รับเงิน',
+    finalMore: 'ทำตามคำแนะนำแล้ว สุดท้ายได้มากขึ้นจริง {diff}',
+    finalLess: 'ทำตามคำแนะนำแล้ว สุดท้ายกลับได้น้อยลง {diff}',
+    r40: '{way}: ในปี {year} ค่าจ้างส่วนนี้ {amount} เกิน rate band จึงเสียภาษี 40%',
+    rTaxed: '{way}: รายได้ปี {year} เกิน {free} ที่ tax credits ครอบคลุม ค่าจ้างส่วนนี้ {amount} จึงเสียภาษี 20%',
+    rCredit: '{way}: tax credits ของปี {year} เหลือไม่ได้ใช้ {amount} และ credits ย้ายไปปีอื่นไม่ได้',
+    rUsc: '{way}: รายได้รวมปี {year} เกิน {free} จึงต้องเสีย USC จากรายได้ทั้งหมดของปีนั้น',
+    rYear: 'ถ้าทำตามคำแนะนำ อีก {n} รายการจะได้รับเงินในปี {year} จึงนับเป็นรายได้ปี {year}',
+    finalNote: 'คิดเฉพาะค่าจ้างที่รอเบิก ภาษีเงินได้และ USC คิดทั้งปีจากงานทั้งหมดในปฏิทิน (ทุกนายจ้าง) กับ tax credits และ rate band ในการตั้งค่า ปีต่อ ๆ ไปนับเฉพาะงานที่มีในปฏิทินแล้ว ภาษีเงินได้ที่ถูกหักเกินภายใต้ Week 1 จะได้คืนทั้งหมดหลังสิ้นปี แต่ PRSI ไม่ได้คืน',
   });
 
   add('id', {
@@ -392,6 +448,20 @@
     oldTicks: 'Centang yang dibuat sebelum fitur saran ini ada tidak punya tanggal. Centang itu dihitung di periode gaji ini hanya jika pekerjaannya sendiri ada di periode ini.',
     honest: 'Mengklaim belakangan hanya berarti mengirim belakangan. Selalu cantumkan tanggal kerja yang sebenarnya di klaim, dan jangan lewatkan tenggat klaim pemberi kerja.',
     usc: 'USC tidak termasuk. Jumlahnya bruto, termasuk holiday pay, sesuai pengaturan di “{settings}”.',
+    finalHead: 'Setelah semua pengembalian diterima (setelah tahun berakhir)',
+    colRec: 'Sesuai saran',
+    rowTax: 'Pajak penghasilan (setahun)',
+    rowUsc: 'USC (setahun)',
+    rowFinal: 'Bersih pada akhirnya',
+    finalSame: 'Hasil akhirnya sama: saran ini hanya mengubah kapan Anda menerima uangnya.',
+    finalMore: 'Dengan saran ini, pada akhirnya Anda benar-benar mendapat {diff} lebih banyak.',
+    finalLess: 'Dengan saran ini, pada akhirnya Anda malah mendapat {diff} lebih sedikit.',
+    r40: '{way}: pada tahun {year}, {amount} dari gaji ini melewati rate band, jadi dikenai pajak 40%.',
+    rTaxed: '{way}: penghasilan tahun {year} melewati {free} yang ditanggung tax credits, jadi {amount} dari gaji ini dikenai pajak 20%.',
+    rCredit: '{way}: tax credits tahun {year} sebesar {amount} tidak terpakai, dan credits tidak bisa dipindah ke tahun lain.',
+    rUsc: '{way}: total penghasilan tahun {year} melewati {free}, jadi USC dikenakan atas seluruh penghasilan tahun itu.',
+    rYear: 'Dengan saran ini, {n} entri lainnya dibayar pada tahun {year}, jadi dihitung sebagai penghasilan tahun {year}.',
+    finalNote: 'Hanya menghitung gaji yang menunggu diklaim. Pajak penghasilan dan USC dihitung untuk setahun penuh dari semua pekerjaan di kalender (semua pemberi kerja) serta tax credits dan rate band di pengaturan. Tahun-tahun berikutnya hanya menghitung pekerjaan yang sudah ada di kalender. Pajak penghasilan yang terpotong lebih di Week 1 semuanya kembali setelah tahun berakhir; PRSI tidak.',
   });
 
   add('ms', {
@@ -431,6 +501,20 @@
     oldTicks: 'Tanda yang dibuat sebelum cadangan ini wujud tiada tarikh. Ia dikira dalam tempoh gaji ini hanya jika kerja itu sendiri dalam tempoh ini.',
     honest: 'Menuntut kemudian hanya bermaksud menghantar kemudian. Sentiasa isi tarikh kerja sebenar dalam tuntutan, dan jangan terlepas tarikh akhir tuntutan majikan.',
     usc: 'USC tidak termasuk. Jumlah ialah kasar, termasuk holiday pay, seperti yang ditetapkan di bawah “{settings}”.',
+    finalHead: 'Selepas semua bayaran balik diterima (selepas tahun berakhir)',
+    colRec: 'Ikut cadangan',
+    rowTax: 'Cukai pendapatan (setahun)',
+    rowUsc: 'USC (setahun)',
+    rowFinal: 'Bersih akhirnya',
+    finalSame: 'Akhirnya sama sahaja: cadangan ini cuma mengubah bila anda menerima wang.',
+    finalMore: 'Dengan cadangan ini, akhirnya anda benar-benar mendapat {diff} lebih banyak.',
+    finalLess: 'Dengan cadangan ini, akhirnya anda mendapat {diff} lebih sedikit.',
+    r40: '{way}: pada tahun {year}, {amount} daripada gaji ini melebihi rate band, jadi dicukai 40%.',
+    rTaxed: '{way}: pendapatan tahun {year} melebihi {free} yang ditampung oleh tax credits, jadi {amount} daripada gaji ini dicukai 20%.',
+    rCredit: '{way}: tax credits tahun {year} sebanyak {amount} tidak digunakan, dan credits tidak boleh dipindah ke tahun lain.',
+    rUsc: '{way}: jumlah pendapatan tahun {year} melebihi {free}, jadi USC dikenakan atas semua pendapatan tahun itu.',
+    rYear: 'Dengan cadangan ini, {n} entri lagi dibayar pada tahun {year}, jadi dikira sebagai pendapatan tahun {year}.',
+    finalNote: 'Hanya mengira gaji yang menunggu untuk dituntut. Cukai pendapatan dan USC dikira untuk setahun penuh daripada semua kerja dalam kalendar (semua majikan) serta tax credits dan rate band dalam tetapan. Tahun-tahun berikutnya hanya mengira kerja yang sudah ada dalam kalendar. Cukai pendapatan yang terlebih potong di bawah Week 1 semuanya dipulangkan selepas tahun berakhir; PRSI tidak.',
   });
 
   add('fil', {
@@ -470,6 +554,20 @@
     oldTicks: 'Walang petsa ang mga markang ginawa bago nagkaroon ng mungkahing ito. Ibinibilang lang ang mga ito sa pay period na ito kung nasa period na ito mismo ang trabaho.',
     honest: 'Ang pag-claim nang mas huli ay pag-submit lang nang mas huli. Laging ilagay ang totoong petsa ng trabaho sa claim, at huwag lampasan ang claim deadline ng employer.',
     usc: 'Hindi kasama ang USC. Gross ang mga halaga, kasama ang holiday pay, ayon sa nakatakda sa “{settings}”.',
+    finalHead: 'Kapag naibalik na ang lahat ng refund (pagkatapos ng taon)',
+    colRec: 'Ayon sa mungkahi',
+    rowTax: 'Income tax (buong taon)',
+    rowUsc: 'USC (buong taon)',
+    rowFinal: 'Huling net na matatanggap',
+    finalSame: 'Pareho lang sa huli: binabago lang ng mungkahi kung kailan mo matatanggap ang pera.',
+    finalMore: 'Sa mungkahi, mas malaki nang {diff} ang matatanggap mo sa huli.',
+    finalLess: 'Sa mungkahi, mas maliit nang {diff} ang matatanggap mo sa huli.',
+    r40: '{way}: sa {year}, {amount} ng sahod na ito ang lampas sa rate band, kaya 40% ang buwis dito.',
+    rTaxed: '{way}: lumampas ang kita sa {year} sa {free} na sakop ng iyong tax credits, kaya 20% ang buwis sa {amount} ng sahod na ito.',
+    rCredit: '{way}: {amount} na tax credits para sa {year} ang hindi nagamit, at hindi naililipat ang credits sa ibang taon.',
+    rUsc: '{way}: lumampas sa {free} ang kabuuang kita sa {year}, kaya may USC ang lahat ng kita sa taong iyon.',
+    rYear: 'Sa mungkahi, ang iba pang {n} ay babayaran sa {year}, kaya kita ito ng {year}.',
+    finalNote: 'Ang sahod lang na naghihintay ma-claim ang binibilang. Kinukuwenta ang income tax at USC para sa buong taon mula sa lahat ng trabaho sa calendar (lahat ng employer) at sa tax credits at rate band sa settings. Sa mga susunod na taon, ang trabahong nasa calendar na lang ang binibilang. Lahat ng sobrang kaltas na income tax sa Week 1 ay ibinabalik pagkatapos ng taon; ang PRSI ay hindi.',
   });
 
   add('hi', {
@@ -515,6 +613,23 @@
     oldTicks: 'इस सुझाव के आने से पहले लगाए गए निशानों पर कोई तारीख नहीं है। वे इस वेतन अवधि में तभी गिने जाते हैं जब काम खुद इसी अवधि में हुआ हो।',
     honest: 'बाद में दावा करने का मतलब बस बाद में जमा करना है। दावे पर हमेशा काम की असली तारीखें डालें, और नियोक्ता की दावे की अंतिम तिथि न चूकें।',
     usc: 'USC शामिल नहीं है। राशियाँ सकल हैं, holiday pay सहित, जैसा "{settings}" में तय है।',
+    finalHead: 'सारे रिफ़ंड वापस मिलने के बाद (साल ख़त्म होने पर)',
+    colRec: 'सुझाव के अनुसार',
+    rowTax: 'आयकर (सालाना)',
+    rowUsc: 'USC (सालाना)',
+    rowFinal: 'आख़िर में हाथ में',
+    finalSame: 'आख़िर में दोनों बराबर हैं: सुझाव से बस पैसा मिलने का समय बदलता है।',
+    finalMore: 'सुझाव मानने पर आख़िर में आपको सचमुच {diff} ज़्यादा मिलता है।',
+    finalLess: 'सुझाव मानने पर आख़िर में आपको {diff} कम मिलता है।',
+    r40: '{way}: वर्ष {year} में इस वेतन का {amount} rate band से ऊपर जाता है, इसलिए उस पर 40% कर लगता है।',
+    rTaxed: '{way}: वर्ष {year} की आय उस {free} से ज़्यादा हो जाती है जिसे आपके tax credits ढकते हैं, इसलिए इस वेतन के {amount} पर 20% कर लगता है।',
+    rCredit: '{way}: वर्ष {year} के tax credits में से {amount} इस्तेमाल नहीं होते, और credits दूसरे साल में नहीं ले जाए जा सकते।',
+    rUsc: '{way}: वर्ष {year} की कुल आय {free} से ज़्यादा हो जाती है, इसलिए उस साल की पूरी आय पर USC लगता है।',
+    rYear: {
+      one: 'सुझाव मानने पर दूसरी प्रविष्टि का भुगतान वर्ष {year} में होता है, इसलिए वह वर्ष {year} की आय गिनी जाती है।',
+      other: 'सुझाव मानने पर बाकी {n} का भुगतान वर्ष {year} में होता है, इसलिए वे वर्ष {year} की आय गिनी जाती हैं।',
+    },
+    finalNote: 'सिर्फ़ दावे के इंतज़ार वाला वेतन गिना जाता है। आयकर और USC पूरे साल के लिए कैलेंडर के सारे काम (हर नियोक्ता) और सेटिंग्स के tax credits और rate band से गिने जाते हैं। आगे के सालों में सिर्फ़ वही काम गिना जाता है जो कैलेंडर में पहले से है। Week 1 पर ज़्यादा कटा आयकर साल ख़त्म होने के बाद पूरा वापस मिलता है; PRSI नहीं।',
   });
 
   add('bn', {
@@ -560,6 +675,23 @@
     oldTicks: 'এই প্রস্তাব চালু হওয়ার আগে দেওয়া চিহ্নে কোনো তারিখ নেই। কাজটি নিজে এই বেতন-পর্বে হলে তবেই সেগুলো এই পর্বে গোনা হয়।',
     honest: 'পরে দাবি করা মানে শুধু পরে জমা দেওয়া। দাবিতে সবসময় কাজের আসল তারিখ দিন, আর নিয়োগকর্তার দাবির শেষ তারিখ মিস করবেন না।',
     usc: 'USC ধরা হয়নি। অঙ্কগুলো কর-পূর্ব, holiday pay সহ, "{settings}"-এ যেমন সেট করা আছে।',
+    finalHead: 'সব ফেরত পাওয়ার পরে (বছর শেষে)',
+    colRec: 'প্রস্তাব অনুযায়ী',
+    rowTax: 'আয়কর (বার্ষিক)',
+    rowUsc: 'USC (বার্ষিক)',
+    rowFinal: 'শেষমেশ হাতে',
+    finalSame: 'শেষে দুটোই সমান: প্রস্তাব শুধু টাকা পাওয়ার সময় বদলায়।',
+    finalMore: 'প্রস্তাব মানলে শেষে আপনি সত্যিই {diff} বেশি পান।',
+    finalLess: 'প্রস্তাব মানলে শেষে আপনি {diff} কম পান।',
+    r40: '{way}: {year} সালে এই বেতনের {amount} rate band ছাড়িয়ে যায়, তাই তাতে 40% কর লাগে।',
+    rTaxed: '{way}: {year} সালের আয় আপনার tax credits যতটা ঢাকে সেই {free} ছাড়িয়ে যায়, তাই এই বেতনের {amount} অংশে 20% কর লাগে।',
+    rCredit: '{way}: {year} সালের tax credits থেকে {amount} অব্যবহৃত থাকে, আর credits অন্য বছরে সরানো যায় না।',
+    rUsc: '{way}: {year} সালের মোট আয় {free} ছাড়িয়ে যায়, তাই সেই বছরের পুরো আয়ের ওপর USC লাগে।',
+    rYear: {
+      one: 'প্রস্তাব মানলে অন্য এন্ট্রিটির টাকা {year} সালে দেওয়া হয়, তাই সেটি {year} সালের আয় হিসেবে ধরা হয়।',
+      other: 'প্রস্তাব মানলে বাকি {n}টির টাকা {year} সালে দেওয়া হয়, তাই সেগুলো {year} সালের আয় হিসেবে ধরা হয়।',
+    },
+    finalNote: 'শুধু দাবির অপেক্ষায় থাকা বেতন গোনা হয়। আয়কর ও USC পুরো বছরের জন্য হিসাব হয় ক্যালেন্ডারের সব কাজ (সব নিয়োগকর্তা) এবং সেটিংসের tax credits ও rate band থেকে। পরের বছরগুলোতে শুধু ক্যালেন্ডারে আগে থেকে থাকা কাজই গোনা হয়। Week 1-এ বেশি কাটা আয়কর বছর শেষে পুরোটাই ফেরত আসে; PRSI আসে না।',
   });
 
   add('ta', {
@@ -605,6 +737,23 @@
     oldTicks: 'இந்தப் பரிந்துரை வருவதற்கு முன் இட்ட குறிகளுக்குத் தேதி இல்லை. வேலையே இந்தச் சம்பளக் காலத்தில் இருந்தால் மட்டுமே அவை இதில் கணக்கிடப்படும்.',
     honest: 'பின்னர் கோருவது என்றால் பின்னர் சமர்ப்பிப்பது மட்டுமே. கோரிக்கையில் எப்போதும் உண்மையான வேலைத் தேதிகளையே இடுங்கள்; முதலாளியின் கோரிக்கைக் கடைசி தேதியைத் தவறவிடாதீர்கள்.',
     usc: 'USC சேர்க்கப்படவில்லை. தொகைகள் வரிக்கு முந்தையவை, holiday pay உட்பட, "{settings}" பகுதியில் அமைத்தபடி.',
+    finalHead: 'எல்லாத் தொகைகளும் திரும்பக் கிடைத்த பிறகு (ஆண்டு முடிந்ததும்)',
+    colRec: 'பரிந்துரைப்படி',
+    rowTax: 'வருமான வரி (ஆண்டுக்கு)',
+    rowUsc: 'USC (ஆண்டுக்கு)',
+    rowFinal: 'இறுதியில் கைக்கு வருவது',
+    finalSame: 'இறுதியில் இரண்டும் ஒன்றே: பரிந்துரை பணம் கிடைக்கும் நேரத்தை மட்டுமே மாற்றுகிறது.',
+    finalMore: 'பரிந்துரைப்படி செய்தால் இறுதியில் உண்மையிலேயே {diff} அதிகம் கிடைக்கும்.',
+    finalLess: 'பரிந்துரைப்படி செய்தால் இறுதியில் {diff} குறைவாகக் கிடைக்கும்.',
+    r40: '{way}: {year} ஆம் ஆண்டில் இந்தச் சம்பளத்தில் {amount} அளவு rate band-ஐத் தாண்டுவதால், அதற்கு 40% வரி.',
+    rTaxed: '{way}: {year} ஆம் ஆண்டு வருமானம் உங்கள் tax credits ஈடுகட்டும் {free} அளவைத் தாண்டுவதால், இந்தச் சம்பளத்தில் {amount} அளவுக்கு 20% வரி.',
+    rCredit: '{way}: {year} ஆம் ஆண்டின் tax credits-இல் {amount} அளவு பயன்படாமல் போகிறது; credits-ஐ வேறு ஆண்டுக்கு மாற்ற முடியாது.',
+    rUsc: '{way}: {year} ஆம் ஆண்டின் மொத்த வருமானம் {free} அளவைத் தாண்டுவதால், அந்த ஆண்டின் முழு வருமானத்துக்கும் USC உண்டு.',
+    rYear: {
+      one: 'பரிந்துரைப்படி, மற்றொரு பதிவு {year} ஆம் ஆண்டில் செலுத்தப்படுவதால், அது {year} ஆம் ஆண்டின் வருமானமாகக் கணக்கிடப்படும்.',
+      other: 'பரிந்துரைப்படி, மீதமுள்ள {n} பதிவுகள் {year} ஆம் ஆண்டில் செலுத்தப்படுவதால், அவை {year} ஆம் ஆண்டின் வருமானமாகக் கணக்கிடப்படும்.',
+    },
+    finalNote: 'கோரக் காத்திருக்கும் சம்பளம் மட்டுமே கணக்கிடப்படுகிறது. வருமான வரியும் USC-யும் நாள்காட்டியில் உள்ள எல்லா வேலைகளையும் (எல்லா முதலாளிகளும்) அமைப்புகளில் உள்ள tax credits, rate band ஆகியவற்றையும் கொண்டு முழு ஆண்டுக்குக் கணக்கிடப்படுகின்றன. பிந்தைய ஆண்டுகளுக்கு நாள்காட்டியில் ஏற்கெனவே உள்ள வேலை மட்டுமே கணக்கில் வரும். Week 1 முறையில் கூடுதலாகப் பிடிக்கப்பட்ட வருமான வரி ஆண்டு முடிந்ததும் முழுவதும் திரும்பும்; PRSI திரும்பாது.',
   });
 
   add('si', {
@@ -650,6 +799,23 @@
     oldTicks: 'මෙම යෝජනාව එන්නට පෙර දැමූ සලකුණුවලට දිනයක් නැත. වැඩය මෙම වැටුප් කාලය තුළ වූයේ නම් පමණක් ඒවා මෙම කාලයට ගණන් වේ.',
     honest: 'පසුව ඉල්ලීම යනු පසුව ඉදිරිපත් කිරීම පමණි. ඉල්ලීමේ සැබෑ වැඩ දින සැමවිටම දමන්න, සහ සේවායෝජකයාගේ ඉල්ලීම් අවසන් දිනය මග හරින්න එපා.',
     usc: 'USC ඇතුළත් නැත. මුදල් බදු පෙර ඒවා ය, holiday pay ද ඇතුළුව, "{settings}" හි සකසා ඇති පරිදි.',
+    finalHead: 'සියලු ආපසු ගෙවීම් ලැබුණු පසු (වසර අවසානයේ)',
+    colRec: 'යෝජනාව අනුව',
+    rowTax: 'ආදායම් බද්ද (වාර්ෂික)',
+    rowUsc: 'USC (වාර්ෂික)',
+    rowFinal: 'අවසානයේ අතට',
+    finalSame: 'අවසානයේ දෙකම සමානයි: යෝජනාවෙන් වෙනස් වන්නේ මුදල් ලැබෙන කාලය පමණි.',
+    finalMore: 'යෝජනාව අනුව ගියොත් අවසානයේ ඔබට සැබවින්ම {diff}ක් වැඩිපුර ලැබේ.',
+    finalLess: 'යෝජනාව අනුව ගියොත් අවසානයේ ඔබට {diff}ක් අඩුවෙන් ලැබේ.',
+    r40: '{way}: {year} වසරේ මෙම වැටුපෙන් {amount}ක් rate band ඉක්මවන බැවින් එයට 40% බදු අය වේ.',
+    rTaxed: '{way}: {year} වසරේ ආදායම ඔබේ tax credits මගින් ආවරණය වන {free} ඉක්මවන බැවින්, මෙම වැටුපෙන් {amount}කට 20% බදු අය වේ.',
+    rCredit: '{way}: {year} වසරේ tax credits වලින් {amount}ක් භාවිත නොවී යයි; credits වෙනත් වසරකට ගෙන යා නොහැක.',
+    rUsc: '{way}: {year} වසරේ මුළු ආදායම {free} ඉක්මවන බැවින්, එම වසරේ සම්පූර්ණ ආදායමටම USC අය වේ.',
+    rYear: {
+      one: 'යෝජනාව අනුව, අනෙක් සටහන {year} වසරේ ගෙවන බැවින් එය {year} වසරේ ආදායම ලෙස ගණන් වේ.',
+      other: 'යෝජනාව අනුව, ඉතිරි සටහන් {n} {year} වසරේ ගෙවන බැවින් ඒවා {year} වසරේ ආදායම ලෙස ගණන් වේ.',
+    },
+    finalNote: 'ඉල්ලීමට බලා සිටින වැටුප පමණක් ගණන් කෙරේ. ආදායම් බද්ද සහ USC මුළු වසරටම ගණනය කරන්නේ දින දර්ශනයේ ඇති සියලු වැඩ (සියලු සේවායෝජකයන්) සහ සැකසුම්වල ඇති tax credits සහ rate band අනුව ය. පසු වසරවලට ගණන් වන්නේ දැනටමත් දින දර්ශනයේ ඇති වැඩ පමණි. Week 1 යටතේ වැඩිපුර කැපූ ආදායම් බද්ද වසර අවසන් වූ පසු සියල්ලම ආපසු ලැබේ; PRSI නොලැබේ.',
   });
 
   add('ar', {
@@ -738,6 +904,27 @@
     oldTicks: 'العلامات التي وُضعت قبل وجود هذا الاقتراح ليس لها تاريخ. تُحسب في فترة الدفع هذه فقط إذا كان العمل نفسه فيها.',
     honest: 'المطالبة لاحقًا تعني فقط التقديم لاحقًا. ضع دائمًا تواريخ العمل الحقيقية في المطالبة، ولا تفوّت الموعد النهائي لمطالبات صاحب العمل.',
     usc: 'لا يشمل هذا USC. المبالغ إجمالية وتشمل holiday pay، حسب الإعداد في «{settings}».',
+    finalHead: 'بعد استرداد كل المبالغ (بعد انتهاء العام)',
+    colRec: 'المقترح',
+    rowTax: 'ضريبة الدخل (سنويًا)',
+    rowUsc: 'USC (سنويًا)',
+    rowFinal: 'الصافي في النهاية',
+    finalSame: 'النتيجة واحدة في النهاية: المقترح يغيّر فقط موعد حصولك على المال.',
+    finalMore: 'مع المقترح تحصل في النهاية على {diff} أكثر فعلًا.',
+    finalLess: 'مع المقترح تحصل في النهاية على {diff} أقل.',
+    r40: '{way}: في عام {year} يتجاوز {amount} من هذا الأجر rate band، فتُفرض عليه ضريبة 40%.',
+    rTaxed: '{way}: يتجاوز دخل عام {year} مبلغ {free} الذي تغطيه tax credits، فتُفرض ضريبة 20% على {amount} من هذا الأجر.',
+    rCredit: '{way}: يبقى {amount} من tax credits لعام {year} دون استخدام، ولا يمكن نقل credits إلى عام آخر.',
+    rUsc: '{way}: يتجاوز إجمالي الدخل في عام {year} مبلغ {free}، فيُستحق USC على كل دخل ذلك العام.',
+    rYear: {
+      zero: 'مع المقترح تُدفع السجلات الباقية ({n}) في عام {year}، فتُحسب من دخل عام {year}.',
+      one: 'مع المقترح يُدفع السجل الآخر في عام {year}، فيُحسب من دخل عام {year}.',
+      two: 'مع المقترح يُدفع السجلان الآخران في عام {year}، فيُحسبان من دخل عام {year}.',
+      few: 'مع المقترح تُدفع السجلات الباقية ({n}) في عام {year}، فتُحسب من دخل عام {year}.',
+      many: 'مع المقترح تُدفع السجلات الباقية ({n}) في عام {year}، فتُحسب من دخل عام {year}.',
+      other: 'مع المقترح تُدفع السجلات الباقية ({n}) في عام {year}، فتُحسب من دخل عام {year}.',
+    },
+    finalNote: 'لا يُحسب إلا الأجر الذي ينتظر المطالبة. تُحسب ضريبة الدخل و USC للعام كله من كل العمل في التقويم (كل أصحاب العمل) ومن tax credits و rate band في الإعدادات. ولا تُحسب في الأعوام اللاحقة إلا الأعمال المسجّلة في التقويم بالفعل. ضريبة الدخل المقتطعة زيادةً على أساس Week 1 تعود كلها بعد انتهاء العام؛ أما PRSI فلا.',
   });
 
   add('he', {
@@ -793,6 +980,24 @@
     oldTicks: 'לסימונים שנעשו לפני שההצעה הזאת הייתה קיימת אין תאריך. הם נספרים בתקופת השכר הזאת רק אם העבודה עצמה הייתה בה.',
     honest: 'לדווח מאוחר יותר פירושו רק להגיש מאוחר יותר. תמיד יש לרשום בדיווח את תאריכי העבודה האמיתיים, ולא לפספס את המועד האחרון לדיווח של המעסיק.',
     usc: 'USC לא נכלל. הסכומים ברוטו, כולל holiday pay, לפי מה שהוגדר ב"{settings}".',
+    finalHead: 'אחרי שכל ההחזרים חוזרים (בסוף השנה)',
+    colRec: 'לפי ההצעה',
+    rowTax: 'מס הכנסה (שנתי)',
+    rowUsc: 'USC (שנתי)',
+    rowFinal: 'נטו בסוף',
+    finalSame: 'בסוף זה אותו דבר: ההצעה משנה רק מתי מקבלים את הכסף.',
+    finalMore: 'לפי ההצעה תקבלו בסוף {diff} יותר, וזה רווח אמיתי.',
+    finalLess: 'לפי ההצעה תקבלו בסוף {diff} פחות.',
+    r40: '{way}: בשנת {year}, {amount} מהשכר הזה עוברים את ה-rate band, ולכן ממוסים ב-40%.',
+    rTaxed: '{way}: ההכנסה בשנת {year} עוברת את {free} שה-tax credits מכסים, ולכן {amount} מהשכר הזה ממוסים ב-20%.',
+    rCredit: '{way}: {amount} מה-tax credits של שנת {year} לא מנוצלים, ואי אפשר להעביר credits לשנה אחרת.',
+    rUsc: '{way}: סך ההכנסה בשנת {year} עובר את {free}, ולכן משלמים USC על כל ההכנסה של אותה שנה.',
+    rYear: {
+      one: 'לפי ההצעה, הרשומה השנייה משולמת בשנת {year}, ולכן נחשבת להכנסה של שנת {year}.',
+      two: 'לפי ההצעה, שתי הרשומות האחרות משולמות בשנת {year}, ולכן נחשבות להכנסה של שנת {year}.',
+      other: 'לפי ההצעה, {n} הרשומות האחרות משולמות בשנת {year}, ולכן נחשבות להכנסה של שנת {year}.',
+    },
+    finalNote: 'נספר רק השכר שממתין לדיווח. מס הכנסה ו-USC מחושבים לכל השנה מכל העבודה בלוח השנה (כל המעסיקים) ומה-tax credits וה-rate band שבהגדרות. בשנים הבאות נספרת רק עבודה שכבר נמצאת בלוח השנה. מס הכנסה שנוכה ביתר ב-Week 1 חוזר כולו אחרי סוף השנה; PRSI לא.',
   });
 
   add('fa', {
@@ -838,6 +1043,23 @@
     oldTicks: 'علامت‌هایی که پیش از این پیشنهاد زده شده‌اند تاریخ ندارند. فقط وقتی در این دورهٔ حقوق حساب می‌شوند که خود کار در این دوره بوده باشد.',
     honest: 'دیرتر درخواست‌کردن یعنی فقط دیرتر فرستادن. همیشه تاریخ‌های واقعی کار را در درخواست بنویسید و مهلت درخواست کارفرما را از دست ندهید.',
     usc: 'USC حساب نشده است. مبالغ ناخالص‌اند و holiday pay را هم دارند، طبق تنظیم «{settings}».',
+    finalHead: 'پس از برگشت همهٔ بازپرداخت‌ها (بعد از پایان سال)',
+    colRec: 'طبق پیشنهاد',
+    rowTax: 'مالیات بر درآمد (سالانه)',
+    rowUsc: 'USC (سالانه)',
+    rowFinal: 'خالص نهایی',
+    finalSame: 'در نهایت یکی است: پیشنهاد فقط زمان رسیدن پول را تغییر می‌دهد.',
+    finalMore: 'با پیشنهاد، در نهایت واقعاً {diff} بیشتر می‌گیرید.',
+    finalLess: 'با پیشنهاد، در نهایت {diff} کمتر می‌گیرید.',
+    r40: '{way}: در سال {year}، {amount} از این حقوق از rate band بالاتر می‌رود و با نرخ 40% مالیات می‌خورد.',
+    rTaxed: '{way}: درآمد سال {year} از {free} که tax credits پوشش می‌دهند بیشتر می‌شود، پس به {amount} از این حقوق مالیات 20% تعلق می‌گیرد.',
+    rCredit: '{way}: {amount} از tax credits سال {year} بی‌استفاده می‌ماند و credits را نمی‌توان به سال دیگری برد.',
+    rUsc: '{way}: کل درآمد سال {year} از {free} بیشتر می‌شود، پس به همهٔ درآمد آن سال USC تعلق می‌گیرد.',
+    rYear: {
+      one: 'با پیشنهاد، مورد دیگر در سال {year} پرداخت می‌شود و درآمد سال {year} حساب می‌شود.',
+      other: 'با پیشنهاد، {n} مورد دیگر در سال {year} پرداخت می‌شوند و درآمد سال {year} حساب می‌شوند.',
+    },
+    finalNote: 'فقط حقوقی که در انتظار درخواست است حساب می‌شود. مالیات بر درآمد و USC برای کل سال از همهٔ کارهای تقویم (همهٔ کارفرماها) و tax credits و rate band تنظیمات حساب می‌شوند. برای سال‌های بعد فقط کارهایی حساب می‌شوند که از قبل در تقویم هستند. مالیات بر درآمدی که با Week 1 بیشتر کسر شده، بعد از پایان سال کامل برمی‌گردد؛ PRSI برنمی‌گردد.',
   });
 
   add('ur', {
@@ -883,6 +1105,23 @@
     oldTicks: 'اس تجویز کے آنے سے پہلے لگائے گئے نشانات پر کوئی تاریخ نہیں۔ یہ اس تنخواہ کی مدت میں تبھی گنے جاتے ہیں جب کام خود اسی مدت میں ہوا ہو۔',
     honest: 'بعد میں دعویٰ کرنے کا مطلب صرف بعد میں جمع کرانا ہے۔ دعوے پر ہمیشہ کام کی اصل تاریخیں لکھیں، اور آجر کی دعوے کی آخری تاریخ نہ چوکیں۔',
     usc: 'USC شامل نہیں۔ رقمیں مجموعی ہیں، holiday pay سمیت، جیسا کہ "{settings}" میں طے ہے۔',
+    finalHead: 'تمام ریفنڈ واپس ملنے کے بعد (سال ختم ہونے پر)',
+    colRec: 'تجویز کے مطابق',
+    rowTax: 'انکم ٹیکس (سالانہ)',
+    rowUsc: 'USC (سالانہ)',
+    rowFinal: 'آخر میں ہاتھ میں',
+    finalSame: 'آخر میں دونوں برابر ہیں: تجویز سے صرف پیسے ملنے کا وقت بدلتا ہے۔',
+    finalMore: 'تجویز پر چلنے سے آخر میں آپ کو واقعی {diff} زیادہ ملتا ہے۔',
+    finalLess: 'تجویز پر چلنے سے آخر میں آپ کو {diff} کم ملتا ہے۔',
+    r40: '{way}: سال {year} میں اس تنخواہ کا {amount} حصہ rate band سے اوپر جاتا ہے، اس لیے اس پر 40% ٹیکس لگتا ہے۔',
+    rTaxed: '{way}: سال {year} کی آمدنی اس {free} سے بڑھ جاتی ہے جسے آپ کے tax credits پورا کرتے ہیں، اس لیے اس تنخواہ کے {amount} حصے پر 20% ٹیکس لگتا ہے۔',
+    rCredit: '{way}: سال {year} کے tax credits میں سے {amount} استعمال نہیں ہوتے، اور credits کسی اور سال میں منتقل نہیں ہو سکتے۔',
+    rUsc: '{way}: سال {year} کی کل آمدنی {free} سے بڑھ جاتی ہے، اس لیے اس سال کی پوری آمدنی پر USC لگتا ہے۔',
+    rYear: {
+      one: 'تجویز کے مطابق دوسرے اندراج کی ادائیگی سال {year} میں ہوتی ہے، اس لیے وہ سال {year} کی آمدنی گنا جاتا ہے۔',
+      other: 'تجویز کے مطابق باقی {n} اندراجات کی ادائیگی سال {year} میں ہوتی ہے، اس لیے وہ سال {year} کی آمدنی گنے جاتے ہیں۔',
+    },
+    finalNote: 'صرف وہ تنخواہ گنی جاتی ہے جس کا دعویٰ ابھی باقی ہے۔ انکم ٹیکس اور USC پورے سال کے لیے کیلنڈر کے تمام کام (ہر آجر) اور سیٹنگز کے tax credits اور rate band سے حساب ہوتے ہیں۔ بعد کے سالوں میں صرف وہی کام گنا جاتا ہے جو کیلنڈر میں پہلے سے موجود ہے۔ Week 1 پر زیادہ کٹا ہوا انکم ٹیکس سال ختم ہونے کے بعد پورا واپس ملتا ہے؛ PRSI نہیں۔',
   });
 
   add('fr', {
@@ -928,6 +1167,23 @@
     oldTicks: 'Les coches faites avant l’existence de cette suggestion n’ont pas de date. Elles ne comptent dans cette période de paie que si le travail lui-même s’y trouve.',
     honest: 'Déclarer plus tard veut seulement dire envoyer plus tard. Indiquez toujours les vraies dates de travail, et ne manquez pas la date limite de déclaration de votre employeur.',
     usc: 'L’USC n’est pas inclus. Les montants sont bruts, holiday pay compris, selon les réglages de « {settings} ».',
+    finalHead: 'Une fois tous les remboursements reçus (après la fin de l’année)',
+    colRec: 'Conseillé',
+    rowTax: 'Impôt sur le revenu (annuel)',
+    rowUsc: 'USC (annuel)',
+    rowFinal: 'Net au final',
+    finalSame: 'Au final, c’est pareil : la suggestion change seulement le moment où vous touchez l’argent.',
+    finalMore: 'Avec la suggestion, vous gagnez réellement {diff} de plus au final.',
+    finalLess: 'Avec la suggestion, vous touchez au final {diff} de moins.',
+    r40: '{way} : en {year}, {amount} de cette paie dépassent la rate band et sont donc imposés à 40 %.',
+    rTaxed: '{way} : en {year}, les revenus dépassent les {free} couverts par vos tax credits, donc {amount} de cette paie sont imposés à 20 %.',
+    rCredit: '{way} : {amount} de tax credits de {year} restent inutilisés, et les credits ne peuvent pas passer à une autre année.',
+    rUsc: '{way} : en {year}, le revenu total dépasse {free}, donc l’USC est dû sur tout le revenu de cette année-là.',
+    rYear: {
+      one: 'Avec la suggestion, l’autre entrée est payée en {year} et compte donc comme revenu de {year}.',
+      other: 'Avec la suggestion, les {n} autres sont payées en {year} et comptent donc comme revenu de {year}.',
+    },
+    finalNote: 'Ne compte que la paie en attente de déclaration. L’impôt sur le revenu et l’USC sont calculés pour toute l’année à partir de tout le travail du calendrier (tous les employeurs) et des tax credits et de la rate band de vos réglages. Les années suivantes ne comptent que le travail déjà saisi dans le calendrier. L’impôt sur le revenu prélevé en trop sous Week 1 revient entièrement après la fin de l’année ; le PRSI, non.',
   });
 
   add('de', {
@@ -973,6 +1229,23 @@
     oldTicks: 'Haken, die vor diesem Vorschlag gesetzt wurden, haben kein Datum. Sie zählen in diesem Lohnzeitraum nur, wenn die Arbeit selbst darin lag.',
     honest: 'Später abrechnen heißt nur später einreichen. Tragen Sie immer die echten Arbeitsdaten ein und verpassen Sie nicht die Abrechnungsfrist Ihres Arbeitgebers.',
     usc: 'USC ist nicht enthalten. Die Beträge sind brutto, inklusive holiday pay, wie unter „{settings}“ eingestellt.',
+    finalHead: 'Wenn alle Erstattungen da sind (nach Jahresende)',
+    colRec: 'Vorschlag',
+    rowTax: 'Einkommensteuer (Jahr)',
+    rowUsc: 'USC (Jahr)',
+    rowFinal: 'Netto am Ende',
+    finalSame: 'Am Ende gleich: Der Vorschlag ändert nur, wann Sie das Geld bekommen.',
+    finalMore: 'Mit dem Vorschlag haben Sie am Ende dauerhaft {diff} mehr.',
+    finalLess: 'Mit dem Vorschlag haben Sie am Ende {diff} weniger.',
+    r40: '{way}: Im Jahr {year} liegen {amount} dieses Lohns über dem rate band und werden daher mit 40 % besteuert.',
+    rTaxed: '{way}: Das Einkommen im Jahr {year} übersteigt die {free}, die Ihre tax credits abdecken, daher werden {amount} dieses Lohns mit 20 % besteuert.',
+    rCredit: '{way}: {amount} an tax credits für {year} bleiben ungenutzt, und credits lassen sich nicht in ein anderes Jahr übertragen.',
+    rUsc: '{way}: Das Gesamteinkommen im Jahr {year} liegt über {free}, daher fällt USC auf das gesamte Einkommen dieses Jahres an.',
+    rYear: {
+      one: 'Mit dem Vorschlag wird der andere Eintrag im Jahr {year} bezahlt und zählt daher als Einkommen des Jahres {year}.',
+      other: 'Mit dem Vorschlag werden die übrigen {n} im Jahr {year} bezahlt und zählen daher als Einkommen des Jahres {year}.',
+    },
+    finalNote: 'Berücksichtigt nur den noch abzurechnenden Lohn. Einkommensteuer und USC werden für das ganze Jahr aus aller Arbeit im Kalender (alle Arbeitgeber) und den tax credits und dem rate band in Ihren Einstellungen berechnet. Für spätere Jahre zählt nur Arbeit, die schon im Kalender steht. Unter Week 1 zu viel einbehaltene Einkommensteuer kommt nach Jahresende vollständig zurück; PRSI nicht.',
   });
 
   add('es', {
@@ -1018,6 +1291,23 @@
     oldTicks: 'Las marcas hechas antes de que existiera esta sugerencia no tienen fecha. Solo cuentan en este periodo de pago si el trabajo en sí fue en él.',
     honest: 'Declarar más tarde solo significa enviarlo más tarde. Pon siempre las fechas reales de trabajo en la declaración y no te pases del plazo de declaración de tu empleador.',
     usc: 'No incluye el USC. Los importes son brutos, con holiday pay incluido, según lo configurado en «{settings}».',
+    finalHead: 'Cuando vuelvan todas las devoluciones (al acabar el año)',
+    colRec: 'Sugerido',
+    rowTax: 'Impuesto sobre la renta (anual)',
+    rowUsc: 'USC (anual)',
+    rowFinal: 'Neto al final',
+    finalSame: 'Al final da lo mismo: la sugerencia solo cambia cuándo cobras el dinero.',
+    finalMore: 'Con la sugerencia, al final ganas de verdad {diff} más.',
+    finalLess: 'Con la sugerencia, al final cobras {diff} menos.',
+    r40: '{way}: en {year}, {amount} de esta paga quedan por encima de la rate band, así que tributan al 40 %.',
+    rTaxed: '{way}: en {year}, los ingresos superan los {free} que cubren tus tax credits, así que {amount} de esta paga tributan al 20 %.',
+    rCredit: '{way}: quedan sin usar {amount} de tax credits de {year}, y los credits no pueden pasar a otro año.',
+    rUsc: '{way}: en {year}, los ingresos totales superan {free}, así que se paga USC por todos los ingresos de ese año.',
+    rYear: {
+      one: 'Con la sugerencia, el otro registro se paga en {year}, así que cuenta como ingreso de {year}.',
+      other: 'Con la sugerencia, los otros {n} se pagan en {year}, así que cuentan como ingresos de {year}.',
+    },
+    finalNote: 'Solo cuenta la paga pendiente de declarar. El impuesto sobre la renta y el USC se calculan para todo el año con todo el trabajo del calendario (todos los empleadores) y los tax credits y la rate band de tus ajustes. Los años siguientes solo cuentan el trabajo que ya está en el calendario. El impuesto sobre la renta retenido de más con Week 1 se devuelve entero al acabar el año; el PRSI, no.',
   });
 
   add('it', {
@@ -1063,6 +1353,23 @@
     oldTicks: 'Le spunte messe prima che esistesse questo suggerimento non hanno data. Contano in questo periodo di paga solo se il lavoro stesso vi rientra.',
     honest: 'Dichiarare più tardi significa solo inviare più tardi. Indica sempre le vere date di lavoro e non perdere la scadenza delle dichiarazioni del tuo datore di lavoro.',
     usc: 'L’USC non è incluso. Gli importi sono lordi, holiday pay compresa, come impostato in «{settings}».',
+    finalHead: 'Quando tutti i rimborsi sono tornati (finito l’anno)',
+    colRec: 'Consigliato',
+    rowTax: 'Imposta sul reddito (annua)',
+    rowUsc: 'USC (annua)',
+    rowFinal: 'Netto alla fine',
+    finalSame: 'Alla fine è uguale: il suggerimento cambia solo quando ricevi i soldi.',
+    finalMore: 'Con il suggerimento, alla fine guadagni davvero {diff} in più.',
+    finalLess: 'Con il suggerimento, alla fine ricevi {diff} in meno.',
+    r40: '{way}: nel {year}, {amount} di questa paga superano la rate band, quindi sono tassati al 40%.',
+    rTaxed: '{way}: nel {year} il reddito supera i {free} coperti dai tuoi tax credits, quindi {amount} di questa paga sono tassati al 20%.',
+    rCredit: '{way}: {amount} di tax credits del {year} restano inutilizzati, e i credits non si possono spostare a un altro anno.',
+    rUsc: '{way}: nel {year} il reddito totale supera {free}, quindi l’USC è dovuta su tutto il reddito di quell’anno.',
+    rYear: {
+      one: 'Con il suggerimento, l’altra voce viene pagata nel {year}, quindi conta come reddito del {year}.',
+      other: 'Con il suggerimento, le altre {n} vengono pagate nel {year}, quindi contano come reddito del {year}.',
+    },
+    finalNote: 'Conta solo la paga in attesa di dichiarazione. L’imposta sul reddito e l’USC sono calcolate per l’intero anno da tutto il lavoro nel calendario (tutti i datori di lavoro) e dai tax credits e dalla rate band nelle impostazioni. Per gli anni successivi conta solo il lavoro già presente nel calendario. L’imposta sul reddito trattenuta in eccesso con Week 1 torna tutta dopo la fine dell’anno; il PRSI no.',
   });
 
   add('pt', {
@@ -1108,6 +1415,23 @@
     oldTicks: 'As marcas feitas antes de existir esta sugestão não têm data. Só contam neste período de pagamento se o próprio trabalho tiver sido nele.',
     honest: 'Declarar mais tarde significa apenas submeter mais tarde. Indique sempre as datas reais do trabalho e não perca o prazo de declaração do seu empregador.',
     usc: 'O USC não está incluído. Os valores são brutos, com holiday pay incluído, conforme definido em «{settings}».',
+    finalHead: 'Depois de recebidos todos os reembolsos (no fim do ano)',
+    colRec: 'Sugerido',
+    rowTax: 'Imposto sobre o rendimento (anual)',
+    rowUsc: 'USC (anual)',
+    rowFinal: 'Líquido no fim',
+    finalSame: 'No fim dá o mesmo: a sugestão só muda quando recebe o dinheiro.',
+    finalMore: 'Com a sugestão, no fim fica mesmo com mais {diff}.',
+    finalLess: 'Com a sugestão, no fim fica com menos {diff}.',
+    r40: '{way}: em {year}, {amount} deste pagamento ficam acima da rate band, por isso são tributados a 40%.',
+    rTaxed: '{way}: em {year}, o rendimento ultrapassa os {free} cobertos pelos seus tax credits, por isso {amount} deste pagamento são tributados a 20%.',
+    rCredit: '{way}: ficam por usar {amount} de tax credits de {year}, e os credits não passam para outro ano.',
+    rUsc: '{way}: em {year}, o rendimento total ultrapassa {free}, por isso o USC incide sobre todo o rendimento desse ano.',
+    rYear: {
+      one: 'Com a sugestão, o outro registo é pago em {year}, por isso conta como rendimento de {year}.',
+      other: 'Com a sugestão, os outros {n} são pagos em {year}, por isso contam como rendimento de {year}.',
+    },
+    finalNote: 'Conta apenas o pagamento à espera de ser declarado. O imposto sobre o rendimento e o USC são calculados para o ano inteiro com todo o trabalho do calendário (todos os empregadores) e os tax credits e a rate band das definições. Nos anos seguintes só conta o trabalho que já está no calendário. O imposto sobre o rendimento retido a mais em Week 1 volta todo depois do fim do ano; o PRSI não.',
   });
 
   add('nl', {
@@ -1153,6 +1477,23 @@
     oldTicks: 'Vinkjes van vóór dit voorstel hebben geen datum. Ze tellen alleen mee in deze loonperiode als het werk zelf erin viel.',
     honest: 'Later declareren betekent alleen later indienen. Vul altijd de echte werkdata in en mis de declaratiedeadline van je werkgever niet.',
     usc: 'USC is niet meegerekend. Bedragen zijn bruto, inclusief holiday pay, zoals ingesteld onder ‘{settings}’.',
+    finalHead: 'Als alle teruggaven binnen zijn (na het einde van het jaar)',
+    colRec: 'Voorstel',
+    rowTax: 'Inkomstenbelasting (per jaar)',
+    rowUsc: 'USC (per jaar)',
+    rowFinal: 'Netto uiteindelijk',
+    finalSame: 'Uiteindelijk hetzelfde: het voorstel verandert alleen wanneer je het geld krijgt.',
+    finalMore: 'Met het voorstel hou je uiteindelijk echt {diff} meer over.',
+    finalLess: 'Met het voorstel hou je uiteindelijk {diff} minder over.',
+    r40: '{way}: in {year} valt {amount} van dit loon boven de rate band en wordt dus tegen 40% belast.',
+    rTaxed: '{way}: het inkomen in {year} komt boven de {free} die je tax credits dekken, dus {amount} van dit loon wordt tegen 20% belast.',
+    rCredit: '{way}: {amount} aan tax credits voor {year} blijft ongebruikt, en credits kunnen niet naar een ander jaar.',
+    rUsc: '{way}: het totale inkomen in {year} komt boven {free}, dus is er USC verschuldigd over al het inkomen van dat jaar.',
+    rYear: {
+      one: 'Met het voorstel wordt de andere registratie in {year} betaald, dus telt die als inkomen van {year}.',
+      other: 'Met het voorstel worden de andere {n} in {year} betaald, dus tellen ze als inkomen van {year}.',
+    },
+    finalNote: 'Telt alleen het loon dat nog gedeclareerd moet worden. Inkomstenbelasting en USC worden voor het hele jaar berekend uit al het werk in de kalender (alle werkgevers) en de tax credits en rate band in je instellingen. Voor latere jaren telt alleen werk dat al in de kalender staat. Inkomstenbelasting die onder Week 1 te veel is ingehouden, komt na het einde van het jaar helemaal terug; PRSI niet.',
   });
 
   add('sv', {
@@ -1198,6 +1539,23 @@
     oldTicks: 'Markeringar som gjordes innan det här förslaget fanns har inget datum. De räknas i den här löneperioden bara om själva arbetet låg i den.',
     honest: 'Att rapportera senare betyder bara att skicka in senare. Ange alltid de verkliga arbetsdatumen och missa inte arbetsgivarens sista dag för rapportering.',
     usc: 'USC ingår inte. Beloppen är brutto, inklusive holiday pay, enligt inställningen under ”{settings}”.',
+    finalHead: 'När alla återbetalningar har kommit (efter årets slut)',
+    colRec: 'Förslaget',
+    rowTax: 'Inkomstskatt (helår)',
+    rowUsc: 'USC (helår)',
+    rowFinal: 'Netto till slut',
+    finalSame: 'Till slut blir det lika: förslaget ändrar bara när du får pengarna.',
+    finalMore: 'Med förslaget får du till slut faktiskt {diff} mer.',
+    finalLess: 'Med förslaget får du till slut {diff} mindre.',
+    r40: '{way}: år {year} hamnar {amount} av den här lönen över rate band och beskattas därför med 40 %.',
+    rTaxed: '{way}: inkomsten år {year} går över de {free} som dina tax credits täcker, så {amount} av den här lönen beskattas med 20 %.',
+    rCredit: '{way}: {amount} av tax credits för år {year} blir oanvända, och credits kan inte flyttas till ett annat år.',
+    rUsc: '{way}: den totala inkomsten år {year} går över {free}, så USC tas ut på hela årets inkomst.',
+    rYear: {
+      one: 'Med förslaget betalas den andra posten ut år {year} och räknas därför som inkomst för år {year}.',
+      other: 'Med förslaget betalas de andra {n} ut år {year} och räknas därför som inkomst för år {year}.',
+    },
+    finalNote: 'Räknar bara lönen som väntar på att rapporteras. Inkomstskatt och USC räknas för hela året utifrån allt arbete i kalendern (alla arbetsgivare) och dina tax credits och ditt rate band i inställningarna. För senare år räknas bara arbete som redan finns i kalendern. Inkomstskatt som dragits för mycket med Week 1 kommer tillbaka i sin helhet efter årets slut; PRSI gör det inte.',
   });
 
   add('da', {
@@ -1243,6 +1601,23 @@
     oldTicks: 'Markeringer fra før dette forslag fandtes, har ingen dato. De tæller kun i denne lønperiode, hvis selve arbejdet lå i den.',
     honest: 'At indberette senere betyder kun at indsende senere. Angiv altid de rigtige arbejdsdatoer, og overse ikke arbejdsgiverens indberetningsfrist.',
     usc: 'USC er ikke medregnet. Beløbene er brutto, inklusive holiday pay, som angivet under »{settings}«.',
+    finalHead: 'Når alle tilbagebetalinger er kommet (efter årets udgang)',
+    colRec: 'Forslaget',
+    rowTax: 'Indkomstskat (helår)',
+    rowUsc: 'USC (helår)',
+    rowFinal: 'Netto til sidst',
+    finalSame: 'Til sidst er det det samme: forslaget ændrer kun, hvornår du får pengene.',
+    finalMore: 'Med forslaget får du til sidst reelt {diff} mere.',
+    finalLess: 'Med forslaget får du til sidst {diff} mindre.',
+    r40: '{way}: i {year} ligger {amount} af denne løn over rate band og beskattes derfor med 40 %.',
+    rTaxed: '{way}: indkomsten i {year} går over de {free}, som dine tax credits dækker, så {amount} af denne løn beskattes med 20 %.',
+    rCredit: '{way}: {amount} i tax credits for {year} bliver ikke brugt, og credits kan ikke flyttes til et andet år.',
+    rUsc: '{way}: den samlede indkomst i {year} går over {free}, så der skal betales USC af hele årets indkomst.',
+    rYear: {
+      one: 'Med forslaget udbetales den anden registrering i {year} og tæller derfor som indkomst for {year}.',
+      other: 'Med forslaget udbetales de andre {n} i {year} og tæller derfor som indkomst for {year}.',
+    },
+    finalNote: 'Medregner kun lønnen, der venter på at blive indberettet. Indkomstskat og USC beregnes for hele året ud fra alt arbejde i kalenderen (alle arbejdsgivere) og dine tax credits og dit rate band i indstillingerne. For senere år tæller kun arbejde, der allerede står i kalenderen. Indkomstskat, der er trukket for meget under Week 1, kommer helt tilbage efter årets udgang; PRSI gør ikke.',
   });
 
   add('nb', {
@@ -1288,6 +1663,23 @@
     oldTicks: 'Merker satt før dette forslaget fantes, har ingen dato. De teller bare i denne lønnsperioden hvis selve arbeidet var i den.',
     honest: 'Å rapportere senere betyr bare å sende inn senere. Oppgi alltid de virkelige arbeidsdatoene, og ikke gå glipp av arbeidsgiverens rapporteringsfrist.',
     usc: 'USC er ikke tatt med. Beløpene er brutto, inkludert holiday pay, slik det er satt under «{settings}».',
+    finalHead: 'Når alle tilbakebetalinger er kommet (etter årsskiftet)',
+    colRec: 'Forslaget',
+    rowTax: 'Inntektsskatt (hele året)',
+    rowUsc: 'USC (hele året)',
+    rowFinal: 'Netto til slutt',
+    finalSame: 'Til slutt blir det likt: forslaget endrer bare når du får pengene.',
+    finalMore: 'Med forslaget får du til slutt faktisk {diff} mer.',
+    finalLess: 'Med forslaget får du til slutt {diff} mindre.',
+    r40: '{way}: i {year} havner {amount} av denne lønnen over rate band og skattlegges derfor med 40 %.',
+    rTaxed: '{way}: inntekten i {year} går over de {free} som dine tax credits dekker, så {amount} av denne lønnen skattlegges med 20 %.',
+    rCredit: '{way}: {amount} i tax credits for {year} blir ikke brukt, og credits kan ikke flyttes til et annet år.',
+    rUsc: '{way}: samlet inntekt i {year} går over {free}, så det betales USC av hele årets inntekt.',
+    rYear: {
+      one: 'Med forslaget utbetales den andre registreringen i {year} og teller derfor som inntekt for {year}.',
+      other: 'Med forslaget utbetales de andre {n} i {year} og teller derfor som inntekt for {year}.',
+    },
+    finalNote: 'Teller bare lønnen som venter på å bli rapportert. Inntektsskatt og USC regnes for hele året ut fra alt arbeid i kalenderen (alle arbeidsgivere) og dine tax credits og ditt rate band i innstillingene. For senere år teller bare arbeid som allerede står i kalenderen. Inntektsskatt som er trukket for mye under Week 1, kommer helt tilbake etter årsskiftet; PRSI gjør ikke det.',
   });
 
   add('fi', {
@@ -1333,6 +1725,23 @@
     oldTicks: 'Ennen tätä ehdotusta tehdyillä merkinnöillä ei ole päiväystä. Ne lasketaan tälle palkkakaudelle vain, jos itse työ osui siihen.',
     honest: 'Myöhemmin ilmoittaminen tarkoittaa vain myöhemmin lähettämistä. Merkitse aina todelliset työpäivät, äläkä ohita työnantajan ilmoitusten määräaikaa.',
     usc: 'USC ei ole mukana. Summat ovat bruttoja ja sisältävät holiday pay -osuuden, kuten kohdassa ”{settings}” on asetettu.',
+    finalHead: 'Kun kaikki palautukset ovat tulleet (vuoden päätyttyä)',
+    colRec: 'Ehdotus',
+    rowTax: 'Tulovero (koko vuosi)',
+    rowUsc: 'USC (koko vuosi)',
+    rowFinal: 'Netto lopulta',
+    finalSame: 'Lopulta sama: ehdotus muuttaa vain sitä, milloin saat rahat.',
+    finalMore: 'Ehdotuksella saat lopulta oikeasti {diff} enemmän.',
+    finalLess: 'Ehdotuksella saat lopulta {diff} vähemmän.',
+    r40: '{way}: vuonna {year} tästä palkasta {amount} menee rate band -rajan yli, joten se verotetaan 40 prosentin mukaan.',
+    rTaxed: '{way}: vuoden {year} tulot ylittävät tax credits -vähennysten kattaman määrän {free}, joten tästä palkasta {amount} verotetaan 20 prosentin mukaan.',
+    rCredit: '{way}: vuoden {year} tax credits -vähennyksistä jää käyttämättä {amount}, eikä credits-vähennyksiä voi siirtää toiselle vuodelle.',
+    rUsc: '{way}: vuoden {year} kokonaistulot ylittävät rajan {free}, joten USC peritään koko vuoden tuloista.',
+    rYear: {
+      one: 'Ehdotuksella toinen merkintä maksetaan vuonna {year}, joten se lasketaan vuoden {year} tuloksi.',
+      other: 'Ehdotuksella muut {n} maksetaan vuonna {year}, joten ne lasketaan vuoden {year} tuloiksi.',
+    },
+    finalNote: 'Laskee vain ilmoitusta odottavan palkan. Tulovero ja USC lasketaan koko vuodelle kaikesta kalenterin työstä (kaikki työnantajat) sekä asetusten tax credits- ja rate band -tiedoista. Myöhemmille vuosille lasketaan vain työ, joka on jo kalenterissa. Week 1 -perusteella liikaa pidätetty tulovero palautuu kokonaan vuoden päätyttyä; PRSI ei palaudu.',
   });
 
   add('pl', {
@@ -1407,6 +1816,25 @@
     oldTicks: 'Zaznaczenia zrobione przed pojawieniem się tej sugestii nie mają daty. Liczą się do tego okresu wypłaty tylko wtedy, gdy sama praca w nim była.',
     honest: 'Późniejsze rozliczenie oznacza tylko późniejsze wysłanie. Zawsze podawaj prawdziwe daty pracy i nie przegap terminu rozliczeń u pracodawcy.',
     usc: 'USC nie jest uwzględnione. Kwoty są brutto, z holiday pay, zgodnie z ustawieniami w „{settings}”.',
+    finalHead: 'Gdy wrócą już wszystkie zwroty (po końcu roku)',
+    colRec: 'Według sugestii',
+    rowTax: 'Podatek dochodowy (roczny)',
+    rowUsc: 'USC (roczne)',
+    rowFinal: 'Netto na koniec',
+    finalSame: 'Na koniec wychodzi tyle samo: sugestia zmienia tylko to, kiedy dostajesz pieniądze.',
+    finalMore: 'Według sugestii na koniec naprawdę zyskujesz {diff}.',
+    finalLess: 'Według sugestii na koniec dostajesz o {diff} mniej.',
+    r40: '{way}: w roku {year} kwota {amount} z tej wypłaty przekracza rate band, więc jest opodatkowana stawką 40%.',
+    rTaxed: '{way}: dochód w roku {year} przekracza kwotę {free} pokrywaną przez tax credits, więc kwota {amount} z tej wypłaty jest opodatkowana stawką 20%.',
+    rCredit: '{way}: kwota {amount} z tax credits na rok {year} zostaje niewykorzystana, a credits nie da się przenieść na inny rok.',
+    rUsc: '{way}: łączny dochód w roku {year} przekracza kwotę {free}, więc USC należy się od całego dochodu z tego roku.',
+    rYear: {
+      one: 'Według sugestii drugi wpis zostanie wypłacony w roku {year}, więc liczy się jako dochód z roku {year}.',
+      few: 'Według sugestii pozostałe {n} wpisy zostaną wypłacone w roku {year}, więc liczą się jako dochód z roku {year}.',
+      many: 'Według sugestii pozostałych {n} wpisów zostanie wypłaconych w roku {year}, więc liczą się jako dochód z roku {year}.',
+      other: 'Według sugestii pozostałe wpisy ({n}) zostaną wypłacone w roku {year}, więc liczą się jako dochód z roku {year}.',
+    },
+    finalNote: 'Liczy tylko wynagrodzenie czekające na rozliczenie. Podatek dochodowy i USC są liczone za cały rok na podstawie całej pracy w kalendarzu (wszyscy pracodawcy) oraz tax credits i rate band z ustawień. W kolejnych latach liczy się tylko praca, która już jest w kalendarzu. Podatek dochodowy pobrany w nadmiarze w trybie Week 1 wraca w całości po końcu roku; PRSI nie.',
   });
 
   add('cs', {
@@ -1466,6 +1894,24 @@
     oldTicks: 'Zaškrtnutí z doby před tímto doporučením nemají datum. Do tohoto výplatního období se počítají jen tehdy, když v něm byla samotná práce.',
     honest: 'Vykázat později znamená jen odeslat později. Vždy uvádějte skutečná data práce a nezmeškejte termín vykázání u zaměstnavatele.',
     usc: 'USC není zahrnuto. Částky jsou hrubé, včetně holiday pay, podle nastavení v „{settings}“.',
+    finalHead: 'Až se vrátí všechny přeplatky (po skončení roku)',
+    colRec: 'Podle doporučení',
+    rowTax: 'Daň z příjmu (za rok)',
+    rowUsc: 'USC (za rok)',
+    rowFinal: 'Netto nakonec',
+    finalSame: 'Nakonec vyjde nastejno: doporučení mění jen to, kdy peníze dostanete.',
+    finalMore: 'Podle doporučení nakonec opravdu dostanete o {diff} víc.',
+    finalLess: 'Podle doporučení nakonec dostanete o {diff} méně.',
+    r40: '{way}: v roce {year} je částka {amount} z této výplaty nad rate band, takže se daní 40 %.',
+    rTaxed: '{way}: příjem v roce {year} přesáhne částku {free}, kterou pokryjí vaše tax credits, takže částka {amount} z této výplaty se daní 20 %.',
+    rCredit: '{way}: z tax credits za rok {year} zůstane nevyužitá částka {amount} a credits nejde převést do jiného roku.',
+    rUsc: '{way}: celkový příjem v roce {year} přesáhne částku {free}, takže se USC platí z celého příjmu toho roku.',
+    rYear: {
+      one: 'Podle doporučení se druhý záznam vyplatí v roce {year}, takže se počítá jako příjem roku {year}.',
+      few: 'Podle doporučení se zbylé {n} záznamy vyplatí v roce {year}, takže se počítají jako příjem roku {year}.',
+      other: 'Podle doporučení se zbylých {n} záznamů vyplatí v roce {year}, takže se počítají jako příjem roku {year}.',
+    },
+    finalNote: 'Počítá jen výdělek, který čeká na vykázání. Daň z příjmu a USC se počítají za celý rok ze vší práce v kalendáři (všichni zaměstnavatelé) a z tax credits a rate band v nastavení. Za další roky se počítá jen práce, která už v kalendáři je. Daň z příjmu stržená navíc v režimu Week 1 se po skončení roku vrátí celá; PRSI ne.',
   });
 
   add('sk', {
@@ -1525,6 +1971,24 @@
     oldTicks: 'Označenia z obdobia pred týmto odporúčaním nemajú dátum. Do tohto výplatného obdobia sa počítajú, len ak v ňom bola samotná práca.',
     honest: 'Vykázať neskôr znamená len odoslať neskôr. Vždy uvádzajte skutočné dátumy práce a nezmeškajte termín vykázania u zamestnávateľa.',
     usc: 'USC nie je zahrnuté. Sumy sú hrubé, vrátane holiday pay, podľa nastavenia v „{settings}“.',
+    finalHead: 'Keď sa vrátia všetky preplatky (po skončení roka)',
+    colRec: 'Podľa odporúčania',
+    rowTax: 'Daň z príjmu (za rok)',
+    rowUsc: 'USC (za rok)',
+    rowFinal: 'Netto nakoniec',
+    finalSame: 'Nakoniec to vyjde rovnako: odporúčanie mení len to, kedy peniaze dostanete.',
+    finalMore: 'Podľa odporúčania nakoniec naozaj dostanete o {diff} viac.',
+    finalLess: 'Podľa odporúčania nakoniec dostanete o {diff} menej.',
+    r40: '{way}: v roku {year} je suma {amount} z tejto výplaty nad rate band, takže sa zdaňuje 40 %.',
+    rTaxed: '{way}: príjem v roku {year} presiahne sumu {free}, ktorú pokryjú vaše tax credits, takže suma {amount} z tejto výplaty sa zdaňuje 20 %.',
+    rCredit: '{way}: z tax credits za rok {year} zostane nevyužitá suma {amount} a credits sa nedajú presunúť do iného roka.',
+    rUsc: '{way}: celkový príjem v roku {year} presiahne sumu {free}, takže sa USC platí z celého príjmu toho roka.',
+    rYear: {
+      one: 'Podľa odporúčania sa druhý záznam vyplatí v roku {year}, takže sa počíta ako príjem roka {year}.',
+      few: 'Podľa odporúčania sa zvyšné {n} záznamy vyplatia v roku {year}, takže sa počítajú ako príjem roka {year}.',
+      other: 'Podľa odporúčania sa zvyšných {n} záznamov vyplatí v roku {year}, takže sa počítajú ako príjem roka {year}.',
+    },
+    finalNote: 'Počíta len zárobok, ktorý čaká na vykázanie. Daň z príjmu a USC sa počítajú za celý rok zo všetkej práce v kalendári (všetci zamestnávatelia) a z tax credits a rate band v nastaveniach. Za ďalšie roky sa počíta len práca, ktorá už je v kalendári. Daň z príjmu strhnutá navyše v režime Week 1 sa po skončení roka vráti celá; PRSI nie.',
   });
 
   add('hu', {
@@ -1570,6 +2034,23 @@
     oldTicks: 'Az e javaslat előtt tett jelöléseknek nincs dátuma. Csak akkor számítanak ebbe a fizetési időszakba, ha maga a munka is ebbe esett.',
     honest: 'A későbbi elszámolás csak későbbi beküldést jelent. Mindig a valódi munkanapokat adja meg, és ne mulassza el a munkáltató elszámolási határidejét.',
     usc: 'Az USC nincs benne. Az összegek bruttók, a holiday pay is benne van, ahogy a beállításoknál („{settings}”) megadta.',
+    finalHead: 'Ha már minden visszatérítés megjött (az év vége után)',
+    colRec: 'Javaslat',
+    rowTax: 'Jövedelemadó (éves)',
+    rowUsc: 'USC (éves)',
+    rowFinal: 'Nettó a végén',
+    finalSame: 'A végén ugyanannyi: a javaslat csak azt változtatja meg, mikor kapja meg a pénzt.',
+    finalMore: 'A javaslattal a végén ténylegesen {diff} összeggel többet kap.',
+    finalLess: 'A javaslattal a végén {diff} összeggel kevesebbet kap.',
+    r40: '{way}: a {year}. évben ebből a bérből {amount} összeg a rate band fölé esik, ezért 40%-kal adózik.',
+    rTaxed: '{way}: a {year}. évi jövedelem meghaladja a tax credits által fedezett összeget ({free}), ezért ebből a bérből {amount} összeg 20%-kal adózik.',
+    rCredit: '{way}: a {year}. évi tax credits keretből {amount} összeg kihasználatlan marad, és a credits nem vihető át másik évre.',
+    rUsc: '{way}: a {year}. évi teljes jövedelem meghaladja a határt ({free}), ezért az adott év teljes jövedelme után USC-t kell fizetni.',
+    rYear: {
+      one: 'A javaslattal a másik bejegyzést a {year}. évben fizetik ki, ezért az a {year}. évi jövedelembe számít.',
+      other: 'A javaslattal a többi {n} bejegyzést a {year}. évben fizetik ki, ezért ezek a {year}. évi jövedelembe számítanak.',
+    },
+    finalNote: 'Csak az elszámolásra váró bért számolja. A jövedelemadót és az USC-t az egész évre számolja a naptárban lévő összes munkából (minden munkáltató) és a beállításokban megadott tax credits és rate band alapján. A későbbi években csak a naptárban már szereplő munka számít. A Week 1 alapon túlvont jövedelemadó az év vége után teljes egészében visszajár; a PRSI nem.',
   });
 
   add('ro', {
@@ -1633,6 +2114,24 @@
     oldTicks: 'Bifele puse înainte să existe această sugestie nu au dată. Contează în această perioadă de plată doar dacă munca însăși a fost în ea.',
     honest: 'A raporta mai târziu înseamnă doar a trimite mai târziu. Puneți mereu datele reale ale muncii și nu ratați termenul de raportare al angajatorului.',
     usc: 'USC nu este inclus. Sumele sunt brute, inclusiv holiday pay, conform setărilor din „{settings}”.',
+    finalHead: 'După ce vin toate rambursările (după sfârșitul anului)',
+    colRec: 'Sugestia',
+    rowTax: 'Impozit pe venit (anual)',
+    rowUsc: 'USC (anual)',
+    rowFinal: 'Net la final',
+    finalSame: 'La final iese la fel: sugestia schimbă doar momentul în care primiți banii.',
+    finalMore: 'Cu sugestia, la final primiți cu adevărat cu {diff} mai mult.',
+    finalLess: 'Cu sugestia, la final primiți cu {diff} mai puțin.',
+    r40: '{way}: în anul {year}, suma de {amount} din această plată trece peste rate band, deci se impozitează cu 40%.',
+    rTaxed: '{way}: venitul din anul {year} depășește pragul de {free} acoperit de tax credits, deci suma de {amount} din această plată se impozitează cu 20%.',
+    rCredit: '{way}: din tax credits pentru anul {year} rămâne nefolosită suma de {amount}, iar credits nu pot fi mutate în alt an.',
+    rUsc: '{way}: venitul total din anul {year} depășește pragul de {free}, deci se datorează USC pe tot venitul din acel an.',
+    rYear: {
+      one: 'Cu sugestia, cealaltă înregistrare se plătește în anul {year}, deci contează ca venit al anului {year}.',
+      few: 'Cu sugestia, celelalte {n} înregistrări se plătesc în anul {year}, deci contează ca venit al anului {year}.',
+      other: 'Cu sugestia, celelalte {n} de înregistrări se plătesc în anul {year}, deci contează ca venit al anului {year}.',
+    },
+    finalNote: 'Ia în calcul doar plata care așteaptă să fie raportată. Impozitul pe venit și USC se calculează pentru tot anul din toată munca din calendar (toți angajatorii) și din tax credits și rate band din setări. Pentru anii următori se ia în calcul doar munca aflată deja în calendar. Impozitul pe venit reținut în plus pe Week 1 revine integral după sfârșitul anului; PRSI nu.',
   });
 
   add('ru', {
@@ -1707,6 +2206,25 @@
     oldTicks: 'У отметок, поставленных до появления этой подсказки, нет даты. Они учитываются в этом расчётном периоде, только если сама работа была в нём.',
     honest: 'Заявить позже значит лишь подать позже. Всегда указывайте настоящие даты работы и не пропускайте срок подачи заявок у работодателя.',
     usc: 'USC не учитывается. Суммы указаны до вычетов, включая holiday pay, как задано в «{settings}».',
+    finalHead: 'Когда все переплаты вернутся (после конца года)',
+    colRec: 'По совету',
+    rowTax: 'Подоходный налог (за год)',
+    rowUsc: 'USC (за год)',
+    rowFinal: 'Чистыми в итоге',
+    finalSame: 'В итоге одинаково: совет меняет только то, когда вы получите деньги.',
+    finalMore: 'По совету вы в итоге действительно получите на {diff} больше.',
+    finalLess: 'По совету вы в итоге получите на {diff} меньше.',
+    r40: '{way}: в {year} году сумма {amount} из этой оплаты выходит за пределы rate band, поэтому облагается по ставке 40%.',
+    rTaxed: '{way}: доход за {year} год превышает сумму {free}, которую покрывают tax credits, поэтому сумма {amount} из этой оплаты облагается по ставке 20%.',
+    rCredit: '{way}: из tax credits за {year} год остаётся неиспользованной сумма {amount}, а перенести credits на другой год нельзя.',
+    rUsc: '{way}: общий доход за {year} год превышает {free}, поэтому USC берётся со всего дохода за этот год.',
+    rYear: {
+      one: 'По совету оставшаяся {n} запись будет оплачена в {year} году, поэтому считается доходом за {year} год.',
+      few: 'По совету оставшиеся {n} записи будут оплачены в {year} году, поэтому считаются доходом за {year} год.',
+      many: 'По совету оставшиеся {n} записей будут оплачены в {year} году, поэтому считаются доходом за {year} год.',
+      other: 'По совету остальные записи ({n}) будут оплачены в {year} году, поэтому считаются доходом за {year} год.',
+    },
+    finalNote: 'Учитывается только оплата, которую ещё нужно заявить. Подоходный налог и USC считаются за весь год по всей работе в календаре (все работодатели) и по tax credits и rate band из настроек. За следующие годы учитывается только работа, которая уже есть в календаре. Подоходный налог, удержанный сверх нужного при Week 1, после конца года возвращается полностью; PRSI — нет.',
   });
 
   add('uk', {
@@ -1781,6 +2299,25 @@
     oldTicks: 'Позначки, поставлені до появи цієї підказки, не мають дати. Вони враховуються в цьому розрахунковому періоді, лише якщо сама робота була в ньому.',
     honest: 'Заявити пізніше означає лише подати пізніше. Завжди вказуйте справжні дати роботи й не пропускайте строк подання заявок у роботодавця.',
     usc: 'USC не враховано. Суми вказано до утримань, включно з holiday pay, як задано в «{settings}».',
+    finalHead: 'Коли всі переплати повернуться (після кінця року)',
+    colRec: 'За порадою',
+    rowTax: 'Податок на доходи (за рік)',
+    rowUsc: 'USC (за рік)',
+    rowFinal: 'Чистими зрештою',
+    finalSame: 'Зрештою однаково: порада змінює лише те, коли ви отримаєте гроші.',
+    finalMore: 'За порадою ви зрештою справді отримаєте на {diff} більше.',
+    finalLess: 'За порадою ви зрештою отримаєте на {diff} менше.',
+    r40: '{way}: у {year} році сума {amount} з цієї оплати виходить за межі rate band, тому оподатковується за ставкою 40%.',
+    rTaxed: '{way}: дохід за {year} рік перевищує суму {free}, яку покривають tax credits, тому сума {amount} з цієї оплати оподатковується за ставкою 20%.',
+    rCredit: '{way}: з tax credits за {year} рік лишається невикористаною сума {amount}, а перенести credits на інший рік не можна.',
+    rUsc: '{way}: загальний дохід за {year} рік перевищує {free}, тому USC береться з усього доходу за цей рік.',
+    rYear: {
+      one: 'За порадою ще {n} запис буде оплачено в {year} році, тож він рахується доходом за {year} рік.',
+      few: 'За порадою ще {n} записи буде оплачено в {year} році, тож вони рахуються доходом за {year} рік.',
+      many: 'За порадою ще {n} записів буде оплачено в {year} році, тож вони рахуються доходом за {year} рік.',
+      other: 'За порадою решту записів ({n}) буде оплачено в {year} році, тож вони рахуються доходом за {year} рік.',
+    },
+    finalNote: 'Враховується лише оплата, яку ще треба заявити. Податок на доходи та USC рахуються за весь рік за всією роботою в календарі (усі роботодавці) і за tax credits та rate band з налаштувань. За наступні роки враховується лише робота, яка вже є в календарі. Податок на доходи, утриманий понад потрібне за Week 1, після кінця року повертається повністю; PRSI — ні.',
   });
 
   add('bg', {
@@ -1826,6 +2363,23 @@
     oldTicks: 'Отметките, поставени преди това предложение да съществува, нямат дата. Те се броят в този период на заплащане само ако самата работа е била в него.',
     honest: 'Да отчетете по-късно означава само да подадете по-късно. Винаги посочвайте истинските дати на работата и не пропускайте крайния срок за отчитане на работодателя.',
     usc: 'USC не е включен. Сумите са брутни, с holiday pay, както е зададено в „{settings}“.',
+    finalHead: 'След като се върнат всички надвзети суми (след края на годината)',
+    colRec: 'По предложението',
+    rowTax: 'Данък върху доходите (годишно)',
+    rowUsc: 'USC (годишно)',
+    rowFinal: 'Нето накрая',
+    finalSame: 'Накрая е едно и също: предложението променя само кога ще получите парите.',
+    finalMore: 'С предложението накрая наистина получавате {diff} повече.',
+    finalLess: 'С предложението накрая получавате {diff} по-малко.',
+    r40: '{way}: през {year} г. част от това заплащане в размер на {amount} е над rate band и затова се облага с 40%.',
+    rTaxed: '{way}: доходът през {year} г. надхвърля сумата {free}, покрита от tax credits, затова част от това заплащане в размер на {amount} се облага с 20%.',
+    rCredit: '{way}: от tax credits за {year} г. остават неизползвани {amount}, а credits не могат да се прехвърлят в друга година.',
+    rUsc: '{way}: общият доход през {year} г. надхвърля {free}, затова се дължи USC върху целия доход за тази година.',
+    rYear: {
+      one: 'С предложението другият запис се изплаща през {year} г. и затова се брои за доход през {year} г.',
+      other: 'С предложението останалите {n} се изплащат през {year} г. и затова се броят за доход през {year} г.',
+    },
+    finalNote: 'Брои се само заплащането, което чака да бъде отчетено. Данъкът върху доходите и USC се изчисляват за цялата година от цялата работа в календара (всички работодатели) и от tax credits и rate band в настройките. За следващите години се брои само работа, която вече е в календара. Данъкът върху доходите, удържан в повече при Week 1, се връща изцяло след края на годината; PRSI – не.',
   });
 
   add('hr', {
@@ -1885,6 +2439,24 @@
     oldTicks: 'Oznake stavljene prije ove preporuke nemaju datum. Računaju se u ovo obračunsko razdoblje samo ako je sam rad bio u njemu.',
     honest: 'Prijaviti kasnije znači samo predati kasnije. Uvijek upišite stvarne datume rada i ne propustite rok za prijave kod poslodavca.',
     usc: 'USC nije uključen. Iznosi su bruto, uključujući holiday pay, prema postavkama u „{settings}”.',
+    finalHead: 'Kad se vrate svi povrati (nakon kraja godine)',
+    colRec: 'Prema preporuci',
+    rowTax: 'Porez na dohodak (godišnje)',
+    rowUsc: 'USC (godišnje)',
+    rowFinal: 'Neto na kraju',
+    finalSame: 'Na kraju je isto: preporuka mijenja samo kada dobivate novac.',
+    finalMore: 'Prema preporuci na kraju stvarno dobivate {diff} više.',
+    finalLess: 'Prema preporuci na kraju dobivate {diff} manje.',
+    r40: '{way}: u {year}. godini iznos od {amount} iz ove plaće prelazi rate band, pa se oporezuje sa 40 %.',
+    rTaxed: '{way}: dohodak u {year}. godini prelazi iznos od {free} koji pokrivaju tax credits, pa se iznos od {amount} iz ove plaće oporezuje sa 20 %.',
+    rCredit: '{way}: od tax credits za {year}. godinu ostaje neiskorišten iznos od {amount}, a credits se ne mogu prenijeti u drugu godinu.',
+    rUsc: '{way}: ukupni dohodak u {year}. godini prelazi {free}, pa se USC plaća na sav dohodak te godine.',
+    rYear: {
+      one: 'Prema preporuci još {n} unos isplaćuje se u {year}. godini, pa se računa kao dohodak za {year}. godinu.',
+      few: 'Prema preporuci preostala {n} unosa isplaćuju se u {year}. godini, pa se računaju kao dohodak za {year}. godinu.',
+      other: 'Prema preporuci preostalih {n} unosa isplaćuje se u {year}. godini, pa se računaju kao dohodak za {year}. godinu.',
+    },
+    finalNote: 'Računa se samo plaća koja čeka prijavu. Porez na dohodak i USC računaju se za cijelu godinu iz svog rada u kalendaru (svi poslodavci) te iz tax credits i rate band u postavkama. Za kasnije godine računa se samo rad koji je već u kalendaru. Porez na dohodak odbijen previše uz Week 1 vraća se u cijelosti nakon kraja godine; PRSI ne.',
   });
 
   add('el', {
@@ -1930,6 +2502,23 @@
     oldTicks: 'Οι σημειώσεις που έγιναν πριν υπάρξει αυτή η πρόταση δεν έχουν ημερομηνία. Μετράνε σε αυτή την περίοδο μισθοδοσίας μόνο αν η ίδια η εργασία έγινε σε αυτήν.',
     honest: 'Δήλωση αργότερα σημαίνει μόνο υποβολή αργότερα. Βάζετε πάντα τις πραγματικές ημερομηνίες εργασίας και μη χάνετε την προθεσμία δηλώσεων του εργοδότη σας.',
     usc: 'Το USC δεν περιλαμβάνεται. Τα ποσά είναι μικτά, μαζί με το holiday pay, όπως ορίστηκε στο «{settings}».',
+    finalHead: 'Αφού επιστραφούν όλα (μετά το τέλος του έτους)',
+    colRec: 'Η πρόταση',
+    rowTax: 'Φόρος εισοδήματος (ετήσιος)',
+    rowUsc: 'USC (ετήσιο)',
+    rowFinal: 'Καθαρά στο τέλος',
+    finalSame: 'Στο τέλος βγαίνει το ίδιο: η πρόταση αλλάζει μόνο το πότε παίρνετε τα χρήματα.',
+    finalMore: 'Με την πρόταση, στο τέλος παίρνετε πραγματικά {diff} περισσότερα.',
+    finalLess: 'Με την πρόταση, στο τέλος παίρνετε {diff} λιγότερα.',
+    r40: '{way}: το {year}, {amount} από αυτή την αμοιβή ξεπερνούν το rate band, οπότε φορολογούνται με 40%.',
+    rTaxed: '{way}: το εισόδημα του {year} ξεπερνά τα {free} που καλύπτουν τα tax credits σας, οπότε {amount} από αυτή την αμοιβή φορολογούνται με 20%.',
+    rCredit: '{way}: {amount} από τα tax credits του {year} μένουν αχρησιμοποίητα, και τα credits δεν μεταφέρονται σε άλλο έτος.',
+    rUsc: '{way}: το συνολικό εισόδημα του {year} ξεπερνά τα {free}, οπότε οφείλεται USC για όλο το εισόδημα εκείνου του έτους.',
+    rYear: {
+      one: 'Με την πρόταση, η άλλη καταχώριση πληρώνεται το {year}, οπότε μετρά ως εισόδημα του {year}.',
+      other: 'Με την πρόταση, οι άλλες {n} πληρώνονται το {year}, οπότε μετρούν ως εισόδημα του {year}.',
+    },
+    finalNote: 'Μετρά μόνο η αμοιβή που περιμένει να δηλωθεί. Ο φόρος εισοδήματος και το USC υπολογίζονται για όλο το έτος από όλη την εργασία στο ημερολόγιο (όλοι οι εργοδότες) και από τα tax credits και το rate band στις ρυθμίσεις. Για τα επόμενα έτη μετρά μόνο η εργασία που υπάρχει ήδη στο ημερολόγιο. Ο φόρος εισοδήματος που παρακρατήθηκε επιπλέον με Week 1 επιστρέφει ολόκληρος μετά το τέλος του έτους· το PRSI όχι.',
   });
 
   add('tr', {
@@ -1975,5 +2564,22 @@
     oldTicks: 'Bu öneri yokken konmuş işaretlerin tarihi yoktur. Bu ödeme dönemine ancak işin kendisi bu dönemdeyse sayılırlar.',
     honest: 'Sonra bildirmek yalnızca sonra göndermek demektir. Bildirimde her zaman gerçek çalışma tarihlerini yazın ve işvereninizin bildirim son tarihini kaçırmayın.',
     usc: 'USC dahil değildir. Tutarlar brüttür ve holiday pay dahildir; “{settings}” bölümündeki ayarlara göre.',
+    finalHead: 'Tüm iadeler geri geldikten sonra (yıl bitince)',
+    colRec: 'Öneri',
+    rowTax: 'Gelir vergisi (yıllık)',
+    rowUsc: 'USC (yıllık)',
+    rowFinal: 'Sonunda net',
+    finalSame: 'Sonuç aynı: öneri yalnızca parayı ne zaman aldığınızı değiştirir.',
+    finalMore: 'Öneriyle sonunda gerçekten {diff} daha fazla alırsınız.',
+    finalLess: 'Öneriyle sonunda {diff} daha az alırsınız.',
+    r40: '{way}: {year} yılında bu ücretin {amount} tutarındaki kısmı rate band üstüne çıkar, bu yüzden %40 vergilendirilir.',
+    rTaxed: '{way}: {year} yılındaki gelir, tax credits ile karşılanan {free} tutarını aşar, bu yüzden bu ücretin {amount} tutarındaki kısmı %20 vergilendirilir.',
+    rCredit: '{way}: {year} yılına ait tax credits içinden {amount} tutarındaki kısım kullanılmadan kalır ve credits başka bir yıla aktarılamaz.',
+    rUsc: '{way}: {year} yılındaki toplam gelir {free} tutarını aşar, bu yüzden o yılın tüm gelirinden USC alınır.',
+    rYear: {
+      one: 'Öneriyle diğer kayıt {year} yılında ödenir, bu yüzden {year} yılı geliri sayılır.',
+      other: 'Öneriyle diğer {n} kayıt {year} yılında ödenir, bu yüzden {year} yılı geliri sayılır.',
+    },
+    finalNote: 'Yalnızca bildirilmeyi bekleyen ücret hesaba katılır. Gelir vergisi ve USC, takvimdeki tüm işlerden (tüm işverenler) ve ayarlardaki tax credits ile rate band değerlerinden tüm yıl için hesaplanır. Sonraki yıllarda yalnızca takvimde zaten bulunan işler sayılır. Week 1 esasında fazla kesilen gelir vergisi yıl bittikten sonra tamamen geri gelir; PRSI gelmez.',
   });
 })();
