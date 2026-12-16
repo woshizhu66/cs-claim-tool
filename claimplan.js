@@ -5,8 +5,15 @@
  * · 这期已经报了多少：打勾的那天（claimedOn，app.js 记下）落在本期的；以前打的勾没有日期，工作日期在本期的才算。
  *   工资算在申报那天所在的那一期发（过了雇主的截止时间会晚一期，这里不管）。结算期用 tax.js 的（包括照工资单调整过的）。
  * · 每期不扣的上限 L：
- *   - PRSI 每一期单独算，不累计，也不退：一周不超过 €352 不扣，€352.01–€424 有递减的 PRSI credit（最多 €12，每多 €6 少 €1）；
- *     按月发的乘 52/12：€1,525.33 以内不扣，credit 最多 €52、到 €1,837.33 为止。
+ *   - PRSI 不累计，也不退：一周不超过 €352 不扣，€352.01–€424 有递减的 PRSI credit（最多 €12，每多 €6 少 €1）。
+ *     按周发的（Unijobs）一期就是一周，L 不超过 €352。
+ *     按月发的（UCD）不是按一期算：对照 UCD 的工资单，PRSI 按干活的那一周、按 timesheet 算——
+ *     每周只有先交的那张（同一周的小时算一张，连同它的 holiday pay）有 €352 的免征额，同一周后交的、或者那一周
+ *     在之前的工资里已经算过的，全额扣。所以按月发的没有每期的 PRSI 上限，L 只看所得税；每次发工资的 PRSI 用
+ *     tax.js 的 runPrsi 按这次报的那几条算，并记着之前已经算过的周（used）。同一周的工作（小时、correction）
+ *     要放在同一期报（分开报，后报的全额扣；一起报时大的那张先交），所以排计划时同一周的也连成一组（unitsOf）。
+ *     连成的一组比到截止为止每一期的上限都大时，放到以后也一样被扣，就这一期单独报。
+ *     以前按月发的门槛是 €352 × 52 / 12 = €1,525.33（下面 BrightPay、Zellis 的说法），和 UCD 的工资单对不上，不用了。
  *     来源：BrightPay 2026 PRSI 说明（https://www.brightpay.ie/docs/2026/payroll-deductions/prsi/）：
  *     「PRSI is always deducted on a Week One/Month One basis」，credit 从 €352.01 起、到 €424 递减完；
  *     Zellis《Tax Facts Ireland》2026 年 1 月版：Class A 雇员 4.2%，门槛 €352 / €1,525（周 / 月），
@@ -44,16 +51,30 @@
   const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const floor2 = n => Math.floor(n * 100 + 1e-6) / 100;
   const money = n => A.fmtMoney(round2(n));
-  const MONTH = 52 / 12;                 // 按月发：每周的门槛和 credit 乘这个数
+  const MONTH = 52 / 12;                 // 按月发：每周的门槛和 credit 乘这个数（tax.js 太旧、没有 runPrsi 时才用）
   const LIST_MAX = 40;                   // 建议的记录最多列出几条
+  const BIG = 1e9;                       // 没有上限时当作这么多（不用 Infinity：上限要加加减减）
 
   /* ================= 每一期扣多少 ================= */
   const factor = job => (job.freq === 'week' ? 1 : MONTH);
-  // 一期的 PRSI：按周发直接按一周算；按月发把门槛和 credit 乘 52/12（等于先换成平均每周再乘回去）
+  // 按月发的 PRSI 按干活的那一周、按 timesheet 算（tax.js 的 runPrsi），和报在哪一期无关
+  const byWeek = job => job.freq === 'month' && typeof K.runPrsi === 'function';
+  // 一期的 PRSI（按周发的；按月发而 tax.js 没有 runPrsi 时把门槛和 credit 乘 52/12）
   const prsiOf = (job, gross, day) => {
     const f = factor(job);
     return gross > 0 ? f * K.prsiWeek(gross / f, K.prsiRate(day)) : 0;
   };
+  // 一次发工资报的这些（[{ e, gross, on }]，on 是交的先后）的 PRSI；used：之前几次发工资已经算过的周
+  const prsiRun = (job, p, list, used) => {
+    if (!list.length) return 0;
+    if (!byWeek(job)) return prsiOf(job, list.reduce((s, c) => s + c.gross, 0), p.to);
+    return K.runPrsi(job, list.map(c => ({ e: c.e, on: c.on })), used).prsi;
+  };
+  // 记住这次发工资报到的周（按月发的：以后再报这几周的，没有免征额）
+  const markUsed = (job, used, list) => { if (byWeek(job)) for (const c of list) used.add(K.weekOf(c.e.date)); };
+  // 已经打勾的那条交的先后：打勾的那天；以前的勾没有日期，当作最早
+  const onOf = e => (isDate(e.claimedOn) ? e.claimedOn : '0');
+  const pctFmt = n => new Intl.NumberFormat(A.locale, { style: 'percent', maximumFractionDigits: 2 }).format(n);
   // 这一期用的 tax credits 和 rate band：按这一期结束那天生效的分配（tax.js 的 allocAt，和它自己的算法一样；
   // 分配可以从某天起改，以前的期照旧、以后的期按改了以后的）。没有 allocAt 时用设置里现在的
   const allocOf = (job, p) => (typeof K.allocAt === 'function' ? K.allocAt(job, p.to) : job);
@@ -64,11 +85,16 @@
     if (job.basis === 'week1') return K.incomeTax(gross, al.band / P, al.credit / P);
     return K.incomeTax(ytd + gross, (al.band * p.idx) / P, (al.credit * p.idx) / P);
   }
-  // 在这一期已经发的 base 上再加 g：多扣多少（所得税、PRSI），到手多少
-  function extra(job, p, base, g, ytd) {
+  // 几条的税前：tax.js 有 grossOf 时 holiday pay 和工资单一样一行一行算，否则一条一条加
+  const grossSum = (job, list) => (typeof K.grossOf === 'function' ? K.grossOf(job, list.map(c => c.e))
+    : round2(list.reduce((s, c) => s + c.gross, 0)));
+  // 一次发工资：这一期已经报的 before 再加上 add（都是 [{ e, gross, on }]）：多扣多少（所得税、PRSI），到手多少。
+  // used：之前几次发工资已经算过 PRSI 的周（按月发的用）
+  function extra(job, p, before, add, ytd, used) {
+    const base = grossSum(job, before), g = round2(grossSum(job, [...before, ...add]) - base);
     const paye = round2(payeOf(job, p, base + g, ytd) - payeOf(job, p, base, ytd));
-    const prsi = round2(prsiOf(job, base + g, p.to) - prsiOf(job, base, p.to));
-    return { gross: round2(g), paye, prsi, net: round2(g - paye - prsi) };
+    const prsi = round2(prsiRun(job, p, [...before, ...add], used) - prsiRun(job, p, before, used));
+    return { gross: g, paye, prsi, net: round2(g - paye - prsi) };
   }
   const addUp = (a, b) => ({ gross: a.gross + b.gross, paye: a.paye + b.paye, prsi: a.prsi + b.prsi, net: a.net + b.net });
   const ZERO = { gross: 0, paye: 0, prsi: 0, net: 0 };
@@ -76,9 +102,10 @@
   // 一期不扣的上限：PRSI 的门槛，和这一期开始扣所得税的那一点，取小的。
   // Week 1：这一期单独的额度（没有 credit 时用 20% 换 40% 的那一点）。
   // Cumulative：今年到这一期为止的额度减去之前已经发的 ytd（1 月时很少，12 月时很多）；已经用完了就只看 PRSI，反正都要扣
+  // 按月发的（byWeek）没有每期的 PRSI 上限，L 只看所得税；所得税也不用管时（额度用完了）L 是 BIG
   function limitsOf(job, p, ytd) {
     const P = K.PER[job.freq];
-    const prsi = floor2(K.PRSI_FREE * factor(job));
+    const prsi = byWeek(job) ? BIG : floor2(K.PRSI_FREE * factor(job));
     const al = allocOf(job, p);
     let paye = Infinity;
     if (job.basis === 'week1') {
@@ -99,18 +126,43 @@
   const grossOf = (job, e) => round2(A.payOf(e) * (1 + holidayPct(job, e.date) / 100));
   const priorGross = (job, year) => (job.prior && job.prior[year] ? job.prior[year].gross || 0 : 0);
 
-  // 同一课程号的 demonstration 要在同一期全部报或者全部不报：按课程合成一组（日期取最早的那条），其他每条自己一组；
-  // 按日期排好（list 本来就是按日期排的，一组的位置是它最早那条的位置）
+  // 同一课程号的 demonstration 要在同一期全部报或者全部不报（用户的要求）；按月发的，同一周的工作（小时和 correction）
+  // 也要在同一期报：分到两次发工资，后报的那部分那一周已经算过，没有 €352 的免征额；一起报时大的那张先交，扣得最少。
+  // 连在一起的合成一组，其他每条自己一组；按日期排好（list 本来就是按日期排的，一组的位置是它最早那条的位置）
   const courseKey = e => (e.type === 'demonstration' && A.courseCode ? A.courseCode(e.note) : '');
-  function unitsOf(list) {
-    const byKey = new Map(), out = [];
-    for (const c of list) {
-      const code = courseKey(c.e);
-      const key = code ? `c:${code}` : `e:${c.id}`;
-      let u = byKey.get(key);
-      if (!u) { u = { id: key, code, items: [], gross: 0 }; byKey.set(key, u); out.push(u); }
+  const linkKeys = (job, e) => {
+    const out = [];
+    const code = courseKey(e);
+    if (code) out.push(`c:${code}`);
+    if (byWeek(job)) out.push(`w:${K.weekOf(e.date)}`);
+    return out;
+  };
+  function unitsOf(list, job) {
+    const parent = list.map((_, i) => i);
+    const find = i => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+    const owner = new Map();             // 连起来的键（课程、周）→ 最先有它的那一条
+    list.forEach((c, i) => {
+      for (const key of linkKeys(job, c.e)) {
+        if (!owner.has(key)) { owner.set(key, i); continue; }
+        const a = find(owner.get(key)), b = find(i);
+        if (a !== b) parent[Math.max(a, b)] = Math.min(a, b);
+      }
+    });
+    const byRoot = new Map(), out = [];
+    list.forEach((c, i) => {
+      const r = find(i);
+      let u = byRoot.get(r);
+      if (!u) { u = { id: `u:${list[r].id}`, items: [], gross: 0, codes: [], keys: new Set() }; byRoot.set(r, u); out.push(u); }
       u.items.push(c);
       u.gross = round2(u.gross + c.gross);
+      const code = courseKey(c.e);
+      if (code && !u.codes.includes(code)) u.codes.push(code);
+      for (const key of linkKeys(job, c.e)) u.keys.add(key);
+    });
+    for (const u of out) {
+      u.code = u.codes.join(t('tax.advJoin'));
+      // 不只是一门课的 demonstration：几门课、或者 correction 因为在同一周连在一起
+      u.linked = u.items.length > 1 && (u.codes.length > 1 || u.items.some(c => !courseKey(c.e)));
     }
     return out;
   }
@@ -168,16 +220,23 @@
 
     let already = 0, alreadyN = 0, ytd = priorGross(job, p.year);
     const yearStart = `${p.year}-01-01`;
-    const startedNow = new Set();         // 这一期已经报了一部分的课程（剩下的也要这一期报）
+    const startedNow = new Set();         // 这一期已经报了一部分的课程、周（linkKeys；剩下的也要这一期报）
+    const alreadyList = [];               // 这一期已经报的（算 PRSI 时它们先交）
+    const used0 = new Set();              // 之前几期已经算过 PRSI 的周（按月发的：那几周再报的全额扣）
     const items = [];
     for (const e of mine) {
       if (A.isClaimed(e)) {
         const d = claimDay(e);
         if (d >= p.from && d <= p.to) {
-          already += grossOf(job, e);
+          const g = grossOf(job, e);
+          already += g;
           alreadyN++;
-          if (courseKey(e)) startedNow.add(courseKey(e));
-        } else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
+          alreadyList.push({ e, gross: g, on: onOf(e) });
+          for (const key of linkKeys(job, e)) startedNow.add(key);
+        } else if (d < p.from) {
+          if (d >= yearStart) ytd += grossOf(job, e);
+          markUsed(job, used0, [{ e }]);
+        }
         continue;
       }
       const at = idxOf(periods, e.date);
@@ -186,7 +245,7 @@
       const dl = Math.min(last, idxOf(periods, cd));
       items.push({ e, id: e.id, gross: grossOf(job, e), r: Math.max(k, at), dl: Math.max(k, dl), cd, overdue: dl < k });
     }
-    already = round2(already);
+    already = alreadyList.length ? grossSum(job, alreadyList) : 0;
 
     const lim = limitsOf(job, p, ytd);
     const room = Math.max(0, round2(lim.L - already));
@@ -210,13 +269,20 @@
       preR[s] = sr;
     }
     const capTo = (pre, t, d) => (d > t ? pre[d] - pre[t] : 0);
+    // 这一组到它截止为止，以后哪一期放得下（不超过那一期自己的上限）
+    const fitsLater = (u, t) => {
+      for (let s = t + 1; s <= Math.min(u.dl, last); s++) if (u.gross <= limitsOf(job, periods[s], 0).L + 0.005) return true;
+      return false;
+    };
     const remaining = new Set(items);
     const sched = [];
+    const used = new Set(used0);          // 排到这一期为止，已经算过 PRSI 的周
     let yr = p.year, y = ytd;
     for (let t = k; t <= last && remaining.size; t++) {
       const q = periods[t];
       if (q.year !== yr) { yr = q.year; y = priorGross(job, yr); }
       const base = t === k ? already : 0;
+      const before = t === k ? alreadyList : [];
       const L = limitsOf(job, q, y);
       const rem = [...remaining];
       const dls = [...new Set(rem.map(x => x.dl))].sort((a, b) => a - b);
@@ -232,10 +298,12 @@
       const a = need(preL), b = need(preR);
       const target = a <= roomP + 0.005 ? roomP : b <= roomR + 0.005 ? Math.min(roomR, Math.max(a, roomP)) : b;
 
-      const units = unitsOf(rem.filter(x => x.r <= t)).map(u => ({
+      const units = unitsOf(rem.filter(x => x.r <= t), job).map(u => ({
         ...u, dl: Math.min(...u.items.map(x => x.dl)),
       }));
-      const must = units.filter(u => u.dl <= t || (t === k && u.code && startedNow.has(u.code)));
+      // 这一期已经报了一部分的课程、周：剩下的也这一期报
+      const startedHere = u => t === k && [...u.keys].some(key => startedNow.has(key));
+      const must = units.filter(u => u.dl <= t || startedHere(u));
       const rest = units.filter(u => !must.includes(u)).sort((u, v) => u.dl - v.dl);   // sort 是稳定的：同一截止的按日期
       const mustSum = round2(must.reduce((s, u) => s + u.gross, 0));
       let picked;
@@ -256,10 +324,19 @@
         picked = [...must, ...rest.filter(u => !keep.includes(u))];
       } else {
         picked = [...must, ...pick(rest, Math.max(0, target - mustSum), Infinity, false).out];
+        // 一组比到它截止为止每一期的上限都大（同一门课、同一周的连在一起时常有）：放到以后也一样被扣，只是晚拿钱。
+        // 这一期还空着时，最早的那组就这一期单独报（「一组就超过上限：单独报它」）
+        if (!picked.length && !base) {
+          const lone = rest.find(u => u.gross > L.L + 0.005 && !fitsLater(u, t));
+          if (lone) picked = [lone];
+        }
       }
       const sum = round2(picked.reduce((s2, u) => s2 + u.gross, 0));
-      sched.push({ t, q, units: picked, sum, n: picked.reduce((s, u) => s + u.items.length, 0), ded: extra(job, q, base, sum, y) });
-      if (t === k) res.forced = must.filter(u => u.code && startedNow.has(u.code)).map(u => ({ code: u.code, n: u.items.length }));
+      // 这次一起交的（同一天，同一周里大的那张先交）
+      const add = picked.flatMap(u => u.items).map(c => ({ e: c.e, gross: c.gross, on: '~' }));
+      sched.push({ t, q, units: picked, sum, n: add.length, ded: extra(job, q, before, add, y, used) });
+      markUsed(job, used, [...before, ...add]);
+      if (t === k) res.forced = must.filter(startedHere).map(u => ({ code: u.code, n: u.items.length }));
       y += base + sum;
       for (const u of picked) for (const x of u.items) remaining.delete(x);
     }
@@ -273,10 +350,13 @@
     res.rest = cands.filter(c => !nowIds.has(c.id));
     res.restSum = round2(total - first.sum);
     res.forced = res.forced || [];
-    res.groups = unitsOf(cands).filter(u => u.code && u.items.length > 1).length;
+    const candUnits = unitsOf(cands, job);
+    res.groups = candUnits.filter(u => u.code && u.items.length > 1).length;
+    res.linked = candUnits.some(u => u.linked);    // 有几门课、correction 因为在同一周连在一起
     // 这期报的只有一组，而且它自己就超过上限
     res.big = nowUnits.length === 1 && nowUnits[0].gross > lim.L + 0.005;
     res.bigCode = res.big ? nowUnits[0].code : '';
+    res.bigLinked = res.big && nowUnits[0].linked;
     res.sched = sched.filter(x => x.sum > 0);
     res.doneBy = res.sched.length ? res.sched[res.sched.length - 1].q.to : p.to;
     // 现在待报的里，按计划要到下一年才发的（算那一年的收入）
@@ -285,14 +365,18 @@
 
     // 两种报法：现在全部报（以后几期的在自己那一期报）/ 按计划
     const allSched = [];
+    const usedAll = new Set(used0);
     yr = p.year; y = ytd;
     for (let t = k; t <= last; t++) {
       const q = periods[t];
       if (q.year !== yr) { yr = q.year; y = priorGross(job, yr); }
       const base = t === k ? already : 0;
-      const sum = round2(t === k ? total : future.reduce((s, x) => (x.r === t ? s + x.gross : s), 0));
+      const before = t === k ? alreadyList : [];
+      const add = (t === k ? cands : future.filter(x => x.r === t)).map(c => ({ e: c.e, gross: c.gross, on: '~' }));
+      const sum = round2(add.reduce((s, c) => s + c.gross, 0));
       if (t > k && !sum) continue;
-      allSched.push({ q, sum, ded: extra(job, q, base, sum, y) });
+      allSched.push({ q, sum, ded: extra(job, q, before, add, y, usedAll) });
+      markUsed(job, usedAll, [...before, ...add]);
       y += base + sum;
     }
     const sumDed = list => list.reduce((acc, x) => addUp(acc, x.ded), ZERO);
@@ -515,13 +599,16 @@
     const { job, lim } = res;
     const name = K.jobName(job, i);
     const f = factor(job);
+    const tx = byWeek(job);
+    // 按月发的：上限只看所得税（没有上限时说额度用完了），PRSI 按周、按 timesheet
+    const why = tx && lim.L >= BIG / 2 ? t('cp.whyNoTax', { name })
+      : job.basis === 'week1' ? t(tx ? 'cp.whyW1Tax' : 'cp.whyW1', { name, limit: money(lim.L) })
+        : t(tx ? 'cp.whyCumTax' : 'cp.whyCum', { name, limit: money(lim.L) });
     const lines = [
-      job.basis === 'week1'
-        ? t('cp.whyW1', { name, limit: money(lim.L) })
-        : t('cp.whyCum', { name, limit: money(lim.L) }),
-      t(job.freq === 'week' ? 'cp.prsiWeek' : 'cp.prsiMonth', {
-        free: money(lim.prsi), top: money(floor2(K.PRSI_TOP * f)), credit: money(round2(12 * f)),
-      }),
+      why,
+      tx
+        ? t('cp.prsiTs', { name, free: money(K.PRSI_FREE), top: money(K.PRSI_TOP), credit: money(12), pct: pctFmt(K.prsiRate(ymd(today()))) })
+        : t('cp.prsiWeek', { free: money(lim.prsi), top: money(floor2(K.PRSI_TOP * f)), credit: money(round2(12 * f)) }),
       t('cp.whenPaid'),
       t('cp.oldTicks'),
       t('cp.honest'),
@@ -539,15 +626,19 @@
     const yearStart = `${p.year}-01-01`;
     let ytd = priorGross(job, p.year);
     const got = [];
+    const used = new Set();               // 之前几期已经算过 PRSI 的周
     for (const e of A.between('1900-01-01', '9999-12-31')) {
       if (!job.types.includes(e.type) || !A.isClaimed(e)) continue;
       const d = claimDay(e);
-      if (d >= p.from && d <= p.to) got.push({ e, gross: grossOf(job, e) });
-      else if (d >= yearStart && d < p.from) ytd += grossOf(job, e);
+      if (d >= p.from && d <= p.to) got.push({ e, gross: grossOf(job, e), on: onOf(e) });
+      else if (d < p.from) {
+        if (d >= yearStart) ytd += grossOf(job, e);
+        markUsed(job, used, [{ e }]);
+      }
     }
-    const sum = round2(got.reduce((s, c) => s + c.gross, 0));
+    const sum = grossSum(job, got);
     const lim = limitsOf(job, p, ytd);
-    return { job, p, lim, got, sum, x: extra(job, p, 0, sum, ytd) };
+    return { job, p, lim, got, sum, x: extra(job, p, [], got, ytd, used) };
   }
 
   function pastHtml(ctx) {
@@ -561,14 +652,19 @@
     }
     let body = `<p class="cp-status">${esc(t('cp.pastClaimed', { n: got.length, amount: money(sum) }))}</p>`;
     let brief, bcls;
+    const tx = byWeek(job), noTax = lim.L >= BIG / 2;
     if (x.paye <= 0.004 && x.prsi <= 0.004) {
-      brief = t('cp.pastOk', { limit: money(lim.L) });
+      brief = noTax ? t('cp.pastOkNoLimit') : t('cp.pastOk', { limit: money(lim.L) });
       bcls = 'is-ok';
       body += `<p class="cp-rec is-ok">${esc(brief)}</p>`;
     } else {
-      brief = t('cp.pastOver', {
+      // 按月发的：没超过所得税的上限也可能扣 PRSI（同一周后交的 timesheet）；额度用完了的不说上限
+      const vars = {
         over: money(Math.max(0, sum - lim.L)), limit: money(lim.L), tax: money(Math.max(0, x.paye)), prsi: money(x.prsi), net: money(x.net),
-      });
+      };
+      brief = noTax ? t('cp.pastNoTax', vars)
+        : tx && x.paye <= 0.004 ? t('cp.pastPrsiTs', vars)
+          : t('cp.pastOver', vars);
       bcls = 'is-warn';
       body += `<p class="cp-rec is-warn">${esc(brief)}</p>`;
       const notes = [];
@@ -578,7 +674,7 @@
           : t('cp.pastTaxCum', { tax: money(x.paye) }));
       }
       if (x.prsi > 0.004) notes.push(t('cp.pastPrsi', { prsi: money(x.prsi) }));
-      notes.push(t('cp.pastBetter', { limit: money(lim.L) }));
+      if (!noTax && (!tx || x.paye > 0.004)) notes.push(t(tx ? 'cp.pastBetterTax' : 'cp.pastBetter', { limit: money(lim.L) }));
       body += `<ul class="cp-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
     }
     const items = got.slice(0, LIST_MAX).map(entryLi).join('');
@@ -602,9 +698,11 @@
 
     const over = res.already >= lim.L - 0.005;
     const w1 = job.basis === 'week1';
-    const status = over
-      ? t('cp.statusOver', { already: money(res.already), limit: money(lim.L) })
-      : t('cp.status', { already: money(res.already), limit: money(lim.L), room: money(res.room), hours: hoursOf(job, res.room) });
+    // 按月发的（tx）：上限只看所得税，PRSI 按周、按 timesheet 另外说；额度用完了（noTax）就没有上限
+    const tx = byWeek(job), noTax = lim.L >= BIG / 2;
+    const status = noTax ? t('cp.statusNoTax', { already: money(res.already) })
+      : over ? t(tx ? 'cp.statusOverTax' : 'cp.statusOver', { already: money(res.already), limit: money(lim.L) })
+        : t(tx ? 'cp.statusTax' : 'cp.status', { already: money(res.already), limit: money(lim.L), room: money(res.room), hours: hoursOf(job, res.room) });
 
     if (!res.cands.length) {
       const none = t('cp.none');
@@ -612,23 +710,25 @@
     }
 
     let rec, cls = 'is-ok';
-    const nowCut = Math.max(0, res.rec.now.paye) + res.rec.now.prsi;
+    // 会被扣多少：按月发的只算所得税（超过上限才有），PRSI 和哪一期报无关，下面另写一句
+    const nowPrsi = res.rec.now.prsi;
+    const nowCut = Math.max(0, res.rec.now.paye) + (tx ? 0 : nowPrsi);
     const cut = money(nowCut);
     const code = res.big ? res.bigCode : '';
     if (!res.rest.length && nowCut <= 0.004) {
       rec = t('cp.all', { n: res.now.length, amount: money(res.nowSum) });
     } else if (!res.rest.length && res.big) {
       // 只剩一条（或一门课），而且它自己就超过上限
-      rec = code ? t('cp.bigOnlyCourse', { code, amount: money(res.nowSum), cut }) : t('cp.bigOnly', { amount: money(res.nowSum), cut });
+      rec = res.bigLinked ? t('cp.bigOnlyLinked', { amount: money(res.nowSum), cut })
+        : code ? t('cp.bigOnlyCourse', { code, amount: money(res.nowSum), cut }) : t('cp.bigOnly', { amount: money(res.nowSum), cut });
       cls = 'is-warn';
     } else if (!res.rest.length) {
       // 全部这期报，但超过了上限（到了截止、或者这期已经报了一部分的课程）
       rec = t('cp.allCut', { n: res.now.length, amount: money(res.nowSum), cut });
       cls = 'is-warn';
     } else if (res.big) {
-      rec = code
-        ? t('cp.bigCourse', { code, amount: money(res.nowSum), n: res.rest.length, rest: money(res.restSum) })
-        : t('cp.big', { amount: money(res.nowSum), n: res.rest.length, rest: money(res.restSum) });
+      const v = { code, amount: money(res.nowSum), n: res.rest.length, rest: money(res.restSum) };
+      rec = res.bigLinked ? t('cp.bigLinked', v) : code ? t('cp.bigCourse', v) : t('cp.big', v);
       cls = 'is-warn';
     } else if (!res.now.length) {
       rec = t('cp.wait', { n: res.rest.length, rest: money(res.restSum) });
@@ -651,11 +751,14 @@
       const due = res.overdue.reduce((m, c) => (c.cd < m ? c.cd : m), res.overdue[0].cd);
       body += `<p class="cp-rec is-bad">${esc(t('cp.overdue', { n: res.overdue.length, date: longDate(due) }))}</p>`;
     }
+    // 按月发的：这期报的里有 PRSI（同一周后交的 timesheet），和哪一期报无关
+    if (tx && nowPrsi > 0.004) body += `<p class="cp-tip">${esc(t('cp.prsiTsNow', { prsi: money(nowPrsi), free: money(K.PRSI_FREE) }))}</p>`;
     // 这期报了还是会被扣（不是一条 / 一门课自己就超过上限）：到截止为止每期都放满也放不下，多出来的放在一期里扣得最少
-    if (nowCut > 0.004 && !res.big && res.rest.length) body += `<p class="cp-tip">${esc(t('cp.planCut', { cut }))}</p>`;
-    // 同一课程号的 demonstration 放在一起；这期已经报了一部分的课程，剩下的也放在这期
-    const courseLines = res.forced.map(f => t('cp.courseForced', { code: f.code, n: f.n }));
-    if (res.groups) courseLines.push(t('cp.courseNote'));
+    if (nowCut > 0.004 && !res.big && res.rest.length) body += `<p class="cp-tip">${esc(t(tx ? 'cp.planCutTax' : 'cp.planCut', { cut }))}</p>`;
+    // 同一课程号的 demonstration 放在一起（按月发的，有同一周小时的几门课也放在一起）；这期已经报了一部分的课程、周，剩下的也放在这期
+    const courseLines = res.forced.map(f => (f.code ? t('cp.courseForced', { code: f.code, n: f.n }) : t('cp.weekForced', { n: f.n })));
+    if (res.linked) courseLines.push(t('cp.courseWeekNote'));
+    else if (res.groups) courseLines.push(t('cp.courseNote'));
     if (courseLines.length) body += `<ul class="cp-notes">${courseLines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     if (res.now.length) {
       body += listHtml(res, i);
