@@ -59,6 +59,12 @@
 .tax-kv .is-bad dd { color: var(--danger); }
 .tax-kv .is-hl { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent); }
 .tax-kv .is-hl dd { color: var(--accent-ink); }
+/* 没有 holiday pay 的雇主：税前占两格，到手还在右下角 */
+.tax-kv .is-wide { grid-column: span 2; }
+/* 税前下面一整行：holiday pay 怎么算（tax.js 的 holCalcHtml） */
+.tax-kv > .tax-kv-calc { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 5px; padding: 0 2px 2px; background: none; box-shadow: none; }
+.tax-kv .tax-kv-calc dt, .tax-kv .tax-kv-calc dd { font-size: 11.5px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tax-kv .tax-kv-calc dd { flex: 1 1 0; min-width: 0; }
 .tax-work { font-size: 12.5px; color: var(--muted); }
 .tax-msg { font-size: 13px; line-height: 1.5; }
 .tax-msg.is-ok, .tax-weeks .is-ok { color: var(--ok); }
@@ -66,6 +72,11 @@
 .tax-weeks-box { display: flex; flex-direction: column; gap: 3px; }
 .tax-mini-head { font-size: 12px; font-weight: 700; color: var(--muted); }
 .tax-weeks { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.5; }
+/* 一周交了几张 timesheet：说明下面一行选先交的是哪张 */
+.tax-wk-first { display: flex; align-items: center; gap: 6px; margin: 3px 0 4px; color: var(--muted); }
+.tax-wk-first > span { flex: none; white-space: nowrap; }
+.tax-wk-first .input { width: auto; max-width: 100%; min-width: 0; height: 28px; padding: 0 8px; font-size: 12.5px; color: var(--text); }
+.tax-wk-hint { margin: 2px 0 0; font-size: 11.5px; }
 
 /* ---------------- 全年 ---------------- */
 .tax-year { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
@@ -130,6 +141,9 @@
   .tax-emp { padding: 12px 12px 14px; }
   .tax-detail .table-wrap { margin-inline: -14px; }
   .tax-kv, .tax-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 两格一行时：税前旁边的空位由所得税补上，holiday pay 怎么算排在它们下面 */
+  .tax-kv { grid-auto-flow: row dense; }
+  .tax-kv .is-wide { grid-column: auto; }
   .tax-prior .cols-3 { grid-template-columns: minmax(0, 1fr); }
   .tax-edit-row .field { flex: 1 1 130px; width: auto; }
 }
@@ -139,6 +153,17 @@
 .tax-advice > summary { cursor: pointer; font-size: 14px; font-weight: 700; letter-spacing: .03em; }
 .tax-advice[open] > summary { margin-bottom: 8px; }
 .tax-advice > .hint { margin-bottom: 10px; }
+/* 按这个月 / 按全年，按这个月时选哪个月 */
+.tax-adv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.tax-adv-top .segmented button { padding: 5px 12px; font-size: 13px; }
+.tax-plan-once { font-size: 13px; color: var(--muted); }
+/* 按这个月的每一行：列宽固定，几行的输入框对齐（后面的税前长短不一） */
+.tax-plan-row.is-month { grid-template-columns: minmax(150px, 1.1fr) minmax(0, 1fr) 2.2em minmax(0, .7fr) minmax(170px, 1.2fr); }
+.tax-plan-row.is-month .tax-plan-x { text-align: center; }
+/* 每个雇主改过的分配（tax.js 的 updateAlloc）：列表沿用 holiday pay 的 .tax-hol-past，每次修改从哪天起可以改 */
+.tax-alloc .tax-hol-past li { flex-wrap: wrap; row-gap: 2px; }
+.tax-alloc-from { display: inline-flex; align-items: center; gap: 6px; }
+.tax-alloc-from .input { width: auto; height: 30px; padding: 0 8px; font-size: 13px; }
 .tax-plan { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .tax-plan-row { display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(110px, auto); align-items: center; gap: 8px; }
 .tax-plan-name { display: inline-flex; align-items: baseline; gap: 7px; font-size: 13.5px; font-weight: 600; }
@@ -157,7 +182,7 @@
 
 @media (max-width: 640px) {
   .tax-advice .table-wrap { margin-inline: -14px; }
-  .tax-plan-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .tax-plan-row, .tax-plan-row.is-month { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .tax-plan-name, .tax-plan-sum { grid-column: 1 / -1; }
   .tax-plan-sum { text-align: start; }
 }
